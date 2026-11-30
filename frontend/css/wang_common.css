@@ -1,0 +1,203 @@
+/**
+ * 姓名：王宇智 | 学号：24001010308 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
+ * 说明：全站公共样式（深色玻璃拟态主题），类名统一以 wang_ 开头。
+ */
+
+:root {
+  --wang_bg: #070c18;
+  --wang_bg_soft: #0d1526;
+  --wang_card: rgba(255, 255, 255, 0.045);
+  --wang_card_hover: rgba(255, 255, 255, 0.085);
+  --wang_border: rgba(255, 255, 255, 0.12);
+  --wang_text: #e8eefc;
+  --wang_text_dim: #93a3bd;
+  --wang_primary: #4f8cff;
+  --wang_accent: #38d9c4;
+  --wang_radius: 16px;
+  --wang_shadow: 0 18px 40px rgba(3, 8, 20, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  color: var(--wang_text);
+  background:
+    radial-gradient(900px 520px at 12% -10%, rgba(79, 140, 255, 0.22), transparent 60%),
+    radial-gradient(760px 460px at 92% 8%, rgba(56, 217, 196, 0.16), transparent 62%),
+    linear-gradient(160deg, var(--wang_bg) 0%, var(--wang_bg_soft) 100%);
+  background-attachment: fixed;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 画布背景动画 */
+.wang_canvas_bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+}
+
+.wang_content {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 64px 24px 40px;
+}
+
+/* 卡片 */
+.wang_card {
+  background: var(--wang_card);
+  border: 1px solid var(--wang_border);
+  border-radius: var(--wang_radius);
+  box-shadow: var(--wang_shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 28px;
+}
+
+/* 标签 */
+.wang_tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--wang_accent);
+  background: rgba(56, 217, 196, 0.12);
+  border: 1px solid rgba(56, 217, 196, 0.35);
+}
+
+/* 表单控件 */
+.wang_field {
+  margin-bottom: 18px;
+}
+
+.wang_label {
+  display: block;
+  font-size: 13px;
+  color: var(--wang_text_dim);
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+}
+
+.wang_input {
+  width: 100%;
+  padding: 13px 16px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--wang_text);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--wang_border);
+  border-radius: 11px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.wang_input::placeholder {
+  color: rgba(147, 163, 189, 0.6);
+}
+
+.wang_input:focus {
+  border-color: rgba(79, 140, 255, 0.8);
+  box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.18);
+}
+
+.wang_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 26px;
+  font-size: 15px;
+  font-family: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #4f8cff 0%, #3f6ff0 60%, #38d9c4 140%);
+  border: none;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
+  box-shadow: 0 10px 24px rgba(79, 140, 255, 0.28);
+}
+
+.wang_btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.wang_btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  transform: none;
+  box-shadow: none;
+}
+
+/* 提示条 */
+.wang_alert {
+  display: none;
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: 11px;
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+.wang_alert_show {
+  display: block;
+  animation: wang_fade_in 0.28s ease;
+}
+
+.wang_alert_success {
+  color: #a9f5e6;
+  background: rgba(56, 217, 196, 0.12);
+  border: 1px solid rgba(56, 217, 196, 0.4);
+}
+
+.wang_alert_error {
+  color: #ffc0c4;
+  background: rgba(255, 92, 102, 0.12);
+  border: 1px solid rgba(255, 92, 102, 0.42);
+}
+
+@keyframes wang_fade_in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 页脚 */
+.wang_footer {
+  position: relative;
+  z-index: 1;
+  margin-top: 48px;
+  padding: 24px 0 8px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--wang_text_dim);
+  border-top: 1px solid var(--wang_border);
+}
+
+@media (max-width: 640px) {
+  .wang_content {
+    padding: 40px 18px 28px;
+  }
+  .wang_card {
+    padding: 22px;
+  }
+}

@@ -1,0 +1,150 @@
+/**
+ * 姓名：王宇智 | 学号：24001010308 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
+ * 说明：首页专用样式。
+ */
+
+.wang_hero {
+  padding: 12px 0 44px;
+}
+
+.wang_hero_title {
+  margin-top: 18px;
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1.25;
+  background: linear-gradient(120deg, #ffffff 0%, #b9cdff 48%, #6fe6d4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.wang_hero_desc {
+  margin-top: 14px;
+  max-width: 720px;
+  font-size: 15px;
+  color: var(--wang_text_dim);
+}
+
+.wang_meta {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.wang_meta li {
+  padding: 10px 18px;
+  font-size: 14px;
+  background: var(--wang_card);
+  border: 1px solid var(--wang_border);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.wang_meta span {
+  color: var(--wang_text_dim);
+  margin-right: 8px;
+  font-size: 13px;
+}
+
+.wang_section_title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.wang_section_title::before {
+  content: "";
+  width: 4px;
+  height: 20px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--wang_primary), var(--wang_accent));
+}
+
+.wang_nav_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.wang_nav_card {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  padding: 26px;
+  text-decoration: none;
+  color: var(--wang_text);
+  background: var(--wang_card);
+  border: 1px solid var(--wang_border);
+  border-radius: var(--wang_radius);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--wang_shadow);
+  transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+}
+
+.wang_nav_card::after {
+  content: "→";
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+  font-size: 18px;
+  color: var(--wang_primary);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.wang_nav_card:hover {
+  transform: translateY(-4px);
+  background: var(--wang_card_hover);
+  border-color: rgba(79, 140, 255, 0.55);
+}
+
+.wang_nav_card:hover::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.wang_nav_index {
+  display: inline-block;
+  font-size: 12px;
+  font-family: Consolas, monospace;
+  color: var(--wang_accent);
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.wang_nav_name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.wang_nav_desc {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--wang_text_dim);
+}
+
+.wang_nav_empty {
+  grid-column: 1 / -1;
+  padding: 30px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--wang_text_dim);
+  border: 1px dashed var(--wang_border);
+  border-radius: var(--wang_radius);
+}
+
+@media (max-width: 640px) {
+  .wang_hero_title {
+    font-size: 30px;
+  }
+  .wang_meta li {
+    padding: 8px 14px;
+  }
+}

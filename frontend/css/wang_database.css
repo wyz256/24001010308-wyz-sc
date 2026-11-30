@@ -1,0 +1,88 @@
+/**
+ * 姓名：王宇智 | 学号：24001010308 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
+ * 说明：数据库连接测试页专用样式。
+ */
+
+.wang_breadcrumb {
+  margin-bottom: 26px;
+}
+
+.wang_breadcrumb a {
+  font-size: 14px;
+  color: var(--wang_text_dim);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.wang_breadcrumb a:hover {
+  color: var(--wang_primary);
+}
+
+.wang_page_head {
+  margin-bottom: 28px;
+}
+
+.wang_page_title {
+  margin-top: 16px;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.wang_page_desc {
+  margin-top: 12px;
+  max-width: 660px;
+  font-size: 14px;
+  color: var(--wang_text_dim);
+}
+
+.wang_form_card {
+  max-width: 560px;
+}
+
+.wang_form_card .wang_btn {
+  width: 100%;
+}
+
+.wang_result {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--wang_border);
+}
+
+.wang_result_title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wang_accent);
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+
+.wang_result_list {
+  list-style: none;
+  font-size: 13.5px;
+  color: var(--wang_text_dim);
+}
+
+.wang_result_list li {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.07);
+  word-break: break-all;
+}
+
+.wang_result_list li:last-child {
+  border-bottom: none;
+}
+
+.wang_result_list span {
+  flex: 0 0 96px;
+  color: var(--wang_text);
+}
+
+@media (max-width: 640px) {
+  .wang_page_title {
+    font-size: 26px;
+  }
+}
