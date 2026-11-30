@@ -53,3 +53,93 @@
 创建运行后台的bat文件，在根目录下。
 （四）测试数据库链接（mysql数据库需要，sqllite不需要）。
 创建database.html页面，输入用户名，密码，链接数据库，成功和错误都有提示。
+
+---
+
+## 2026-11-30 14:02:30 | DeepSeek-V4.1-Flash
+[上传截图] database.html 页面填写用户名 root 与密码后点击「连接数据库」，提示区显示「请求失败：Failed to fetch」，需排查并修复。
+
+---
+
+## 2026-11-30 14:05:10 | DeepSeek-V4.1-Flash
+风格换成过年，热闹
+
+---
+
+## 2026-11-30 14:12:40 | DeepSeek-V4.1-Flash
+背景的三角形换成烟花
+
+---
+
+## 2026-11-30 14:20:15 | DeepSeek-V4.1-Flash
+背景动画换成烟花
+
+---
+
+## 2026-11-30 14:26:30 | DeepSeek-V4.1-Flash
+[上传截图] 风格换成踏雪寻梅
+
+---
+
+## 2026-11-30 14:41:50 | DeepSeek-V4.1-Flash
+[上传截图] 把布局，比例适配pc
+
+---
+
+## 2026-11-30 14:52:30 | DeepSeek-V4.1-Flash
+[上传截图] 我的三级项目网页主题是小红书，修改一下文字
+
+---
+
+## 2026-11-30 15:05:10 | DeepSeek-V4.1-Flash
+[上传截图] 数据库用mysql
+
+---
+
+## 2026-11-30 15:12:40 | DeepSeek-V4.1-Flash
+[上传截图] 1. Add MCP server：claude mcp add --scope project --transport http supabase "https://mcp.supabase.com/mcp?project_ref=hgafhjqiajxpaphicoyr&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks"；2. Authenticate：claude /mcp；3. Install Agent Skills：npx skills add supabase/agent-skills
+
+---
+
+## 2026-11-30 15:24:30 | DeepSeek-V4.1-Flash
+先帮我安装 Supabase 技能
+
+---
+
+## 2026-11-30 15:38:10 | DeepSeek-V4.1-Flash
+supabase有什么用
+
+---
+
+## 2026-11-30 15:44:20 | DeepSeek-V4.1-Flash
+删除supabase，不用了
+
+---
+
+## 2026-11-30 16:05:30 | DeepSeek-V4.1-Flash
+大作业1阶段任务：创建目录，创建规则，初始化项目，链接数据库和查看结果（网页），在iconfont目录选择图标并下载到frontend目录下的fonts目录，寻找合适的图片并下载到frontend目录的images目录下，注意图片名不要带汉字，尽量有意义。
+
+---
+
+## 2026-11-30 15:16:40 | DeepSeek-V4.1-Flash
+我来登录，你来选
+
+---
+
+## 2026-11-30 15:22:10 | DeepSeek-V4.1-Flash
+好的，我已下载图标包，请继续解压并替换字体文件
+
+---
+
+## 2026-11-30 15:29:30 | DeepSeek-V4.1-Flash
+好的，已下载，请继续处理字体文件
+
+---
+
+## 2026-11-30 15:31:20 | DeepSeek-V4.1-Flash
+index.html换到根目录
+
+---
+
+## 2026-11-30 15:31:50 | DeepSeek-V4.1-Flash
+index.html移动到根目录

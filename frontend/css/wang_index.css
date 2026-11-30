@@ -1,28 +1,47 @@
 /**
  * 姓名：王宇智 | 学号：24001010308 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
- * 说明：首页专用样式。
+ * 说明：首页专用样式（踏雪寻梅主题），字号与间距随 PC 屏幕宽度等比放大。
  */
 
 .wang_hero {
-  padding: 12px 0 44px;
+  position: relative;
+  padding: clamp(8px, 2.6vh, 44px) 0 clamp(26px, 4.4vh, 60px);
+}
+
+/* 竖排诗句水印 */
+.wang_hero::after {
+  content: "疏影横斜水清浅";
+  position: absolute;
+  top: -18px;
+  right: 4px;
+  font-family: "KaiTi", "STKaiti", "楷体", serif;
+  font-size: clamp(22px, 1.7vw, 36px);
+  letter-spacing: clamp(8px, 0.7vw, 14px);
+  writing-mode: vertical-rl;
+  color: rgba(42, 54, 70, 0.13);
+  pointer-events: none;
+  user-select: none;
 }
 
 .wang_hero_title {
-  margin-top: 18px;
-  font-size: 44px;
+  position: relative;
+  margin-top: clamp(14px, 1.6vh, 26px);
+  font-family: "KaiTi", "STKaiti", "楷体", "Microsoft YaHei", serif;
+  font-size: clamp(34px, 3.1vw, 70px);
   font-weight: 700;
-  letter-spacing: 2px;
-  line-height: 1.25;
-  background: linear-gradient(120deg, #ffffff 0%, #b9cdff 48%, #6fe6d4 100%);
+  letter-spacing: clamp(3px, 0.36vw, 9px);
+  line-height: 1.24;
+  background: linear-gradient(120deg, #33475e 0%, #2a3646 44%, #a13448 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .wang_hero_desc {
-  margin-top: 14px;
-  max-width: 720px;
-  font-size: 15px;
+  position: relative;
+  margin-top: clamp(12px, 1.4vh, 22px);
+  max-width: min(880px, 100%);
+  font-size: clamp(14px, 1.02vw, 19px);
   color: var(--wang_text_dim);
 }
 
@@ -30,70 +49,87 @@
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 28px;
+  gap: clamp(10px, 0.9vw, 18px);
+  margin-top: clamp(20px, 2.6vh, 36px);
 }
 
 .wang_meta li {
-  padding: 10px 18px;
-  font-size: 14px;
+  padding: clamp(9px, 0.75vw, 15px) clamp(16px, 1.25vw, 28px);
+  font-size: clamp(13px, 0.95vw, 17px);
   background: var(--wang_card);
   border: 1px solid var(--wang_border);
   border-radius: 12px;
   backdrop-filter: blur(10px);
+  box-shadow: 0 6px 16px rgba(42, 54, 70, 0.05);
 }
 
 .wang_meta span {
-  color: var(--wang_text_dim);
+  color: var(--wang_plum);
   margin-right: 8px;
-  font-size: 13px;
+  font-size: clamp(12px, 0.85vw, 15px);
 }
 
 .wang_section_title {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 20px;
-  font-size: 20px;
-  font-weight: 600;
+  margin-bottom: clamp(16px, 1.6vw, 26px);
+  font-family: "KaiTi", "STKaiti", "楷体", "Microsoft YaHei", serif;
+  font-size: clamp(20px, 1.6vw, 31px);
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--wang_ink);
 }
 
 .wang_section_title::before {
   content: "";
   width: 4px;
-  height: 20px;
+  height: clamp(20px, 1.5vw, 28px);
   border-radius: 4px;
-  background: linear-gradient(180deg, var(--wang_primary), var(--wang_accent));
+  background: linear-gradient(180deg, #cf5368, var(--wang_plum_deep));
 }
 
 .wang_nav_grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: clamp(16px, 1.4vw, 28px);
 }
 
 .wang_nav_card {
   display: block;
   position: relative;
   overflow: hidden;
-  padding: 26px;
+  padding: clamp(24px, 1.9vw, 42px);
   text-decoration: none;
-  color: var(--wang_text);
+  color: var(--wang_ink);
   background: var(--wang_card);
   border: 1px solid var(--wang_border);
-  border-radius: var(--wang_radius);
-  backdrop-filter: blur(14px);
+  border-radius: 18px;
+  backdrop-filter: blur(12px);
   box-shadow: var(--wang_shadow);
-  transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+  transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+/* 卡片右上角「梅」字印 */
+.wang_nav_card::before {
+  content: "梅";
+  position: absolute;
+  right: clamp(14px, 1.2vw, 24px);
+  top: clamp(6px, 0.6vw, 12px);
+  font-family: "KaiTi", "STKaiti", "楷体", serif;
+  font-size: clamp(32px, 2.4vw, 48px);
+  line-height: 1;
+  color: rgba(194, 68, 90, 0.14);
+  pointer-events: none;
 }
 
 .wang_nav_card::after {
-  content: "→";
+  content: "»";
   position: absolute;
-  right: 24px;
-  bottom: 22px;
-  font-size: 18px;
-  color: var(--wang_primary);
+  right: clamp(22px, 1.7vw, 34px);
+  bottom: clamp(16px, 1.4vw, 28px);
+  font-size: clamp(18px, 1.3vw, 24px);
+  color: var(--wang_plum);
   opacity: 0;
   transform: translateX(-6px);
   transition: opacity 0.22s ease, transform 0.22s ease;
@@ -102,7 +138,8 @@
 .wang_nav_card:hover {
   transform: translateY(-4px);
   background: var(--wang_card_hover);
-  border-color: rgba(79, 140, 255, 0.55);
+  border-color: rgba(194, 68, 90, 0.5);
+  box-shadow: 0 20px 40px rgba(194, 68, 90, 0.16);
 }
 
 .wang_nav_card:hover::after {
@@ -112,21 +149,41 @@
 
 .wang_nav_index {
   display: inline-block;
-  font-size: 12px;
+  font-size: clamp(12px, 0.8vw, 14px);
   font-family: Consolas, monospace;
-  color: var(--wang_accent);
+  color: var(--wang_plum);
   letter-spacing: 1px;
-  margin-bottom: 10px;
+  margin-bottom: clamp(8px, 0.7vw, 14px);
 }
 
 .wang_nav_name {
-  font-size: 18px;
-  font-weight: 600;
+  font-family: "KaiTi", "STKaiti", "楷体", "Microsoft YaHei", serif;
+  font-size: clamp(19px, 1.4vw, 27px);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--wang_ink);
+}
+
+/* 图标字体使用处的间距与配色 */
+.wang_nav_name .wang_icon {
+  margin-right: 10px;
+  font-size: 0.82em;
+  color: var(--wang_plum);
+}
+
+.wang_tag .wang_icon {
+  margin-right: 6px;
+  font-size: 0.9em;
+}
+
+.wang_footer .wang_icon {
+  margin-right: 6px;
+  color: var(--wang_plum);
 }
 
 .wang_nav_desc {
-  margin-top: 8px;
-  font-size: 13px;
+  margin-top: clamp(6px, 0.6vw, 12px);
+  font-size: clamp(13px, 0.92vw, 16px);
   color: var(--wang_text_dim);
 }
 
@@ -136,13 +193,17 @@
   text-align: center;
   font-size: 14px;
   color: var(--wang_text_dim);
-  border: 1px dashed var(--wang_border);
-  border-radius: var(--wang_radius);
+  border: 1px dashed rgba(42, 54, 70, 0.22);
+  border-radius: 16px;
 }
 
 @media (max-width: 640px) {
   .wang_hero_title {
-    font-size: 30px;
+    font-size: 32px;
+    letter-spacing: 3px;
+  }
+  .wang_hero::after {
+    display: none;
   }
   .wang_meta li {
     padding: 8px 14px;

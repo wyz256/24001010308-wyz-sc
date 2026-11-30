@@ -83,7 +83,10 @@
       .catch(function (wangError) {
         // 错误信息输出到控制台
         console.error('[数据库测试] 请求异常：', wangError);
-        wangShowAlert('wang_alert_error', '请求失败：' + wangError.message);
+        wangShowAlert(
+          'wang_alert_error',
+          '请求失败：' + wangError.message + '（请确认后端服务已启动，且通过 http://localhost:9308/database.html 访问本页面）'
+        );
       })
       .finally(function () {
         wangSubmitBtn.disabled = false;

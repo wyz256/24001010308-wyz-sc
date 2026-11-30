@@ -20,7 +20,16 @@ wangApp.use(express.json());
 wangApp.use(express.urlencoded({ extended: true }));
 
 // 托管前端静态资源
-wangApp.use(express.static(path.join(__dirname, '..', 'frontend')));
+const wangFrontendDir = path.join(__dirname, '..', 'frontend');
+wangApp.use(express.static(wangFrontendDir));
+// 根目录下的 index.html 作为站点首页，同时保留 /frontend/* 形式的静态路径
+wangApp.use('/frontend', express.static(wangFrontendDir));
+wangApp.get('/', (wangReq, wangRes) => {
+  wangRes.sendFile(path.join(__dirname, '..', 'index.html'));
+});
+wangApp.get('/index.html', (wangReq, wangRes) => {
+  wangRes.sendFile(path.join(__dirname, '..', 'index.html'));
+});
 
 // 业务接口统一挂载在 /api 前缀下
 wangApp.use('/api', wangApiRoute);

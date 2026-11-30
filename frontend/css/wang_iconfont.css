@@ -1,0 +1,106 @@
+/**
+ * 姓名：王宇智 | 学号：24001010308 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
+ * 说明：本地图标字体样式。字体文件 frontend/fonts/iconfont.ttf 由 iconfont（阿里巴巴矢量图标库）
+ *       购物车中挑选的 16 个“小红书”场景图标下载生成，离线可用，不依赖任何 CDN。
+ *       码位对照见本文件底部注释与 frontend/fonts/iconfont.json。
+ */
+
+@font-face {
+  font-family: "wang_iconfont";
+  src: url("../fonts/iconfont.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.wang_icon {
+  display: inline-block;
+  font-family: "wang_iconfont" !important;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- 图标类名与码位 ---------- */
+
+/* 首页 \e65d */
+.wang_icon_home::before {
+  content: "\e65d";
+}
+
+/* 搜索 \e602 */
+.wang_icon_search::before {
+  content: "\e602";
+}
+
+/* 点赞 \e651 */
+.wang_icon_like::before {
+  content: "\e651";
+}
+
+/* 收藏 \e610 */
+.wang_icon_collect::before {
+  content: "\e610";
+}
+
+/* 评论 \e6ad */
+.wang_icon_comment::before {
+  content: "\e6ad";
+}
+
+/* 发布 \ec09 */
+.wang_icon_publish::before {
+  content: "\ec09";
+}
+
+/* 话题 \e8b1 */
+.wang_icon_topic::before {
+  content: "\e8b1";
+}
+
+/* 关注 \f00ed */
+.wang_icon_follow::before {
+  content: "\f00ed";
+}
+
+/* 消息 \ec3b */
+.wang_icon_message::before {
+  content: "\ec3b";
+}
+
+/* 我的 \e60b */
+.wang_icon_user::before {
+  content: "\e60b";
+}
+
+/* 图片 \e63e */
+.wang_icon_image::before {
+  content: "\e63e";
+}
+
+/* 数据库 \e636 */
+.wang_icon_database::before {
+  content: "\e636";
+}
+
+/* 分享 \e653 */
+.wang_icon_share::before {
+  content: "\e653";
+}
+
+/* 设置 \e643 */
+.wang_icon_setting::before {
+  content: "\e643";
+}
+
+/* 返回 \e63f */
+.wang_icon_back::before {
+  content: "\e63f";
+}
+
+/* 排序 \f02ef */
+.wang_icon_sort::before {
+  content: "\f02ef";
+}

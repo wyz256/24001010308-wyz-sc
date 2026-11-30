@@ -1,43 +1,78 @@
 /**
  * 姓名：王宇智 | 学号：24001010308 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
- * 说明：数据库连接测试页专用样式。
+ * 说明：数据库连接测试页专用样式（踏雪寻梅主题），表单宽度随 PC 屏幕等比缩放。
  */
 
 .wang_breadcrumb {
-  margin-bottom: 26px;
+  margin-bottom: clamp(20px, 1.8vw, 32px);
 }
 
 .wang_breadcrumb a {
-  font-size: 14px;
+  font-size: clamp(13px, 0.9vw, 16px);
   color: var(--wang_text_dim);
   text-decoration: none;
   transition: color 0.2s;
 }
 
 .wang_breadcrumb a:hover {
-  color: var(--wang_primary);
+  color: var(--wang_plum);
 }
 
 .wang_page_head {
-  margin-bottom: 28px;
+  margin-bottom: clamp(22px, 2vw, 36px);
 }
 
 .wang_page_title {
-  margin-top: 16px;
-  font-size: 34px;
+  margin-top: clamp(14px, 1.2vw, 22px);
+  font-family: "KaiTi", "STKaiti", "楷体", "Microsoft YaHei", serif;
+  font-size: clamp(30px, 2.6vw, 56px);
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: clamp(4px, 0.4vw, 10px);
+  background: linear-gradient(120deg, #33475e 0%, #2a3646 46%, #a13448 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .wang_page_desc {
-  margin-top: 12px;
-  max-width: 660px;
-  font-size: 14px;
+  margin-top: clamp(10px, 0.9vw, 18px);
+  max-width: min(760px, 100%);
+  font-size: clamp(14px, 0.95vw, 18px);
   color: var(--wang_text_dim);
 }
 
 .wang_form_card {
-  max-width: 560px;
+  position: relative;
+  width: 100%;
+  max-width: clamp(520px, 44vw, 780px);
+  padding: clamp(26px, 2.2vw, 44px);
+}
+
+/* 卡片对角梅红角饰 */
+.wang_form_card::before,
+.wang_form_card::after {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgba(194, 68, 90, 0.45);
+  pointer-events: none;
+}
+
+.wang_form_card::before {
+  top: 10px;
+  left: 10px;
+  border-right: none;
+  border-bottom: none;
+  border-top-left-radius: 10px;
+}
+
+.wang_form_card::after {
+  right: 10px;
+  bottom: 10px;
+  border-left: none;
+  border-top: none;
+  border-bottom-right-radius: 10px;
 }
 
 .wang_form_card .wang_btn {
@@ -51,16 +86,17 @@
 }
 
 .wang_result_title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--wang_accent);
+  font-family: "KaiTi", "STKaiti", "楷体", "Microsoft YaHei", serif;
+  font-size: clamp(17px, 1.3vw, 22px);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--wang_plum_deep);
   margin-bottom: 12px;
-  letter-spacing: 0.5px;
 }
 
 .wang_result_list {
   list-style: none;
-  font-size: 13.5px;
+  font-size: clamp(13px, 0.92vw, 16px);
   color: var(--wang_text_dim);
 }
 
@@ -68,7 +104,7 @@
   display: flex;
   gap: 10px;
   padding: 7px 0;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.07);
+  border-bottom: 1px dashed rgba(42, 54, 70, 0.12);
   word-break: break-all;
 }
 
@@ -83,6 +119,10 @@
 
 @media (max-width: 640px) {
   .wang_page_title {
-    font-size: 26px;
+    font-size: 28px;
+    letter-spacing: 3px;
+  }
+  .wang_form_card {
+    max-width: 100%;
   }
 }

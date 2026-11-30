@@ -1,20 +1,24 @@
 /**
  * 姓名：王宇智 | 学号：24001010308 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
- * 说明：全站公共样式（深色玻璃拟态主题），类名统一以 wang_ 开头。
+ * 说明：全站公共样式（踏雪寻梅主题：雪白底 + 水墨字 + 梅红点缀），类名统一以 wang_ 开头。
  */
 
 :root {
-  --wang_bg: #070c18;
-  --wang_bg_soft: #0d1526;
-  --wang_card: rgba(255, 255, 255, 0.045);
-  --wang_card_hover: rgba(255, 255, 255, 0.085);
-  --wang_border: rgba(255, 255, 255, 0.12);
-  --wang_text: #e8eefc;
-  --wang_text_dim: #93a3bd;
-  --wang_primary: #4f8cff;
-  --wang_accent: #38d9c4;
+  --wang_ink: #2a3646;
+  --wang_ink_soft: #56657a;
+  --wang_snow: #f8fbff;
+  --wang_snow_blue: #e7eff9;
+  --wang_plum: #c2445a;
+  --wang_plum_deep: #96303f;
+  --wang_plum_light: #f6dbe2;
+  --wang_jade: #3f7d63;
+  --wang_text: #2a3646;
+  --wang_text_dim: #5d6c80;
+  --wang_card: rgba(255, 255, 255, 0.74);
+  --wang_card_hover: rgba(255, 255, 255, 0.94);
+  --wang_border: rgba(42, 54, 70, 0.13);
   --wang_radius: 16px;
-  --wang_shadow: 0 18px 40px rgba(3, 8, 20, 0.55);
+  --wang_shadow: 0 18px 40px rgba(42, 54, 70, 0.1);
 }
 
 * {
@@ -24,19 +28,21 @@
 }
 
 body {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
   color: var(--wang_text);
   background:
-    radial-gradient(900px 520px at 12% -10%, rgba(79, 140, 255, 0.22), transparent 60%),
-    radial-gradient(760px 460px at 92% 8%, rgba(56, 217, 196, 0.16), transparent 62%),
-    linear-gradient(160deg, var(--wang_bg) 0%, var(--wang_bg_soft) 100%);
+    radial-gradient(900px 520px at 78% -8%, rgba(194, 68, 90, 0.08), transparent 62%),
+    radial-gradient(760px 480px at 6% 4%, rgba(120, 150, 190, 0.16), transparent 60%),
+    linear-gradient(180deg, #f9fcff 0%, #eaf1f9 52%, #dfe8f3 100%);
   background-attachment: fixed;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
 }
 
-/* 画布背景动画 */
+/* 画布背景动画（飘雪与梅瓣） */
 .wang_canvas_bg {
   position: fixed;
   inset: 0;
@@ -44,14 +50,43 @@ body {
   height: 100%;
   z-index: 0;
   display: block;
+  pointer-events: none;
+}
+
+/* 梅枝装饰 */
+.wang_plum {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.wang_plum_left {
+  left: 0;
+  bottom: 0;
+  width: 220px;
+  height: 300px;
+}
+
+.wang_plum_right {
+  right: 0;
+  bottom: 0;
+  width: 240px;
+  height: 300px;
+  transform: scaleX(-1);
+  opacity: 0.7;
 }
 
 .wang_content {
   position: relative;
   z-index: 1;
-  max-width: 1120px;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 64px 24px 40px;
+  padding: 72px 40px 0;
 }
 
 /* 卡片 */
@@ -60,21 +95,48 @@ body {
   border: 1px solid var(--wang_border);
   border-radius: var(--wang_radius);
   box-shadow: var(--wang_shadow);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  padding: 28px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: clamp(24px, 2vw, 42px);
 }
 
 /* 标签 */
 .wang_tag {
   display: inline-block;
-  padding: 4px 12px;
+  padding: clamp(4px, 0.35vw, 8px) clamp(12px, 1vw, 20px);
   border-radius: 999px;
-  font-size: 12px;
-  letter-spacing: 1px;
-  color: var(--wang_accent);
-  background: rgba(56, 217, 196, 0.12);
-  border: 1px solid rgba(56, 217, 196, 0.35);
+  font-size: clamp(12px, 0.8vw, 15px);
+  letter-spacing: 2px;
+  color: var(--wang_plum_deep);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(194, 68, 90, 0.45);
+  box-shadow: 0 4px 12px rgba(194, 68, 90, 0.12);
+}
+
+/* 行内代码 */
+.wang_hero_desc code,
+.wang_card code {
+  padding: 1px 7px;
+  font-size: 13px;
+  border-radius: 6px;
+  color: var(--wang_plum_deep);
+  background: rgba(194, 68, 90, 0.09);
+  border: 1px solid rgba(194, 68, 90, 0.22);
+}
+
+/* 图标字体：标签、面包屑、页脚中的间距与配色 */
+.wang_tag .wang_icon {
+  margin-right: 6px;
+  font-size: 0.9em;
+}
+
+.wang_breadcrumb .wang_icon {
+  margin-right: 6px;
+}
+
+.wang_footer .wang_icon {
+  margin-right: 6px;
+  color: var(--wang_plum);
 }
 
 /* 表单控件 */
@@ -84,7 +146,7 @@ body {
 
 .wang_label {
   display: block;
-  font-size: 13px;
+  font-size: clamp(13px, 0.86vw, 16px);
   color: var(--wang_text_dim);
   margin-bottom: 8px;
   letter-spacing: 0.5px;
@@ -92,11 +154,11 @@ body {
 
 .wang_input {
   width: 100%;
-  padding: 13px 16px;
-  font-size: 15px;
+  padding: clamp(12px, 0.9vw, 18px) clamp(15px, 1.1vw, 24px);
+  font-size: clamp(15px, 1vw, 18px);
   font-family: inherit;
   color: var(--wang_text);
-  background: rgba(0, 0, 0, 0.28);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--wang_border);
   border-radius: 11px;
   outline: none;
@@ -104,12 +166,12 @@ body {
 }
 
 .wang_input::placeholder {
-  color: rgba(147, 163, 189, 0.6);
+  color: rgba(93, 108, 128, 0.6);
 }
 
 .wang_input:focus {
-  border-color: rgba(79, 140, 255, 0.8);
-  box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.18);
+  border-color: rgba(194, 68, 90, 0.7);
+  box-shadow: 0 0 0 3px rgba(194, 68, 90, 0.14);
 }
 
 .wang_btn {
@@ -117,27 +179,29 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 13px 26px;
-  font-size: 15px;
+  padding: clamp(13px, 0.95vw, 19px) clamp(24px, 1.9vw, 40px);
+  font-size: clamp(15px, 1.05vw, 19px);
   font-family: inherit;
-  font-weight: 600;
-  color: #fff;
-  background: linear-gradient(135deg, #4f8cff 0%, #3f6ff0 60%, #38d9c4 140%);
-  border: none;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #fff8f9;
+  background: linear-gradient(135deg, #cf5368 0%, #c2445a 52%, #a13448 100%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 11px;
   cursor: pointer;
   transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
-  box-shadow: 0 10px 24px rgba(79, 140, 255, 0.28);
+  box-shadow: 0 10px 24px rgba(194, 68, 90, 0.26);
 }
 
 .wang_btn:hover {
   transform: translateY(-2px);
-  filter: brightness(1.06);
+  filter: brightness(1.04);
+  box-shadow: 0 14px 30px rgba(194, 68, 90, 0.32);
 }
 
 .wang_btn:disabled {
   cursor: not-allowed;
-  opacity: 0.65;
+  opacity: 0.7;
   transform: none;
   box-shadow: none;
 }
@@ -146,9 +210,9 @@ body {
 .wang_alert {
   display: none;
   margin-top: 20px;
-  padding: 14px 18px;
+  padding: clamp(13px, 1vw, 18px) clamp(16px, 1.2vw, 24px);
   border-radius: 11px;
-  font-size: 14px;
+  font-size: clamp(14px, 0.95vw, 17px);
   line-height: 1.6;
   word-break: break-all;
 }
@@ -159,15 +223,15 @@ body {
 }
 
 .wang_alert_success {
-  color: #a9f5e6;
-  background: rgba(56, 217, 196, 0.12);
-  border: 1px solid rgba(56, 217, 196, 0.4);
+  color: #2f6b52;
+  background: rgba(63, 125, 99, 0.1);
+  border: 1px solid rgba(63, 125, 99, 0.4);
 }
 
 .wang_alert_error {
-  color: #ffc0c4;
-  background: rgba(255, 92, 102, 0.12);
-  border: 1px solid rgba(255, 92, 102, 0.42);
+  color: #93303f;
+  background: rgba(194, 68, 90, 0.1);
+  border: 1px solid rgba(194, 68, 90, 0.42);
 }
 
 @keyframes wang_fade_in {
@@ -181,23 +245,46 @@ body {
   }
 }
 
-/* 页脚 */
+/* 页脚：内容不足一屏时自动贴底 */
 .wang_footer {
   position: relative;
   z-index: 1;
-  margin-top: 48px;
-  padding: 24px 0 8px;
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding: clamp(20px, 2.6vh, 40px) 0 clamp(16px, 2vh, 28px);
   text-align: center;
-  font-size: 13px;
+  font-size: clamp(13px, 0.9vw, 15px);
   color: var(--wang_text_dim);
   border-top: 1px solid var(--wang_border);
 }
 
+/* PC 大屏适配：1440 / 1920 / 2K 逐级放大版心与字号 */
+@media (min-width: 1600px) {
+  .wang_content {
+    max-width: 1400px;
+    padding: 88px 56px 0;
+  }
+}
+
+@media (min-width: 1920px) {
+  .wang_content {
+    max-width: 1560px;
+    padding: 96px 64px 0;
+  }
+}
+
 @media (max-width: 640px) {
   .wang_content {
-    padding: 40px 18px 28px;
+    padding: 40px 18px 0;
   }
   .wang_card {
     padding: 22px;
+  }
+  .wang_plum_left {
+    width: 150px;
+    height: 205px;
+  }
+  .wang_plum_right {
+    display: none;
   }
 }
