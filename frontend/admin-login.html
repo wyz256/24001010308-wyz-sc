@@ -1,0 +1,122 @@
+<!--
+姓名：王宇智 | 学号：24001010308 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+说明：后台管理员登录页（canvas 背景 + 居中卡片表单 + 用户名密码 + 401 自动跳转）。
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>小红书后台管理系统 · 登录</title>
+  <link rel="stylesheet" href="css/wang_common.css">
+  <link rel="stylesheet" href="css/wang_iconfont.css">
+  <style>
+    /* 覆盖 mobile-first 的 max-width 限制 */
+    body { max-width: none; margin: 0; background: #f5f5f5; height: 100vh; display: flex; align-items: center; justify-content: center; }
+
+    .admin-login-wrap { position: relative; z-index: 1; width: 100%; padding: 20px; }
+    .admin-login-card {
+      max-width: 400px; margin: 0 auto; background: #fff; border-radius: 14px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12); padding: 40px 36px;
+    }
+    .admin-login-logo { text-align: center; margin-bottom: 28px; }
+    .admin-login-logo h1 {
+      font-size: 26px; font-weight: 800; color: var(--wang-red); letter-spacing: 1px;
+    }
+    .admin-login-logo p { font-size: 13px; color: var(--wang-text-3); margin-top: 6px; }
+
+    .admin-login-form label {
+      display: block; font-size: 13px; color: var(--wang-text-2); margin-bottom: 6px; font-weight: 500;
+    }
+    .admin-login-form .wang-input { height: 44px; background: #fafafa; border: 1px solid #eee; border-radius: 8px; }
+    .admin-login-form .wang-input:focus { background: #fff; border-color: var(--wang-red); }
+
+    .admin-login-btn {
+      width: 100%; height: 46px; margin-top: 20px; border-radius: 23px;
+      font-size: 16px; font-weight: 600; color: #fff; background: var(--wang-red); border: none;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .admin-login-btn:hover { background: var(--wang-red-dark); }
+    .admin-login-btn:active { transform: scale(0.98); }
+
+    .admin-login-alert { margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <canvas id="wangCanvas" class="wang_canvas_bg"></canvas>
+
+  <div class="admin-login-wrap">
+    <div class="admin-login-card wang-fade-up">
+      <div class="admin-login-logo">
+        <h1>小红书后台管理系统</h1>
+        <p>管理员登录 · Admin Panel</p>
+      </div>
+
+      <form class="admin-login-form" id="wangLoginForm" autocomplete="off">
+        <label>用户名</label>
+        <input type="text" id="wangUsername" class="wang-input" placeholder="请输入管理员账号" value="admin" required>
+
+        <label style="margin-top:16px;">密码</label>
+        <input type="password" id="wangPassword" class="wang-input" placeholder="请输入密码" value="123456" required>
+
+        <button type="submit" class="admin-login-btn">登 录</button>
+
+        <div class="wang-alert admin-login-alert" id="wangLoginAlert"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/wang_canvas_bg.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById('wangLoginForm');
+      var alertBox = document.getElementById('wangLoginAlert');
+
+      function showAlert(msg, type) {
+        alertBox.textContent = msg;
+        alertBox.className = 'wang-alert admin-login-alert wang-alert-' + type + ' wang-alert-show';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var username = document.getElementById('wangUsername').value.trim();
+        var password = document.getElementById('wangPassword').value.trim();
+        if (!username || !password) {
+          showAlert('请输入用户名和密码', 'error');
+          return;
+        }
+
+        fetch('http://localhost:9308/api/user/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: username, password: password })
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          console.log('[admin-login]', d);
+          if (d.code !== 0) {
+            showAlert(d.msg || '登录失败', 'error');
+            return;
+          }
+          var data = d.data || {};
+          var token = data.token;
+          var userInfo = data.user || data.userInfo || {};
+          if (!token) { showAlert('响应缺少 token', 'error'); return; }
+          if (userInfo.is_admin !== 1) {
+            showAlert('需要管理员账号', 'error');
+            return;
+          }
+          localStorage.setItem('wang_token', token);
+          localStorage.setItem('wang_user', JSON.stringify(userInfo));
+          showAlert('登录成功，跳转中…', 'success');
+          setTimeout(function () { location.href = 'admin.html'; }, 400);
+        })
+        .catch(function (err) {
+          console.error('[admin-login]', err);
+          showAlert('网络异常或后端未启动', 'error');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

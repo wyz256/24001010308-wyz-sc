@@ -1,0 +1,314 @@
+<!--
+姓名：王宇智 | 学号：24001010308 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+说明：后台管理界面（左侧菜单 + 右侧面板：笔记管理 / 分类管理 / 用户管理 / 仪表盘）。
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>小红书后台管理系统</title>
+  <link rel="stylesheet" href="css/wang_common.css">
+  <link rel="stylesheet" href="css/wang_iconfont.css">
+  <link rel="stylesheet" href="libs/animate.min.css">
+  <style>
+    /* 覆盖 mobile-first */
+    body { max-width: none; margin: 0; background: #f5f6f8; overflow-x: hidden; }
+
+    /* ================= 左侧菜单 ================= */
+    .admin-sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 200px;
+      background: #2c3e50; color: #fff; display: flex; flex-direction: column; z-index: 10;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.08);
+    }
+    .admin-sidebar .admin-logo {
+      padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 16px; font-weight: 700; letter-spacing: 1px;
+    }
+    .admin-sidebar .admin-logo .dot {
+      display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+      background: var(--wang-red); margin-right: 8px; vertical-align: middle;
+    }
+    .admin-menu { flex: 1; list-style: none; padding: 10px 0; overflow-y: auto; }
+    .admin-menu li {
+      padding: 13px 22px; cursor: pointer; color: #dce3ea; font-size: 14px;
+      display: flex; align-items: center; gap: 10px; transition: background 0.18s, color 0.18s;
+      border-left: 3px solid transparent;
+    }
+    .admin-menu li .wang_icon { font-size: 18px; width: 22px; text-align: center; }
+    .admin-menu li:hover { background: #34495e; color: #fff; }
+    .admin-menu li.active {
+      background: var(--wang-red); color: #fff; border-left-color: var(--wang-red);
+    }
+    .admin-footer-user {
+      padding: 14px 20px; border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px; color: #8e9bad;
+    }
+
+    /* ================= 右侧内容区 ================= */
+    .admin-main { margin-left: 200px; padding: 24px; min-height: 100vh; }
+    .admin-panel { display: none; background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .admin-panel.active { display: block; }
+    .admin-panel-title { font-size: 18px; font-weight: 700; color: var(--wang-text); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+    .admin-panel-title .wang_icon { color: var(--wang-red); }
+
+    .admin-toolbar {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap;
+    }
+    .admin-toolbar .admin-search {
+      display: flex; gap: 8px; align-items: center;
+    }
+    .admin-toolbar .admin-search input {
+      width: 260px; height: 36px; padding: 0 12px; border: 1px solid #e1e4e8; border-radius: 6px;
+      font-size: 14px; background: #fafbfc;
+    }
+    .admin-toolbar .admin-search input:focus { background: #fff; border-color: var(--wang-red); }
+    .admin-btn-primary {
+      height: 36px; padding: 0 18px; border-radius: 6px; background: var(--wang-red); color: #fff;
+      font-size: 14px; font-weight: 600; border: none; cursor: pointer; transition: background 0.18s;
+    }
+    .admin-btn-primary:hover { background: var(--wang-red-dark); }
+
+    /* ================= 表格 ================= */
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .admin-table th {
+      background: #f7f9fa; color: #606266; font-weight: 600; text-align: left;
+      padding: 10px 12px; border: 1px solid #ebeef5; white-space: nowrap;
+    }
+    .admin-table td { padding: 10px 12px; border: 1px solid #ebeef5; color: var(--wang-text); }
+    .admin-table tbody tr:hover { background: #f8f9fa; }
+    .admin-table .col-actions { white-space: nowrap; }
+    .admin-table .col-actions button {
+      padding: 4px 10px; border-radius: 4px; font-size: 12px; margin-right: 6px; cursor: pointer; border: none;
+    }
+    .admin-table .btn-edit { background: var(--wang-red-light); color: var(--wang-red); }
+    .admin-table .btn-edit:hover { background: var(--wang-red); color: #fff; }
+    .admin-table .btn-del { background: #fef0f0; color: #f56c6c; }
+    .admin-table .btn-del:hover { background: #f56c6c; color: #fff; }
+    .admin-cover-thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 4px; background: #f0f0f0; }
+    .admin-title-cell { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ================= 分页 ================= */
+    .admin-pager {
+      display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 16px;
+      font-size: 13px; color: #606266;
+    }
+    .admin-pager button {
+      padding: 5px 14px; border: 1px solid #dcdfe6; background: #fff; border-radius: 4px;
+      cursor: pointer; font-size: 13px; color: #606266;
+    }
+    .admin-pager button:hover:not(:disabled) { color: var(--wang-red); border-color: var(--wang-red); }
+    .admin-pager button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ================= Modal ================= */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000;
+      display: none; align-items: center; justify-content: center;
+    }
+    .modal.show { display: flex; }
+    .modal-dialog {
+      background: #fff; border-radius: 10px; width: 480px; max-width: 90vw; max-height: 85vh;
+      display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      padding: 16px 20px; border-bottom: 1px solid #eee; font-size: 16px; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-header .modal-close {
+      width: 28px; height: 28px; border-radius: 50%; text-align: center; line-height: 26px;
+      cursor: pointer; color: #999; font-size: 18px; border: none; background: none;
+    }
+    .modal-header .modal-close:hover { background: #f2f2f2; color: #333; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+    .modal-body .form-row { margin-bottom: 14px; }
+    .modal-body .form-row label {
+      display: block; font-size: 13px; color: #606266; margin-bottom: 6px; font-weight: 500;
+    }
+    .modal-body .form-row input,
+    .modal-body .form-row select,
+    .modal-body .form-row textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #dcdfe6; border-radius: 5px;
+      font-size: 14px; background: #fafbfc;
+    }
+    .modal-body .form-row input:focus,
+    .modal-body .form-row select:focus,
+    .modal-body .form-row textarea:focus { background: #fff; border-color: var(--wang-red); }
+    .modal-body .form-row textarea { min-height: 80px; resize: vertical; }
+    .modal-footer {
+      padding: 12px 20px; border-top: 1px solid #eee; display: flex; justify-content: flex-end; gap: 10px;
+    }
+    .modal-footer button {
+      padding: 7px 18px; border-radius: 5px; font-size: 14px; cursor: pointer; border: none;
+    }
+    .modal-footer .btn-cancel { background: #f4f4f5; color: #606266; }
+    .modal-footer .btn-save { background: var(--wang-red); color: #fff; }
+    .modal-footer .btn-save:hover { background: var(--wang-red-dark); }
+    .modal-msg { margin-top: 10px; }
+
+    /* ================= 仪表盘 ================= */
+    .stat-cards {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 22px;
+    }
+    .stat-card {
+      background: #fff; border: 1px solid #ebeef5; border-radius: 10px; padding: 22px 24px;
+      display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .stat-card .stat-label { font-size: 14px; color: #909399; }
+    .stat-card .stat-value { font-size: 32px; font-weight: 800; letter-spacing: 0.5px; }
+    .stat-card.stat-notes .stat-value { color: var(--wang-red); }
+    .stat-card.stat-users .stat-value { color: #6b7a8f; }
+    .stat-card.stat-categories .stat-value { color: #27ae60; }
+
+    .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .chart-box {
+      background: #fff; border: 1px solid #ebeef5; border-radius: 10px; padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .chart-box h3 { font-size: 15px; font-weight: 700; color: #303133; margin-bottom: 10px; }
+    .chart-box .chart { width: 100%; height: 300px; }
+
+    /* 空状态 */
+    .admin-empty { text-align: center; padding: 50px 20px; color: #909399; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- 左侧菜单 -->
+  <aside class="admin-sidebar">
+    <div class="admin-logo"><span class="dot"></span>小红书后台管理</div>
+    <ul class="admin-menu" id="wangMenu">
+      <li data-panel="note"><i class="wang_icon wang_icon_database"></i>笔记管理</li>
+      <li data-panel="category"><i class="wang_icon wang_icon_sort"></i>分类管理</li>
+      <li data-panel="user"><i class="wang_icon wang_icon_user"></i>用户管理</li>
+      <li data-panel="dashboard"><i class="wang_icon wang_icon_home"></i>仪表盘</li>
+      <li data-panel="logout" style="border-left-color:transparent;"><i class="wang_icon wang_icon_back"></i>退出登录</li>
+    </ul>
+    <div class="admin-footer-user" id="wangAdminInfo">管理员</div>
+  </aside>
+
+  <!-- 右侧 -->
+  <main class="admin-main">
+
+    <!-- 笔记管理 -->
+    <section class="admin-panel" id="panel-note">
+      <div class="admin-panel-title"><i class="wang_icon wang_icon_database"></i>笔记管理</div>
+      <div class="admin-toolbar">
+        <div class="admin-search">
+          <input type="text" id="noteKeyword" placeholder="关键词搜索">
+        </div>
+        <button class="admin-btn-primary" id="noteAddBtn">+ 新增笔记</button>
+      </div>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th style="width:50px;">ID</th>
+            <th style="width:80px;">封面</th>
+            <th>标题</th>
+            <th style="width:120px;">分类</th>
+            <th style="width:120px;">作者</th>
+            <th style="width:80px;">点赞</th>
+            <th style="width:80px;">浏览</th>
+            <th style="width:120px;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="noteTbody"></tbody>
+      </table>
+      <div class="admin-pager" id="notePager"></div>
+    </section>
+
+    <!-- 分类管理 -->
+    <section class="admin-panel" id="panel-category">
+      <div class="admin-panel-title"><i class="wang_icon wang_icon_sort"></i>分类管理</div>
+      <div class="admin-toolbar">
+        <div></div>
+        <button class="admin-btn-primary" id="catAddBtn">+ 新增分类</button>
+      </div>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th style="width:60px;">ID</th>
+            <th>名称</th>
+            <th>图标</th>
+            <th style="width:100px;">排序</th>
+            <th style="width:120px;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="catTbody"></tbody>
+      </table>
+    </section>
+
+    <!-- 用户管理 -->
+    <section class="admin-panel" id="panel-user">
+      <div class="admin-panel-title"><i class="wang_icon wang_icon_user"></i>用户管理</div>
+      <div class="admin-toolbar">
+        <div class="admin-search">
+          <input type="text" id="userKeyword" placeholder="关键词搜索">
+        </div>
+        <button class="admin-btn-primary" id="userAddBtn">+ 新增用户</button>
+      </div>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th style="width:60px;">ID</th>
+            <th>用户名</th>
+            <th>昵称</th>
+            <th>邮箱</th>
+            <th style="width:80px;">管理员</th>
+            <th style="width:120px;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="userTbody"></tbody>
+      </table>
+      <div class="admin-pager" id="userPager"></div>
+    </section>
+
+    <!-- 仪表盘 -->
+    <section class="admin-panel" id="panel-dashboard">
+      <div class="admin-panel-title"><i class="wang_icon wang_icon_home"></i>数据仪表盘</div>
+      <div class="stat-cards">
+        <div class="stat-card stat-notes">
+          <div class="stat-label">笔记总数</div>
+          <div class="stat-value" id="statNotes">—</div>
+        </div>
+        <div class="stat-card stat-users">
+          <div class="stat-label">用户总数</div>
+          <div class="stat-value" id="statUsers">—</div>
+        </div>
+        <div class="stat-card stat-categories">
+          <div class="stat-label">分类总数</div>
+          <div class="stat-value" id="statCategories">—</div>
+        </div>
+      </div>
+      <div class="chart-row">
+        <div class="chart-box">
+          <h3>各分类下的笔记数量</h3>
+          <div id="chartCategory" class="chart"></div>
+        </div>
+        <div class="chart-box">
+          <h3>近 7 天新增笔记</h3>
+          <div id="chartRecent" class="chart"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 通用 Modal 容器（动态注入） -->
+  <div class="modal" id="wangModal">
+    <div class="modal-dialog animate__animated">
+      <div class="modal-header">
+        <span id="wangModalTitle">标题</span>
+        <button class="modal-close" id="wangModalClose">×</button>
+      </div>
+      <div class="modal-body" id="wangModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn-cancel" id="wangModalCancel">取消</button>
+        <button class="btn-save" id="wangModalSave">保存</button>
+      </div>
+      <div class="wang-alert modal-msg" id="wangModalMsg"></div>
+    </div>
+  </div>
+
+  <script src="libs/echarts.min.js"></script>
+  <script src="js/wang_admin.js"></script>
+</body>
+</html>
