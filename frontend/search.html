@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>小红书 · 搜索</title>
+  <link rel="stylesheet" href="css/wang_common.css">
+  <link rel="stylesheet" href="css/wang_iconfont.css">
+  <link rel="stylesheet" href="libs/animate.min.css">
+  <link rel="stylesheet" href="css/wang_mobile.css">
+</head>
+<body>
+  <canvas id="wangCanvas" class="wang_canvas_bg"></canvas>
+
+  <!-- 顶部搜索框 -->
+  <header class="wang_header wang_header_search">
+    <a href="index.html" class="wang_back_btn">
+      <i class="wang_icon wang_icon_back"></i>
+    </a>
+    <div class="wang_search_bar wang_search_bar_focus">
+      <i class="wang_icon wang_icon_search wang_search_icon"></i>
+      <input type="text" class="wang_search_input" id="wangSearchInput" placeholder="搜索笔记" autofocus>
+      <i class="wang_icon wang_icon_sort wang_search_clear" id="wangSearchClear" style="display:none;"></i>
+    </div>
+    <button class="wang_search_submit" id="wangSearchSubmit">搜索</button>
+  </header>
+
+  <!-- 没 kw：历史 + 热门 -->
+  <section id="wangSearchEmpty" class="wang_search_empty">
+    <div class="wang_section_block">
+      <div class="wang_section_header">
+        <span class="wang_section_title_small">搜索历史</span>
+        <button class="wang_clear_btn" id="wangClearHistory">
+          <i class="wang_icon wang_icon_setting"></i> 清空
+        </button>
+      </div>
+      <div class="wang_tag_row" id="wangHistoryList"></div>
+    </div>
+
+    <div class="wang_section_block">
+      <div class="wang_section_header">
+        <span class="wang_section_title_small">热门搜索</span>
+      </div>
+      <div class="wang_tag_row" id="wangHotList"></div>
+    </div>
+  </section>
+
+  <!-- 有 kw：结果列表 -->
+  <section id="wangSearchResult" class="wang_search_result" style="display:none;">
+    <main class="wang_feed" id="wangFeed"></main>
+    <div id="wangSentinel" class="wang_sentinel"></div>
+    <div class="wang_loading" id="wangLoading" style="display:none;">加载中...</div>
+    <div class="wang_loading_end" id="wangLoadingEnd" style="display:none;">—— 没有更多了 ——</div>
+  </section>
+
+  <script src="js/wang_canvas_bg.js"></script>
+  <script src="js/wang_search.js"></script>
+</body>
+</html>

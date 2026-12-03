@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>小红书 · 首页</title>
+  <link rel="stylesheet" href="css/wang_common.css">
+  <link rel="stylesheet" href="css/wang_iconfont.css">
+  <link rel="stylesheet" href="libs/animate.min.css">
+  <link rel="stylesheet" href="css/wang_mobile.css">
+</head>
+<body>
+  <canvas id="wangCanvas" class="wang_canvas_bg"></canvas>
+
+  <!-- 页头 -->
+  <header class="wang_header">
+    <div class="wang_logo">
+      <span class="wang_logo_red">小</span>红<span class="wang_logo_red">薯</span>
+    </div>
+    <div class="wang_search_bar" id="wangSearchBar">
+      <i class="wang_icon wang_icon_search wang_search_icon"></i>
+      <input type="text" class="wang_search_input" placeholder="搜索你感兴趣的内容" readonly data-goto="search.html">
+    </div>
+  </header>
+
+  <!-- 分类 Tab -->
+  <nav class="wang_category_tab" id="wangCategoryTab">
+    <div class="wang_category_list wang-scrollbar-hide" id="wangCategoryList"></div>
+    <div class="wang_tab_indicator" id="wangTabIndicator"></div>
+  </nav>
+
+  <!-- 主体瀑布流 -->
+  <main class="wang_feed" id="wangFeed"></main>
+
+  <!-- 加载更多哨兵 -->
+  <div id="wangSentinel" class="wang_sentinel"></div>
+  <div class="wang_loading" id="wangLoading" style="display:none;">加载中...</div>
+  <div class="wang_loading_end" id="wangLoadingEnd" style="display:none;">—— 没有更多了 ——</div>
+
+  <!-- 底部固定 Tab -->
+  <nav class="wang_tabbar">
+    <a href="index.html" class="wang_tab_item wang_tab_active">
+      <i class="wang_icon wang_icon_home wang_tab_icon"></i>
+      <span class="wang_tab_label">首页</span>
+    </a>
+    <a href="discover.html" class="wang_tab_item">
+      <i class="wang_icon wang_icon_search wang_tab_icon"></i>
+      <span class="wang_tab_label">发现</span>
+    </a>
+    <a href="javascript:;" class="wang_tab_item">
+      <i class="wang_icon wang_icon_message wang_tab_icon"></i>
+      <span class="wang_tab_label">消息</span>
+    </a>
+    <a href="javascript:;" class="wang_tab_item">
+      <i class="wang_icon wang_icon_user wang_tab_icon"></i>
+      <span class="wang_tab_label">我</span>
+    </a>
+  </nav>
+
+  <!-- 开发导航（非交付界面，仅本地调试方便跳转所有页面） -->
+  <div class="wang_dev_nav" style="position:fixed;top:8px;right:8px;z-index:9999;background:rgba(0,0,0,0.8);color:#fff;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.8;max-width:120px;max-height:90vh;overflow-y:auto;">
+    <div style="font-weight:600;color:#FF2442;margin-bottom:4px;">开发导航</div>
+    <a href="index.html" style="color:#fff;display:block;">🏠 首页</a>
+    <a href="discover.html" style="color:#fff;display:block;">🔍 发现</a>
+    <a href="search.html" style="color:#fff;display:block;">🔎 搜索</a>
+    <a href="login.html" style="color:#fff;display:block;">👤 登录</a>
+    <a href="register.html" style="color:#fff;display:block;">📝 注册</a>
+    <a href="profile.html" style="color:#fff;display:block;">❤️ 我的</a>
+    <a href="admin-login.html" style="color:#fff;display:block;">🛠️ 后台登录</a>
+    <a href="admin.html" style="color:#fff;display:block;">📊 后台管理</a>
+    <a href="database.html" style="color:#fff;display:block;">🗄️ 数据库</a>
+    <div style="margin-top:6px;border-top:1px solid #555;padding-top:4px;color:#aaa;">后端:9308</div>
+  </div>
+
+  <script src="js/wang_canvas_bg.js"></script>
+  <script src="js/wang_index.js"></script>
+</body>
+</html>

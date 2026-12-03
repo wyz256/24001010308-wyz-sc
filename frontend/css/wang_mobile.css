@@ -1,0 +1,347 @@
+/**
+ * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+ * 说明：三个手机端页面（index / discover / search）共用样式，
+ *       类名统一 wang_ 前缀，设计 Token 复用 wang_common.css 变量。
+ */
+
+/* ========== 页头 ========== */
+.wang_header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 12px 14px 8px;
+  background: var(--wang-white);
+}
+
+.wang_logo {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+.wang_logo_red {
+  color: var(--wang-red);
+}
+
+.wang_search_bar {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 10px;
+  background: var(--wang-bg);
+  border: 1px solid transparent;
+  border-radius: var(--wang-radius-full);
+  transition: border-color 0.2s, background 0.2s;
+}
+.wang_search_bar:focus-within {
+  border-color: var(--wang-red);
+  background: var(--wang-white);
+}
+.wang_search_icon {
+  font-size: 14px;
+  color: var(--wang-text-3);
+  margin-right: 6px;
+}
+.wang_search_input {
+  flex: 1;
+  height: 100%;
+  font-size: 13px;
+  background: transparent;
+  border: none;
+}
+.wang_search_input::placeholder { color: var(--wang-text-3); }
+
+/* discover 搜索入口 */
+.wang_search_entry {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  background: var(--wang-bg);
+  border-radius: var(--wang-radius-full);
+  font-size: 13px;
+  color: var(--wang-text-3);
+  gap: 8px;
+}
+.wang_search_entry .wang_icon { font-size: 14px; }
+
+/* search 页头 */
+.wang_header_search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.wang_back_btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--wang-text);
+}
+.wang_search_bar_focus {
+  flex: 1;
+  background: var(--wang-bg);
+  border: 1px solid var(--wang-red);
+}
+.wang_search_clear {
+  font-size: 16px;
+  color: var(--wang-text-3);
+  padding: 0 4px;
+  cursor: pointer;
+}
+.wang_search_submit {
+  font-size: 13px;
+  color: var(--wang-red);
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+/* ========== 分类 Tab ========== */
+.wang_category_tab {
+  position: sticky;
+  top: 56px;
+  z-index: 15;
+  background: var(--wang-white);
+  border-bottom: 1px solid var(--wang-divider);
+}
+.wang_category_list {
+  display: flex;
+  gap: 18px;
+  padding: 10px 14px;
+  overflow-x: auto;
+  white-space: nowrap;
+  position: relative;
+}
+.wang_category_item {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--wang-text-2);
+  padding: 4px 2px;
+  cursor: pointer;
+  transition: color 0.2s, font-weight 0.2s;
+}
+.wang_category_item.wang_category_active {
+  color: var(--wang-text);
+  font-weight: 600;
+}
+.wang_tab_indicator {
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  background: var(--wang-red);
+  border-radius: 2px;
+  transition: transform 0.25s, width 0.25s;
+  left: 0;
+}
+
+/* ========== 热门 Tag 云 ========== */
+.wang_tag_cloud {
+  padding: 10px 14px;
+  background: var(--wang-white);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--wang-divider);
+}
+.wang_pill {
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--wang-text-2);
+  background: var(--wang-bg);
+  border-radius: var(--wang-radius-full);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.wang_pill:hover {
+  background: var(--wang-red-light);
+  color: var(--wang-red);
+}
+.wang_pill.wang_pill_active {
+  background: var(--wang-red);
+  color: var(--wang-white);
+}
+
+/* ========== 瀑布流 ========== */
+.wang_feed {
+  padding: 10px;
+  padding-bottom: 80px;
+  column-count: 2;
+  column-gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+.wang_card {
+  break-inside: avoid;
+  margin-bottom: 10px;
+  background: var(--wang-white);
+  border-radius: var(--wang-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--wang-shadow-sm);
+  cursor: pointer;
+}
+.wang_card_cover {
+  width: 100%;
+  display: block;
+  border-radius: var(--wang-radius-lg) var(--wang-radius-lg) 0 0;
+  object-fit: cover;
+  background: var(--wang-bg);
+}
+.wang_card_body {
+  padding: 8px 10px 10px;
+}
+.wang_card_title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wang-text);
+  line-height: 1.4;
+}
+.wang_card_footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.wang_card_author {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+}
+.wang_avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--wang-bg);
+}
+.wang_author_name {
+  font-size: 12px;
+  color: var(--wang-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 70px;
+}
+.wang_card_like {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--wang-text-3);
+  flex-shrink: 0;
+}
+.wang_card_like .wang_icon {
+  font-size: 13px;
+}
+
+/* ========== 加载态 ========== */
+.wang_sentinel { height: 1px; }
+.wang_loading, .wang_loading_end {
+  text-align: center;
+  font-size: 12px;
+  color: var(--wang-text-3);
+  padding: 12px 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* ========== 底部 Tabbar ========== */
+.wang_tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  background: var(--wang-white);
+  border-top: 1px solid var(--wang-divider);
+  z-index: 30;
+}
+.wang_tab_item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--wang-text-3);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.wang_tab_icon {
+  font-size: 22px;
+}
+.wang_tab_active {
+  color: var(--wang-red);
+}
+
+/* ========== search 页面 ========== */
+.wang_search_empty {
+  padding: 0 14px 20px;
+  position: relative;
+  z-index: 1;
+}
+.wang_section_block {
+  margin-top: 20px;
+}
+.wang_section_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.wang_section_title_small {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wang-text);
+}
+.wang_clear_btn {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--wang-text-3);
+}
+.wang_tag_row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wang_history_tag, .wang_hot_tag {
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--wang-text-2);
+  background: var(--wang-white);
+  border: 1px solid var(--wang-divider);
+  border-radius: var(--wang-radius-full);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.wang_hot_tag {
+  background: var(--wang-red-light);
+  border-color: transparent;
+  color: var(--wang-red);
+}
+.wang_history_tag:hover { background: var(--wang-bg); }
+.wang_hot_tag:hover { background: #ffe3e7; }
+
+/* 空状态 */
+.wang_search_result_empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--wang-text-3);
+  font-size: 13px;
+}
+.wang_search_result_empty .wang_icon {
+  font-size: 48px;
+  color: var(--wang-text-4);
+  margin-bottom: 12px;
+}

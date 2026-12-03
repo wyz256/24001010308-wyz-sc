@@ -1,157 +1,148 @@
 /**
- * 姓名：王宇智 | 学号：24001010308 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
- * 说明：首页 canvas 背景动画（踏雪寻梅：飘雪 + 零星梅瓣），纯原生实现，无任何第三方库。
+ * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+ * 说明：canvas 背景粒子动画（跟随鼠标 + 品牌红粒子 + 文字水印）。
+ *       纯原生实现，无任何第三方库，pointer-events:none 不阻塞交互。
  */
 (function () {
   var wangCanvas = document.getElementById('wangCanvas');
-  if (!wangCanvas) {
-    return;
-  }
+  if (!wangCanvas) return;
 
   var wangCtx = wangCanvas.getContext('2d');
-  var wangWidth = 0;
-  var wangHeight = 0;
-  var wangFlakes = [];
-  var wangPetals = [];
+  var wangW = 0, wangH = 0;
+  var wangDpr = window.devicePixelRatio || 1;
+  var wangParticles = [];
+  var wangMouse = { x: -9999, y: -9999 };
   var wangRafId = 0;
-  var wangLastTime = 0;
+  var wangText = '小红书 · RED';
 
   function wangResize() {
-    var wangDpr = window.devicePixelRatio || 1;
-    wangWidth = window.innerWidth;
-    wangHeight = window.innerHeight;
-    wangCanvas.width = wangWidth * wangDpr;
-    wangCanvas.height = wangHeight * wangDpr;
+    wangDpr = window.devicePixelRatio || 1;
+    wangW = window.innerWidth;
+    wangH = window.innerHeight;
+    wangCanvas.width = wangW * wangDpr;
+    wangCanvas.height = wangH * wangDpr;
+    wangCanvas.style.width = wangW + 'px';
+    wangCanvas.style.height = wangH + 'px';
     wangCtx.setTransform(wangDpr, 0, 0, wangDpr, 0, 0);
     wangCreateParticles();
   }
 
-  // 雪花：数量随视口面积变化，越靠近镜头的雪花越大越快
-  function wangCreateFlakes() {
-    var wangCount = Math.min(150, Math.max(60, Math.round((wangWidth * wangHeight) / 11000)));
-    wangFlakes = [];
-    for (var wangI = 0; wangI < wangCount; wangI++) {
-      wangFlakes.push({
-        wangX: Math.random() * wangWidth,
-        wangY: Math.random() * wangHeight,
-        wangR: 0.8 + Math.random() * 2.3,
-        wangVy: 0.26 + Math.random() * 0.9,
-        wangVx: -0.24 + Math.random() * 0.48,
-        wangSwing: 0.35 + Math.random() * 1.05,
-        wangPhase: Math.random() * Math.PI * 2,
-        wangAlpha: 0.35 + Math.random() * 0.5
+  function wangCreateParticles() {
+    var count = Math.min(80, Math.max(30, Math.round((wangW * wangH) / 22000)));
+    wangParticles = [];
+    for (var i = 0; i < count; i++) {
+      wangParticles.push({
+        x: Math.random() * wangW,
+        y: Math.random() * wangH,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        r: 1.5 + Math.random() * 2.2,
+        color: Math.random() > 0.5 ? 'rgba(255,36,66,' : 'rgba(255,160,180,',
+        alpha: 0.12 + Math.random() * 0.25
       });
     }
   }
 
-  // 梅瓣：几片花瓣随风缓慢飘落并自转
-  function wangCreatePetals() {
-    wangPetals = [];
-    var wangPetalCount = 7;
-    for (var wangI = 0; wangI < wangPetalCount; wangI++) {
-      wangPetals.push(wangCreatePetal(Math.random() * wangHeight));
-    }
-  }
-
-  function wangCreatePetal(wangStartY) {
-    return {
-      wangX: Math.random() * wangWidth,
-      wangY: wangStartY == null ? -20 : wangStartY,
-      wangR: 3.4 + Math.random() * 2.6,
-      wangVy: 0.5 + Math.random() * 0.7,
-      wangVx: 0.28 + Math.random() * 0.5,
-      wangRot: Math.random() * Math.PI * 2,
-      wangRotSpeed: (Math.random() - 0.5) * 0.03,
-      wangAlpha: 0.55 + Math.random() * 0.35
-    };
-  }
-
-  function wangCreateParticles() {
-    wangCreateFlakes();
-    wangCreatePetals();
-  }
-
-  function wangDrawFlake(wangFlake) {
-    // 外层淡蓝光晕 + 内层雪点，保证浅色背景下也有层次
-    wangCtx.beginPath();
-    wangCtx.arc(wangFlake.wangX, wangFlake.wangY, wangFlake.wangR * 2.2, 0, Math.PI * 2);
-    wangCtx.fillStyle = 'rgba(139, 170, 205, ' + (wangFlake.wangAlpha * 0.28).toFixed(2) + ')';
-    wangCtx.fill();
-
-    wangCtx.beginPath();
-    wangCtx.arc(wangFlake.wangX, wangFlake.wangY, wangFlake.wangR, 0, Math.PI * 2);
-    wangCtx.fillStyle = 'rgba(255, 255, 255, ' + wangFlake.wangAlpha.toFixed(2) + ')';
-    wangCtx.fill();
-  }
-
-  function wangDrawPetal(wangPetal) {
+  function wangDrawWatermark() {
     wangCtx.save();
-    wangCtx.translate(wangPetal.wangX, wangPetal.wangY);
-    wangCtx.rotate(wangPetal.wangRot);
-    wangCtx.beginPath();
-    wangCtx.ellipse(0, 0, wangPetal.wangR * 1.6, wangPetal.wangR, 0, 0, Math.PI * 2);
-    wangCtx.fillStyle = 'rgba(226, 138, 160, ' + wangPetal.wangAlpha.toFixed(2) + ')';
-    wangCtx.fill();
+    wangCtx.font = '500 42px "PingFang SC","Microsoft YaHei",sans-serif';
+    wangCtx.fillStyle = 'rgba(255,36,66,0.035)';
+    wangCtx.textAlign = 'center';
+    wangCtx.textBaseline = 'middle';
+    // 多行斜向水印
+    for (var y = wangH * 0.2; y < wangH * 1.3; y += 140) {
+      for (var x = -wangW * 0.5; x < wangW * 1.5; x += 260) {
+        wangCtx.save();
+        wangCtx.translate(x, y);
+        wangCtx.rotate(-Math.PI / 12);
+        wangCtx.fillText(wangText, 0, 0);
+        wangCtx.restore();
+      }
+    }
     wangCtx.restore();
   }
 
-  function wangDraw(wangNow) {
-    var wangDelta = wangLastTime && wangNow ? Math.min((wangNow - wangLastTime) / 16.67, 3) : 1;
-    wangLastTime = wangNow || 0;
+  function wangLoop() {
+    wangCtx.clearRect(0, 0, wangW, wangH);
 
-    wangCtx.clearRect(0, 0, wangWidth, wangHeight);
+    // 水印
+    wangDrawWatermark();
 
-    var wangI;
+    // 粒子
+    for (var i = 0; i < wangParticles.length; i++) {
+      var p = wangParticles[i];
 
-    // 飘雪
-    for (wangI = 0; wangI < wangFlakes.length; wangI++) {
-      var wangFlake = wangFlakes[wangI];
-      wangFlake.wangPhase += 0.012 * wangDelta;
-      wangFlake.wangX += (wangFlake.wangVx + Math.sin(wangFlake.wangPhase) * wangFlake.wangSwing) * wangDelta;
-      wangFlake.wangY += wangFlake.wangVy * wangDelta;
-
-      if (wangFlake.wangY > wangHeight + 6) {
-        wangFlake.wangY = -6;
-        wangFlake.wangX = Math.random() * wangWidth;
-      }
-      if (wangFlake.wangX < -8) {
-        wangFlake.wangX = wangWidth + 8;
-      } else if (wangFlake.wangX > wangWidth + 8) {
-        wangFlake.wangX = -8;
+      // 鼠标吸引（半径 120px）
+      var dx = wangMouse.x - p.x;
+      var dy = wangMouse.y - p.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120 && dist > 0) {
+        var force = (120 - dist) / 120 * 0.6;
+        p.vx += (dx / dist) * force * 0.08;
+        p.vy += (dy / dist) * force * 0.08;
       }
 
-      wangDrawFlake(wangFlake);
+      p.x += p.vx;
+      p.y += p.vy;
+
+      // 摩擦
+      p.vx *= 0.98;
+      p.vy *= 0.98;
+
+      // 边界反弹
+      if (p.x < 0) { p.x = 0; p.vx *= -1; }
+      if (p.x > wangW) { p.x = wangW; p.vx *= -1; }
+      if (p.y < 0) { p.y = 0; p.vy *= -1; }
+      if (p.y > wangH) { p.y = wangH; p.vy *= -1; }
+
+      // 粒子连线（距离 < 100px）
+      for (var j = i + 1; j < wangParticles.length; j++) {
+        var p2 = wangParticles[j];
+        var ddx = p.x - p2.x;
+        var ddy = p.y - p2.y;
+        var dd = Math.sqrt(ddx * ddx + ddy * ddy);
+        if (dd < 100) {
+          wangCtx.beginPath();
+          wangCtx.strokeStyle = 'rgba(255,36,66,' + ((1 - dd / 100) * 0.08).toFixed(3) + ')';
+          wangCtx.lineWidth = 0.6;
+          wangCtx.moveTo(p.x, p.y);
+          wangCtx.lineTo(p2.x, p2.y);
+          wangCtx.stroke();
+        }
+      }
+
+      // 绘制粒子
+      wangCtx.beginPath();
+      wangCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      wangCtx.fillStyle = p.color + p.alpha.toFixed(2) + ')';
+      wangCtx.fill();
     }
 
-    // 梅瓣
-    for (wangI = 0; wangI < wangPetals.length; wangI++) {
-      var wangPetal = wangPetals[wangI];
-      wangPetal.wangX += wangPetal.wangVx * wangDelta;
-      wangPetal.wangY += wangPetal.wangVy * wangDelta;
-      wangPetal.wangRot += wangPetal.wangRotSpeed * wangDelta;
-
-      if (wangPetal.wangY > wangHeight + 30 || wangPetal.wangX > wangWidth + 30) {
-        wangPetals[wangI] = wangCreatePetal(-20);
-        continue;
-      }
-
-      wangDrawPetal(wangPetal);
-    }
-
-    wangRafId = window.requestAnimationFrame(wangDraw);
+    wangRafId = requestAnimationFrame(wangLoop);
   }
 
-  window.addEventListener('resize', wangResize);
-
-  // 页面隐藏时暂停动画，降低资源占用
-  document.addEventListener('visibilitychange', function () {
-    window.cancelAnimationFrame(wangRafId);
-    if (!document.hidden) {
-      wangLastTime = 0;
-      wangDraw();
+  window.addEventListener('mousemove', function (e) {
+    wangMouse.x = e.clientX;
+    wangMouse.y = e.clientY;
+  });
+  window.addEventListener('mouseleave', function () {
+    wangMouse.x = -9999;
+    wangMouse.y = -9999;
+  });
+  // 移动端触摸也跟随
+  window.addEventListener('touchmove', function (e) {
+    if (e.touches[0]) {
+      wangMouse.x = e.touches[0].clientX;
+      wangMouse.y = e.touches[0].clientY;
     }
+  }, { passive: true });
+
+  window.addEventListener('resize', wangResize);
+  document.addEventListener('visibilitychange', function () {
+    cancelAnimationFrame(wangRafId);
+    if (!document.hidden) wangLoop();
   });
 
   wangResize();
-  wangDraw();
+  wangLoop();
 })();
