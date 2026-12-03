@@ -153,3 +153,48 @@ index.html移动到根目录
 
 ## 2026-11-30 15:50:30 | DeepSeek-V4.1-Flash
 上传到netlify
+
+---
+
+## 2026-12-03 16:02 | DeepSeek-V4.1-Flash
+
+### 阶段 5+6：前端首页/发现/搜索 三个手机端页面
+按 spec 附录创建 index.html discover.html search.html，CSS 主题切换到小红书品牌红 #FF2442，canvas 背景升级为跟随鼠标的品牌红粒子 + 文字水印。双列瀑布流 + IntersectionObserver 无限加载 + 分类 Tab 滑动指示器 + localStorage 搜索历史。
+
+### 阶段 7：详情/登录/注册/个人中心 四个页面
+note-detail.html 实现 7 项内容（多图轮播 + 标题 + 作者卡 + 正文 + AI 摘要卡片 + 分类 pill + 底部浮动栏），AI 摘要按钮调后端 /api/ai/summarize。login/register 有 canvas 图形验证码。profile 未登录自动跳 login.html。
+
+### 阶段 8：后台管理 admin-login/admin/wang_admin.js
+左侧 200px 深色菜单 + 右侧 4 面板。笔记/分类/用户完整 CRUD（modal 弹窗 + animate__scaleIn 动画 + confirm 删除）。ECharts 仪表盘柱状图 + 折线图数据来自 /api/admin/stat/overview 非硬编码。
+
+### 阶段 9：README + 记录文件 + Git 9 次 commit
+- README.md 包含：三步运行说明（mysql 建库 + node app.js + 访问 http://localhost:9308）
+- 默认账号：admin/123456（is_admin=1）
+- 9 次 Git 提交（阶段 1-9 各对应一次）
+- 26/26 后端接口验证通过（health/captcha/login/register/list/detail/search/me/admin CRUD × 3 + stat/overview + ai/summarize）
+
+---
+
+## 扩展功能清单（4 项满足高阶 AC-18）
+1. **AI 笔记摘要**：后端中转硅基流动 deepseek-ai/DeepSeek-V4-Flash，失败自动兜底，API Key 仅 .env 中存在
+2. **Canvas 背景粒子**：跟随鼠标吸引 + 粒子连线 + 品牌红文字水印，requestAnimationFrame 原生实现
+3. **Canvas 图形验证码**：登录/注册本地 4 位数字（干扰线 + 干扰点 + 随机旋转），内存 5 分钟过期
+4. **瀑布流无限加载**：CSS columns:2 + IntersectionObserver + 500ms 节流
+
+---
+
+## JS 效果清单（≥ 6 个，满足 AC-8）
+1. 多图轮播（note-detail.html，3s 自动 + 指示点 + 左右箭头）
+2. Tab 选项卡（index/discover，滑动指示器 transition 0.25s）
+3. 无限加载（index，IntersectionObserver + 节流）
+4. 本地存储（登录态 wang_token + 搜索历史 wang_search_history + 收藏 wang_favorites）
+5. 表单校验（login/register，正则 + 实时红字提示）
+6. 搜索过滤（search.html，kw 回车触发 /api/note/search）
+
+---
+
+## 动画清单（≥ 3 种类型，满足 AC-9）
+1. **transition**：卡片点击缩放 0.98 / Tab 指示器滑动 / 点赞变色 0.2s
+2. **animation**：瀑布流入场 animate__fadeInUp / 点赞心形弹跳 wang-heart-pop
+3. **canvas**：背景粒子跟随鼠标 + 连线 + 文字水印
+
