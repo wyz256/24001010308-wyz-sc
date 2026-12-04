@@ -1,238 +1,331 @@
 /**
- * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
- * 说明：全站公共样式（小红书手机端主题：品牌红 #FF2442 + 白灰底），
- *       CSS 变量完整清单（spec 附录 4 设计 Token），类名统一以 wang_ 开头。
+ * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash
+ * 说明：全站公共样式（小红书日间手机端主题：白底 + 品牌红 #FF2442）。
  */
-
 :root {
-  /* 品牌色 */
+  /* 品牌红 */
   --wang-red: #FF2442;
-  --wang-red-dark: #D91B38;
+  --wang-red-dark: #E61F3B;
   --wang-red-light: #FFF0F3;
-  --wang-red-hover: #E61F3B;
 
-  /* 中性色 */
-  --wang-black: #222222;
-  --wang-text: #333333;
+  /* 日间中性 */
+  --wang-bg: #F7F7F7;
+  --wang-white: #FFFFFF;
+  --wang-card: #FFFFFF;
+  --wang-line: #EEE;
+  --wang-line-2: #F2F2F2;
+
+  /* 文字 */
+  --wang-text: #222222;
   --wang-text-2: #666666;
   --wang-text-3: #999999;
-  --wang-text-4: #cccccc;
-  --wang-white: #ffffff;
-  --wang-bg: #f7f7f7;
-  --wang-bg-2: #f0f0f0;
-  --wang-bg-red: #FFF0F3;
+  --wang-text-4: #CCCCCC;
 
-  /* 边框 & 分割线 */
-  --wang-border: #eeeeee;
-  --wang-divider: #f0f0f0;
-
-  /* 圆角 */
+  /* 圆角阴影 */
+  --wang-radius: 12px;
   --wang-radius-sm: 6px;
-  --wang-radius-md: 10px;
-  --wang-radius-lg: 12px;
-  --wang-radius-xl: 16px;
-  --wang-radius-full: 999px;
+  --wang-radius-lg: 16px;
+  --wang-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --wang-shadow-card: 0 4px 12px rgba(0,0,0,0.06);
 
-  /* 阴影 */
-  --wang-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
-  --wang-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-  --wang-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
-
-  /* 字体 */
+  /* Font */
   --wang-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", Arial, sans-serif;
-
-  /* 全局变量兼容（旧命名） */
-  --wang_plum: #FF2442;
-  --wang_plum_deep: #D91B38;
-  --wang_plum_light: #FFF0F3;
-  --wang_text: #333333;
-  --wang_border: #eeeeee;
-  --wang_radius: 12px;
-  --wang_shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
-}
-
-html, body {
-  height: 100%;
-}
-
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
 body {
   font-family: var(--wang-font);
   font-size: 14px;
   color: var(--wang-text);
   background: var(--wang-bg);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.55;
   max-width: 480px;
   margin: 0 auto;
   position: relative;
   overflow-x: hidden;
 }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+button { border: none; background: none; cursor: pointer; font-family: inherit; }
+input, textarea, select { font-family: inherit; font-size: inherit; outline: none; }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+/* ============ 截断 ============ */
+.wang-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.wang-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wang-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-img {
-  display: block;
-  max-width: 100%;
-}
-
-button {
-  font-family: inherit;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
-
-input, textarea, select {
-  font-family: inherit;
-  font-size: inherit;
-  outline: none;
-}
-
-/* ============ 文字截断 ============ */
-.wang-clamp-1 {
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.wang-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.wang-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* ============ 公共按钮 ============ */
-.wang-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 20px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--wang-white);
-  background: var(--wang-red);
-  border-radius: var(--wang-radius-full);
-  border: none;
-  cursor: pointer;
-  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
-}
-.wang-btn:active { transform: scale(0.97); }
-.wang-btn:hover { background: var(--wang-red-dark); }
-.wang-btn-outline {
-  background: transparent;
-  color: var(--wang-red);
-  border: 1px solid var(--wang-red);
-}
-.wang-btn-ghost {
-  background: var(--wang-bg);
-  color: var(--wang-text);
-}
-
-/* ============ 公共输入框 ============ */
-.wang-input {
-  width: 100%;
-  height: 44px;
-  padding: 0 14px;
-  font-size: 15px;
-  color: var(--wang-text);
-  background: var(--wang-bg);
-  border: 1px solid transparent;
-  border-radius: var(--wang-radius-md);
-  transition: border-color 0.2s, background 0.2s;
-}
-.wang-input:focus {
-  border-color: var(--wang-red);
-  background: var(--wang-white);
-}
-.wang-input::placeholder { color: var(--wang-text-3); }
-
-/* ============ 提示条 ============ */
-.wang-alert {
-  display: none;
-  padding: 12px 16px;
-  border-radius: var(--wang-radius-md);
-  font-size: 14px;
-  line-height: 1.5;
-  margin-top: 12px;
-}
-.wang-alert-show { display: block; }
-.wang-alert-success {
-  color: #2f6b52; background: rgba(63, 125, 99, 0.1);
-}
-.wang-alert-error {
-  color: #93303f; background: rgba(255, 36, 66, 0.1);
-}
-
-/* ============ 卡片 ============ */
-.wang-card {
-  background: var(--wang-white);
-  border-radius: var(--wang-radius-lg);
-  box-shadow: var(--wang-shadow-sm);
-}
-
-/* ============ 画布背景 ============ */
-.wang_canvas_bg {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  display: block;
-  pointer-events: none;
-}
-
-/* ============ 公共动画 ============ */
-@keyframes wang-fade-up {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes wang-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes wang-scale-in {
-  from { opacity: 0; transform: scale(0.9); }
-  to { opacity: 1; transform: scale(1); }
-}
-@keyframes wang-heart-pop {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.4); }
-  100% { transform: scale(1); }
-}
+/* ============ 动画 ============ */
+@keyframes wang-fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes wang-heart-pop { 0%{transform:scale(1)} 40%{transform:scale(1.4)} 100%{transform:scale(1)} }
+@keyframes wang-scale-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
 .wang-fade-up { animation: wang-fade-up 0.45s ease both; }
-.wang-fade-in { animation: wang-fade-in 0.3s ease both; }
 .wang-scale-in { animation: wang-scale-in 0.25s ease both; }
+.wang-heart-pop { animation: wang-heart-pop 0.35s ease; }
 
-/* ============ 隐藏滚动条 ============ */
-.wang-scrollbar-hide::-webkit-scrollbar { display: none; }
-.wang-scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+/* ============ 画布 ============ */
+.wang_canvas_bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; pointer-events: none; opacity: 0.6; }
+
+/* ============ 按钮 ============ */
+.wang-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 10px 22px; font-size: 14px; font-weight: 600;
+  color: #fff; background: var(--wang-red);
+  border-radius: 999px; cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+.wang-btn:active { transform: scale(0.96); }
+.wang-btn:hover { background: var(--wang-red-dark); }
+
+/* ============ TabBar（5 格布局） ============ */
+.wang-tabbar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; height: 56px;
+  background: #fff; border-top: 1px solid var(--wang-line);
+  display: flex; align-items: stretch; justify-content: space-around;
+  z-index: 999;
+}
+.wang-tabbar a {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2px; color: var(--wang-text-3); font-size: 11px;
+  text-align: center;
+}
+.wang-tabbar a.active { color: var(--wang-red); }
+.wang-tabbar .wang_icon { font-size: 22px; }
+.wang-tabbar .tab-publish {
+  position: relative; top: -16px;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--wang-red);
+  box-shadow: 0 4px 12px rgba(255, 36, 66, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 30px; font-weight: 700; line-height: 1;
+}
+
+/* ============ 瀑布流 ============ */
+.wang-waterfall { column-count: 2; column-gap: 10px; padding: 10px 10px 80px; }
+.wang-waterfall-item { break-inside: avoid; margin-bottom: 10px; }
+.wang-note-card { background: #fff; border-radius: var(--wang-radius); overflow: hidden; box-shadow: var(--wang-shadow); transition: transform 0.2s; }
+.wang-note-card:active { transform: scale(0.98); }
+.wang-note-card .cover { width: 100%; height: auto; display: block; background: #f0f0f0; }
+.wang-note-card .meta { padding: 8px 10px 10px; }
+.wang-note-card .title { font-size: 14px; font-weight: 600; color: var(--wang-text); line-height: 1.4; }
+.wang-note-card .bottom { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; }
+.wang-note-card .author { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; }
+.wang-note-card .avatar { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #f0f0f0; }
+.wang-note-card .nickname { font-size: 12px; color: var(--wang-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wang-note-card .likes { display: flex; align-items: center; gap: 3px; color: var(--wang-text-3); font-size: 12px; flex-shrink: 0; }
+.wang-note-card .likes .wang_icon { font-size: 14px; }
+.wang-note-card .likes.liked .wang_icon { color: var(--wang-red); }
+.wang-note-card .likes.liked { color: var(--wang-red); }
+
+/* ============ Tab 下划线 ============ */
+.wang-tabs {
+  display: flex; align-items: center; gap: 20px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--wang-line);
+  background: #fff;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.wang-tabs::-webkit-scrollbar { display: none; }
+.wang-tabs .wang-tab {
+  position: relative; padding: 12px 0;
+  font-size: 14px; color: var(--wang-text-2); font-weight: 500;
+  white-space: nowrap; cursor: pointer;
+}
+.wang-tabs .wang-tab.active { color: var(--wang-text); font-weight: 700; font-size: 15px; }
+.wang-tabs .wang-tab.active::after {
+  content: ''; position: absolute; left: 50%; bottom: 2px;
+  transform: translateX(-50%); width: 18px; height: 3px;
+  background: var(--wang-red); border-radius: 2px;
+}
+
+/* ============ 顶部大 Tab（关注/发现/同城） ============ */
+.wang-topbar {
+  display: flex; align-items: center;
+  padding: 10px 14px; background: #fff;
+  border-bottom: 1px solid var(--wang-line);
+  position: sticky; top: 0; z-index: 10;
+}
+.wang-topbar .tab-group {
+  display: flex; gap: 24px; margin: 0 auto;
+}
+.wang-topbar .top-tab {
+  font-size: 16px; color: var(--wang-text-3); font-weight: 500;
+  padding: 6px 0; position: relative; cursor: pointer;
+}
+.wang-topbar .top-tab.active { color: var(--wang-text); font-weight: 700; font-size: 18px; }
+.wang-topbar .top-tab.active::after {
+  content: ''; position: absolute; left: 50%; bottom: -2px;
+  transform: translateX(-50%); width: 22px; height: 3px;
+  background: var(--wang-red); border-radius: 2px;
+}
+.wang-topbar .top-icon { font-size: 22px; color: var(--wang-text-2); cursor: pointer; }
+
+/* ============ 搜索栏 ============ */
+.wang-searchbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; background: #fff;
+  border-bottom: 1px solid var(--wang-line);
+}
+.wang-searchbar .input-wrap {
+  flex: 1; background: var(--wang-bg); border-radius: 999px;
+  display: flex; align-items: center; padding: 7px 14px; gap: 8px;
+  border: 1px solid transparent; transition: border-color 0.2s;
+}
+.wang-searchbar .input-wrap:focus-within { border-color: var(--wang-red); }
+.wang-searchbar .input-wrap .wang_icon { color: var(--wang-text-3); font-size: 16px; }
+.wang-searchbar input { flex: 1; background: transparent; border: none; font-size: 14px; color: var(--wang-text); }
+.wang-searchbar input::placeholder { color: var(--wang-text-3); }
+
+/* ============ 个人中心红色渐变头 ============ */
+.wang-profile-header {
+  height: 170px; background: linear-gradient(135deg, #FF2442 0%, #FF5675 100%);
+  padding: 10px 16px 0; color: #fff; position: relative; overflow: hidden;
+}
+.wang-profile-header .row-top { display: flex; justify-content: space-between; align-items: center; }
+.wang-profile-header .wang_icon { font-size: 22px; cursor: pointer; }
+.wang-profile-header .edit-btn {
+  background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.5);
+  color: #fff; padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 500;
+}
+.wang-profile-header .user-info { margin-top: 16px; }
+.wang-profile-header .avatar {
+  width: 64px; height: 64px; border-radius: 50%; border: 3px solid #fff;
+  object-fit: cover; background: #f0f0f0; margin-bottom: 8px;
+}
+.wang-profile-header .nickname { font-size: 20px; font-weight: 700; color: #fff; }
+.wang-profile-header .uid { font-size: 12px; color: rgba(255,255,255,0.8); margin-top: 3px; }
+.wang-profile-header .bio { font-size: 13px; color: rgba(255,255,255,0.9); margin-top: 8px; }
+.wang-profile-header .stats {
+  display: flex; gap: 20px; margin-top: 14px; padding-bottom: 4px;
+}
+.wang-profile-header .stats div { text-align: center; }
+.wang-profile-header .stats .num { font-size: 15px; font-weight: 700; color: #fff; }
+.wang-profile-header .stats .lbl { font-size: 12px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+
+/* ============ 个人中心 Tab ============ */
+.wang-profile-tabs {
+  background: #fff; border-bottom: 1px solid var(--wang-line);
+  display: flex; position: sticky; top: 0; z-index: 5;
+}
+.wang-profile-tabs .ptab {
+  flex: 1; text-align: center; padding: 12px 0;
+  font-size: 14px; color: var(--wang-text-2); font-weight: 500;
+  position: relative; cursor: pointer;
+}
+.wang-profile-tabs .ptab.active { color: var(--wang-text); font-weight: 700; }
+.wang-profile-tabs .ptab.active::after {
+  content: ''; position: absolute; left: 50%; bottom: 0;
+  transform: translateX(-50%); width: 24px; height: 3px;
+  background: var(--wang-red); border-radius: 2px;
+}
+
+/* ============ 消息页 ============ */
+.wang-msg-icons {
+  display: flex; justify-content: space-around; padding: 24px 20px; background: #fff;
+  border-bottom: 1px solid var(--wang-line);
+}
+.wang-msg-icons .icon-item { text-align: center; }
+.wang-msg-icons .circle {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 8px;
+}
+.wang-msg-icons .icon-item:nth-child(1) .circle { background: #FFF0F3; color: var(--wang-red); }
+.wang-msg-icons .icon-item:nth-child(2) .circle { background: #E8F4FF; color: #3B9EFF; }
+.wang-msg-icons .icon-item:nth-child(3) .circle { background: #E8F8ED; color: #40B878; }
+.wang-msg-icons .wang_icon { font-size: 24px; }
+.wang-msg-icons .lbl { font-size: 12px; color: var(--wang-text); }
+.wang-msg-list { background: #fff; margin-top: 8px; }
+.wang-msg-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-bottom: 1px solid var(--wang-line-2);
+}
+.wang-msg-item .ico {
+  width: 36px; height: 36px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 18px; flex-shrink: 0;
+}
+.wang-msg-item:nth-child(odd) .ico { background: #FFD0D8; color: var(--wang-red); }
+.wang-msg-item:nth-child(even) .ico { background: #D0E8FF; color: #3B9EFF; }
+.wang-msg-item .content { flex: 1; min-width: 0; }
+.wang-msg-item .title { font-size: 14px; font-weight: 600; color: var(--wang-text); }
+.wang-msg-item .desc { font-size: 13px; color: var(--wang-text-3); margin-top: 2px; }
+.wang-msg-item .right { text-align: right; flex-shrink: 0; }
+.wang-msg-item .time { font-size: 12px; color: var(--wang-text-4); }
+.wang-msg-item .badge {
+  display: inline-block; min-width: 16px; height: 16px; padding: 0 5px;
+  border-radius: 8px; background: var(--wang-red); color: #fff;
+  font-size: 10px; line-height: 16px; margin-top: 4px; text-align: center;
+}
+
+/* ============ 市集 8 宫格 ============ */
+.wang-market-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 12px; padding: 16px; background: #fff; border-bottom: 1px solid var(--wang-line);
+}
+.wang-market-grid .item { text-align: center; font-size: 12px; color: var(--wang-text-2); }
+.wang-market-grid .item .emoji { font-size: 28px; display: block; margin-bottom: 6px; }
+
+/* ============ 商品卡片 ============ */
+.wang-shop-waterfall { column-count: 2; column-gap: 10px; padding: 10px 10px 80px; }
+.wang-shop-waterfall .shop-card {
+  break-inside: avoid; margin-bottom: 10px; background: #fff; border-radius: var(--wang-radius); overflow: hidden; box-shadow: var(--wang-shadow);
+}
+.wang-shop-waterfall .shop-card .cover { width: 100%; display: block; }
+.wang-shop-waterfall .shop-card .info { padding: 8px 10px 10px; }
+.wang-shop-waterfall .shop-card .title { font-size: 13px; font-weight: 500; color: var(--wang-text); line-height: 1.4; }
+.wang-shop-waterfall .shop-card .price-row { margin-top: 8px; display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+.wang-shop-waterfall .shop-card .price { color: var(--wang-red); font-size: 16px; font-weight: 700; }
+.wang-shop-waterfall .shop-card .coup { color: var(--wang-text-3); font-size: 11px; }
+.wang-shop-waterfall .shop-card .sold { color: var(--wang-text-3); font-size: 11px; margin-left: auto; }
 
 /* ============ 空状态 ============ */
 .wang-empty {
-  padding: 60px 20px;
-  text-align: center;
-  color: var(--wang-text-3);
+  padding: 80px 20px; text-align: center; color: var(--wang-text-3);
 }
-.wang-empty .wang_icon {
-  font-size: 48px;
-  color: var(--wang-text-4);
-  margin-bottom: 12px;
+.wang-empty .wang_icon { font-size: 48px; display: block; color: var(--wang-text-4); margin-bottom: 12px; }
+
+/* ============ Alert（表单提示） ============ */
+.wang-alert {
+  padding: 10px 14px; border-radius: var(--wang-radius-sm);
+  font-size: 13px; margin-top: 10px; display: none;
 }
+.wang-alert-show { display: block; }
+.wang-alert-error { background: #FFF0F3; color: var(--wang-red); border: 1px solid rgba(255,36,66,0.2); }
+.wang-alert-success { background: #E8F8ED; color: #40B878; border: 1px solid rgba(64,184,120,0.2); }
+
+/* ============ 通用 input ============ */
+.wang_input {
+  width: 100%; height: 46px; padding: 0 16px;
+  background: #F7F7F7; border: 1px solid transparent;
+  border-radius: 999px; font-size: 14px; color: var(--wang-text);
+  transition: border-color 0.2s, background 0.2s;
+}
+.wang_input:focus { background: #fff; border-color: var(--wang-red); }
+.wang_input_err { border-color: var(--wang-red); background: #FFF8F8 !important; }
+
+/* ============ 详情页底部浮动栏 ============ */
+.wang-detail-bottom {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; height: 58px;
+  display: flex; align-items: center; justify-content: space-around;
+  background: rgba(255,255,255,0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid #eee; z-index: 100;
+}
+.wang-detail-bottom .item {
+  flex: 1; text-align: center; font-size: 11px; color: var(--wang-text-2);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+}
+.wang-detail-bottom .item .wang_icon { font-size: 22px; }
+.wang-detail-bottom .item.active { color: var(--wang-red); }
+.wang-detail-bottom .item.active .wang_icon { animation: wang-heart-pop 0.4s ease; }
+
+/* ============ 关注 Tab ============ */
+.wang-sub-tabs {
+  display: flex; gap: 20px; padding: 10px 14px;
+  border-bottom: 1px solid var(--wang-line); background: #fff;
+  font-size: 12px; color: var(--wang-text-3);
+}
+.wang-sub-tabs span { cursor: pointer; }
+.wang-sub-tabs span.active { color: var(--wang-text); font-weight: 600; }

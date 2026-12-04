@@ -3,76 +3,244 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <title>小红书 · 首页</title>
+  <title>小红书</title>
   <link rel="stylesheet" href="css/wang_common.css">
   <link rel="stylesheet" href="css/wang_iconfont.css">
-  <link rel="stylesheet" href="libs/animate.min.css">
-  <link rel="stylesheet" href="css/wang_mobile.css">
+  <style>
+    /* ============ 顶部大 Tab（关注/发现/同城） ============ */
+    .wang-topbar {
+      display: flex; align-items: center;
+      padding: 10px 14px; background: #fff;
+      border-bottom: 1px solid var(--wang-line);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .wang-topbar .tab-group { display: flex; gap: 24px; margin: 0 auto; }
+    .wang-topbar .top-tab {
+      font-size: 16px; color: var(--wang-text-3); font-weight: 500;
+      padding: 6px 0; position: relative; cursor: pointer;
+    }
+    .wang-topbar .top-tab.active { color: var(--wang-text); font-weight: 700; font-size: 18px; }
+    .wang-topbar .top-tab.active::after {
+      content: ''; position: absolute; left: 50%; bottom: -2px;
+      transform: translateX(-50%); width: 22px; height: 3px;
+      background: var(--wang-red); border-radius: 2px;
+    }
+    .wang-topbar .top-icon { font-size: 22px; color: var(--wang-text-2); cursor: pointer; width: 28px; text-align: center; }
+
+    /* ============ 子分类 Tab ============ */
+    .wang-tabs {
+      display: flex; align-items: center; gap: 20px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--wang-line);
+      background: #fff;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .wang-tabs::-webkit-scrollbar { display: none; }
+    .wang-tabs .wang-tab {
+      position: relative; padding: 12px 0;
+      font-size: 14px; color: var(--wang-text-2); font-weight: 500;
+      white-space: nowrap; cursor: pointer;
+    }
+    .wang-tabs .wang-tab.active { color: var(--wang-text); font-weight: 700; font-size: 15px; }
+    .wang-tabs .wang-tab.active::after {
+      content: ''; position: absolute; left: 50%; bottom: 2px;
+      transform: translateX(-50%); width: 18px; height: 3px;
+      background: var(--wang-red); border-radius: 2px;
+    }
+    .wang-tabs .wang-tab .wang-icon-arrow {
+      display: inline-block; margin-left: 3px; font-size: 11px; color: var(--wang-text-3);
+    }
+
+    /* ============ 瀑布流 ============ */
+    .wang-waterfall { column-count: 2; column-gap: 10px; padding: 10px 10px 80px; }
+    .wang-waterfall-item { break-inside: avoid; margin-bottom: 10px; }
+    .wang-note-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); transition: transform 0.2s; }
+    .wang-note-card:active { transform: scale(0.98); }
+    .wang-note-card .cover { width: 100%; height: auto; display: block; background: #f0f0f0; }
+    .wang-note-card .meta { padding: 8px 10px 10px; }
+    .wang-note-card .title { font-size: 14px; font-weight: 600; color: var(--wang-text); line-height: 1.4; }
+    .wang-note-card .bottom { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .wang-note-card .author { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; }
+    .wang-note-card .avatar { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #f0f0f0; }
+    .wang-note-card .nickname { font-size: 12px; color: var(--wang-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wang-note-card .likes { display: flex; align-items: center; gap: 3px; color: var(--wang-text-3); font-size: 12px; flex-shrink: 0; }
+    .wang-note-card .likes .wang_icon { font-size: 14px; }
+
+    /* ============ 顶部 loading ============ */
+    .wang-empty { padding: 80px 20px; text-align: center; color: var(--wang-text-3); font-size: 13px; }
+  </style>
 </head>
 <body>
   <canvas id="wangCanvas" class="wang_canvas_bg"></canvas>
 
-  <!-- 页头 -->
-  <header class="wang_header">
-    <div class="wang_logo">
-      <span class="wang_logo_red">小</span>红<span class="wang_logo_red">薯</span>
+  <!-- 顶部大 Tab：返回 + 关注/发现/同城 + 搜索 -->
+  <header class="wang-topbar">
+    <a class="top-icon" href="javascript:;" onclick="history.back()"><i class="wang_icon wang_icon_back"></i></a>
+    <div class="tab-group">
+      <div class="top-tab" data-top="follow">关注</div>
+      <div class="top-tab active" data-top="discover">发现</div>
+      <div class="top-tab" data-top="city">同城</div>
     </div>
-    <div class="wang_search_bar" id="wangSearchBar">
-      <i class="wang_icon wang_icon_search wang_search_icon"></i>
-      <input type="text" class="wang_search_input" placeholder="搜索你感兴趣的内容" readonly data-goto="search.html">
-    </div>
+    <a class="top-icon" href="search.html"><i class="wang_icon wang_icon_search"></i></a>
   </header>
 
-  <!-- 分类 Tab -->
-  <nav class="wang_category_tab" id="wangCategoryTab">
-    <div class="wang_category_list wang-scrollbar-hide" id="wangCategoryList"></div>
-    <div class="wang_tab_indicator" id="wangTabIndicator"></div>
+  <!-- 子分类 Tab（红下划线滑动指示器） -->
+  <nav class="wang-tabs" id="wangTabs">
+    <div class="wang-tab active" data-cid="0">推荐</div>
+    <div class="wang-tab" data-cid="-1">RED</div>
+    <div class="wang-tab" data-cid="-2">直播</div>
+    <div class="wang-tab" data-cid="-3">短剧</div>
+    <!-- 动态渲染后端分类 -->
   </nav>
 
-  <!-- 主体瀑布流 -->
-  <main class="wang_feed" id="wangFeed"></main>
+  <!-- 双列瀑布流 -->
+  <main class="wang-waterfall" id="waterfall"></main>
+  <div class="wang-empty" id="wangEmpty" style="display:none;">正在加载更多笔记…</div>
 
-  <!-- 加载更多哨兵 -->
-  <div id="wangSentinel" class="wang_sentinel"></div>
-  <div class="wang_loading" id="wangLoading" style="display:none;">加载中...</div>
-  <div class="wang_loading_end" id="wangLoadingEnd" style="display:none;">—— 没有更多了 ——</div>
-
-  <!-- 底部固定 Tab -->
-  <nav class="wang_tabbar">
-    <a href="index.html" class="wang_tab_item wang_tab_active">
-      <i class="wang_icon wang_icon_home wang_tab_icon"></i>
-      <span class="wang_tab_label">首页</span>
-    </a>
-    <a href="discover.html" class="wang_tab_item">
-      <i class="wang_icon wang_icon_search wang_tab_icon"></i>
-      <span class="wang_tab_label">发现</span>
-    </a>
-    <a href="javascript:;" class="wang_tab_item">
-      <i class="wang_icon wang_icon_message wang_tab_icon"></i>
-      <span class="wang_tab_label">消息</span>
-    </a>
-    <a href="javascript:;" class="wang_tab_item">
-      <i class="wang_icon wang_icon_user wang_tab_icon"></i>
-      <span class="wang_tab_label">我</span>
-    </a>
+  <!-- 底部 TabBar -->
+  <nav class="wang-tabbar">
+    <a href="index.html" class="active"><i class="wang_icon wang_icon_home"></i><span>首页</span></a>
+    <a href="market.html" id="wangTabMarket"><i class="wang_icon wang_icon_market" style="font-family:var(--wang-font);font-size:18px;font-style:normal;font-weight:700;">市</i><span>市集</span></a>
+    <a class="tab-publish" href="javascript:;"><span>+</span></a>
+    <a href="message.html" id="wangTabMessage"><i class="wang_icon wang_icon_message"></i><span>消息</span></a>
+    <a href="profile.html" id="wangTabUser"><i class="wang_icon wang_icon_user"></i><span>我</span></a>
   </nav>
-
-  <!-- 开发导航（非交付界面，仅本地调试方便跳转所有页面） -->
-  <div class="wang_dev_nav" style="position:fixed;top:8px;right:8px;z-index:9999;background:rgba(0,0,0,0.8);color:#fff;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.8;max-width:120px;max-height:90vh;overflow-y:auto;">
-    <div style="font-weight:600;color:#FF2442;margin-bottom:4px;">开发导航</div>
-    <a href="index.html" style="color:#fff;display:block;">🏠 首页</a>
-    <a href="discover.html" style="color:#fff;display:block;">🔍 发现</a>
-    <a href="search.html" style="color:#fff;display:block;">🔎 搜索</a>
-    <a href="login.html" style="color:#fff;display:block;">👤 登录</a>
-    <a href="register.html" style="color:#fff;display:block;">📝 注册</a>
-    <a href="profile.html" style="color:#fff;display:block;">❤️ 我的</a>
-    <a href="admin-login.html" style="color:#fff;display:block;">🛠️ 后台登录</a>
-    <a href="admin.html" style="color:#fff;display:block;">📊 后台管理</a>
-    <a href="database.html" style="color:#fff;display:block;">🗄️ 数据库</a>
-    <div style="margin-top:6px;border-top:1px solid #555;padding-top:4px;color:#aaa;">后端:9308</div>
-  </div>
 
   <script src="js/wang_canvas_bg.js"></script>
-  <script src="js/wang_index.js"></script>
+  <script>
+    /**
+     * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash
+     * 说明：首页脚本 —— 顶部大 Tab、子分类 Tab、瀑布流渲染、无限滚动。
+     */
+
+    const wangBase = 'http://localhost:9308/api';
+    function wangFetch(url, opts = {}) {
+      const headers = { 'Content-Type': 'application/json' };
+      const t = localStorage.getItem('wang_token');
+      if (t) headers['Authorization'] = 'Bearer ' + t;
+      return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers, ...opts })
+        .then(r => r.json())
+        .then(d => { console.log('[wang]', url, d); return d; })
+        .catch(e => { console.error('[wang]', url, e); throw e; });
+    }
+
+    // ============ 状态 ============
+    let wangPage = 1;
+    let wangLoading = false;
+    let wangHasMore = true;
+    let wangCurrentCid = 0;   // 0 = 推荐
+    const wangTabsEl = document.getElementById('wangTabs');
+    const wangBox = document.getElementById('waterfall');
+
+    // ============ 渲染子分类（后端 category/list 接口） ============
+    async function loadCategories() {
+      try {
+        const { data } = await wangFetch('/category/list');
+        if (!data || !data.length) return;
+        // 从后端取到的分类追加到 Tabs
+        data.forEach(c => {
+          const el = document.createElement('div');
+          el.className = 'wang-tab';
+          el.dataset.cid = c.id;
+          el.textContent = c.name;
+          wangTabsEl.appendChild(el);
+        });
+        // 绑定点击
+        wangTabsEl.querySelectorAll('.wang-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            wangTabsEl.querySelectorAll('.wang-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            wangCurrentCid = Number(tab.dataset.cid);
+            resetWaterfall();
+            loadNotes(1);
+          });
+        });
+      } catch (e) {
+        console.warn('[wang] category 接口不可用，跳过分类渲染', e);
+        wangTabsEl.querySelectorAll('.wang-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            wangTabsEl.querySelectorAll('.wang-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            wangCurrentCid = Number(tab.dataset.cid);
+            resetWaterfall();
+            loadNotes(1);
+          });
+        });
+      }
+    }
+
+    function resetWaterfall() {
+      wangBox.innerHTML = '';
+      wangPage = 1;
+      wangHasMore = true;
+      document.getElementById('wangEmpty').style.display = 'none';
+    }
+
+    // ============ 渲染瀑布流卡片 ============
+    async function loadNotes(page = 1) {
+      if (wangLoading) return;
+      wangLoading = true;
+      try {
+        let url = `/note/list?page=${page}&size=10`;
+        if (wangCurrentCid && wangCurrentCid > 0) url += `&category_id=${wangCurrentCid}`;
+        const { data } = await wangFetch(url);
+        const list = (data && (data.list || data.records || data)) || [];
+        if (!list.length) {
+          wangHasMore = false;
+          document.getElementById('wangEmpty').textContent = '—— 没有更多了 ——';
+          document.getElementById('wangEmpty').style.display = 'block';
+          return;
+        }
+        list.forEach((n, i) => {
+          const div = document.createElement('div');
+          div.className = 'wang-waterfall-item wang-fade-up';
+          div.style.animationDelay = (i * 50) + 'ms';
+          const authorAvatar = (n.author && n.author.avatar) ? n.author.avatar : '';
+          const authorName = (n.author && n.author.nickname) ? n.author.nickname : '';
+          const likes = n.likes != null ? n.likes : 0;
+          div.innerHTML = `<div class="wang-note-card" onclick="location.href='note-detail.html?id=${n.id}'" style="cursor:pointer">
+            <img class="cover" src="${n.cover_image || ''}" loading="lazy" onerror="this.style.background='#f0f0f0';this.removeAttribute('src')">
+            <div class="meta">
+              <div class="title wang-clamp-2">${n.title || ''}</div>
+              <div class="bottom">
+                <div class="author">
+                  <img class="avatar" src="${authorAvatar}" onerror="this.style.background='#eee';this.removeAttribute('src')">
+                  <span class="nickname">${authorName}</span>
+                </div>
+                <div class="likes"><span style="font-size:14px;color:#999;">♡</span><span>${likes}</span></div>
+              </div>
+            </div></div>`;
+          wangBox.appendChild(div);
+        });
+        wangPage = page + 1;
+      } catch (e) {
+        console.error('[wang] loadNotes 失败', e);
+        document.getElementById('wangEmpty').textContent = '加载失败，请检查后端是否启动 (9308)';
+        document.getElementById('wangEmpty').style.display = 'block';
+      } finally {
+        wangLoading = false;
+      }
+    }
+
+    // ============ 无限滚动 ============
+    window.addEventListener('scroll', () => {
+      if (!wangHasMore || wangLoading) return;
+      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 200) {
+        loadNotes(wangPage);
+      }
+    }, { passive: true });
+
+    // ============ 顶部大 Tab 切换 ============
+    document.querySelectorAll('.wang-topbar .top-tab').forEach(t => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.wang-topbar .top-tab').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+      });
+    });
+
+    // ============ 初始化 ============
+    loadCategories();
+    loadNotes(1);
+  </script>
 </body>
 </html>

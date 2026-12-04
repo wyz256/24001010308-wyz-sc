@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!--
+    姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash
+    说明：小红书市集页（日间白底 + 品牌红 #FF2442）。
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>小红书市集</title>
+  <link rel="stylesheet" href="css/wang_common.css">
+  <link rel="stylesheet" href="css/wang_iconfont.css">
+  <link rel="stylesheet" href="css/wang_mobile.css">
+  <style>
+    /* 市集页专属样式 */
+    .wang-market-header {
+      background: #fff;
+      padding: 10px 14px 8px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .wang-market-header .wang-searchbar {
+      border: none; padding: 0; background: transparent;
+    }
+    .wang-market-tabs .wang-tabs {
+      background: #fff;
+    }
+    .wang-market-tabs .wang-tabs .wang-tab {
+      font-size: 14px; color: var(--wang-text-2); font-weight: 500;
+      padding: 12px 0; white-space: nowrap; cursor: pointer;
+      position: relative;
+    }
+    .wang-market-tabs .wang-tabs .wang-tab.active {
+      color: var(--wang-text); font-weight: 700; font-size: 15px;
+    }
+    .wang-market-tabs .wang-tabs .wang-tab.active::after {
+      content: ''; position: absolute; left: 50%; bottom: 4px;
+      transform: translateX(-50%); width: 18px; height: 3px;
+      background: var(--wang-red); border-radius: 2px;
+    }
+    .wang-market-tabs .wang-tabs .wang-arrow {
+      font-size: 12px; color: var(--wang-text-3); margin-left: 2px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="wangCanvas" class="wang_canvas_bg"></canvas>
+
+  <!-- 顶部搜索栏 -->
+  <header class="wang-market-header">
+    <div class="wang-searchbar">
+      <div class="input-wrap">
+        <i class="wang_icon wang_icon_search"></i>
+        <input type="text" placeholder="可口可乐200ml">
+      </div>
+      <i class="wang_icon wang_icon_search" style="color:var(--wang-red);font-size:18px;"></i>
+    </div>
+  </header>
+
+  <!-- 分类横滑 Tab -->
+  <nav class="wang-market-tabs">
+    <div class="wang-tabs wang-scrollbar-hide" style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+      <div class="wang-tab active">推荐</div>
+      <div class="wang-tab">穿搭</div>
+      <div class="wang-tab">运动</div>
+      <div class="wang-tab">食饮</div>
+      <div class="wang-tab">生鲜</div>
+      <div class="wang-tab">潮玩</div>
+      <div class="wang-tab">家居<span class="wang-arrow">▼</span></div>
+    </div>
+  </nav>
+
+  <!-- 8 宫格 -->
+  <div class="wang-market-grid">
+    <div class="item"><span class="emoji">📺</span>直播广场</div>
+    <div class="item"><span class="emoji">⭐</span>星光夜市</div>
+    <div class="item"><span class="emoji">🎥</span>超级合拍</div>
+    <div class="item"><span class="emoji">🛍️</span>好货市场</div>
+    <div class="item"><span class="emoji">💝</span>宠粉清单</div>
+    <div class="item"><span class="emoji">📦</span>我的订单</div>
+    <div class="item"><span class="emoji">🛒</span>购物车</div>
+    <div class="item"><span class="emoji">💬</span>客服消息</div>
+    <div class="item"><span class="emoji">📍</span>商品足迹</div>
+  </div>
+
+  <!-- 商品双列瀑布流 -->
+  <main class="wang-shop-waterfall" id="wangShopWaterfall"></main>
+
+  <!-- 底部固定 TabBar -->
+  <nav class="wang_tabbar">
+    <a href="index.html" class="wang_tab_item">
+      <i class="wang_icon wang_icon_home wang_tab_icon"></i>
+      <span class="wang_tab_label">首页</span>
+    </a>
+    <a href="discover.html" class="wang_tab_item">
+      <i class="wang_icon wang_icon_search wang_tab_icon"></i>
+      <span class="wang_tab_label">发现</span>
+    </a>
+    <a href="market.html" class="wang_tab_item wang_tab_active">
+      <span class="wang_tab_icon" style="font-size:22px;">🛍️</span>
+      <span class="wang_tab_label">市集</span>
+    </a>
+    <a href="message.html" class="wang_tab_item">
+      <i class="wang_icon wang_icon_message wang_tab_icon"></i>
+      <span class="wang_tab_label">消息</span>
+    </a>
+    <a href="profile.html" class="wang_tab_item">
+      <i class="wang_icon wang_icon_user wang_tab_icon"></i>
+      <span class="wang_tab_label">我</span>
+    </a>
+  </nav>
+
+  <script src="js/wang_canvas_bg.js"></script>
+  <script>
+    /**
+     * 市集商品 Mock 数据（10 条，后端暂未对接接口）
+     */
+    const shopList = [
+      { title: '12cm增高男cos鞋实拍 厚底英伦风马丁靴', price: 118, coup: '券后¥99', sold: 188, cover: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop' },
+      { title: '娃哈哈 AD钙奶 220g×20瓶 经典怀旧整箱', price: 59.9, coup: '券后¥9.22', sold: 500, cover: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=600&auto=format&fit=crop' },
+      { title: 'MCT Chocolate Cake 低碳水 生酮友好', price: 68, coup: '', sold: 120, cover: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&auto=format&fit=crop' },
+      { title: '复古卡其色工装夹克 男款宽松棒球服', price: 159, coup: '券后¥129', sold: 320, cover: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&auto=format&fit=crop' },
+      { title: 'AURORA 户外防水背包 30L 徒步登山', price: 239, coup: '券后¥199', sold: 89, cover: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&auto=format&fit=crop' },
+      { title: '运动健身手套 防滑透气 男女士通用', price: 39, coup: '', sold: 800, cover: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&auto=format&fit=crop' },
+      { title: '不锈钢保温杯 500ml 大容量户外便携', price: 89, coup: '券后¥69', sold: 210, cover: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=600&auto=format&fit=crop' },
+      { title: '迷彩户外冲锋裤 防水防风 钓鱼骑行', price: 169, coup: '', sold: 56, cover: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&auto=format&fit=crop' },
+      { title: '徒步登山杖 碳纤维折叠 超轻 双杖', price: 128, coup: '券后¥99', sold: 145, cover: 'https://images.unsplash.com/photo-1551632811-561732d1e306?w=600&auto=format&fit=crop' },
+      { title: '露营野餐垫 加厚 防潮 200×200cm', price: 79, coup: '', sold: 233, cover: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=600&auto=format&fit=crop' }
+    ];
+
+    const waterfall = document.getElementById('wangShopWaterfall');
+    const html = shopList.map(item => `
+      <div class="wang-shop-waterfall-item shop-card wang-fade-up">
+        <img class="cover" src="${item.cover}" alt="" loading="lazy">
+        <div class="info">
+          <div class="title wang-clamp-2">${item.title}</div>
+          <div class="price-row">
+            <span class="price">¥${item.price}</span>
+            ${item.coup ? `<span class="coup">${item.coup}</span>` : ''}
+            <span class="sold">已售${item.sold}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    waterfall.innerHTML = html;
+  </script>
+</body>
+</html>

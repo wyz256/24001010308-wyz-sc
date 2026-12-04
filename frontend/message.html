@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!--
+    姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash
+    说明：小红书消息页（日间白底 + 品牌红 #FF2442）。
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>消息</title>
+  <link rel="stylesheet" href="css/wang_common.css">
+  <link rel="stylesheet" href="css/wang_iconfont.css">
+  <link rel="stylesheet" href="css/wang_mobile.css">
+  <style>
+    /* 消息页顶栏（居中标题 + 搜索 + 加号） */
+    .wang-msg-top {
+      position: sticky; top: 0; z-index: 20;
+      background: #fff; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--wang-line);
+    }
+    .wang-msg-top .title {
+      font-size: 17px; font-weight: 700; color: var(--wang-text);
+      position: absolute; left: 50%; transform: translateX(-50%);
+    }
+    .wang-msg-top .right-actions { display: flex; gap: 18px; }
+    .wang-msg-top .right-actions .wang_icon { font-size: 20px; color: var(--wang-text); cursor: pointer; }
+
+    /* 空状态 */
+    .wang-empty-end {
+      padding: 28px 16px; font-size: 12px;
+      color: var(--wang-text-4); text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="wangCanvas" class="wang_canvas_bg"></canvas>
+
+  <!-- 消息顶栏 -->
+  <header class="wang-msg-top">
+    <span style="width:50px;"></span>
+    <span class="title">消息</span>
+    <div class="right-actions">
+      <i class="wang_icon wang_icon_search"></i>
+      <i class="wang_icon wang_icon_publish"></i>
+    </div>
+  </header>
+
+  <!-- 快捷消息入口（圆形图标） -->
+  <section class="wang-msg-icons">
+    <div class="icon-item">
+      <div class="circle"><i class="wang_icon wang_icon_like"></i></div>
+      <div class="lbl">赞和收藏</div>
+    </div>
+    <div class="icon-item">
+      <div class="circle"><i class="wang_icon wang_icon_follow"></i></div>
+      <div class="lbl">新增关注</div>
+    </div>
+    <div class="icon-item">
+      <div class="circle"><i class="wang_icon wang_icon_comment"></i></div>
+      <div class="lbl">评论和@</div>
+    </div>
+  </section>
+
+  <!-- 消息列表 -->
+  <section class="wang-msg-list" id="wangMsgList">
+    <div class="wang-msg-item wang-fade-up">
+      <div class="ico"><i class="wang_icon wang_icon_topic"></i></div>
+      <div class="content">
+        <div class="title">活动消息</div>
+        <div class="desc wang-clamp-1">马路寻鸭启事开始，找到解锁隐藏惊喜！</div>
+      </div>
+      <div class="right">
+        <div class="time">2026-10-28</div>
+        <div class="badge">22</div>
+      </div>
+    </div>
+    <div class="wang-msg-item wang-fade-up">
+      <div class="ico"><i class="wang_icon wang_icon_setting"></i></div>
+      <div class="content">
+        <div class="title">系统消息</div>
+        <div class="desc wang-clamp-1">来和我们聊聊购物吧</div>
+      </div>
+      <div class="right">
+        <div class="time">2026-10-19</div>
+        <div class="badge">4</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 空状态提示 -->
+  <div class="wang-empty-end">—— 没有更多消息了 ——</div>
+
+  <!-- 底部固定 TabBar -->
+  <nav class="wang_tabbar">
+    <a href="index.html" class="wang_tab_item">
+      <i class="wang_icon wang_icon_home wang_tab_icon"></i>
+      <span class="wang_tab_label">首页</span>
+    </a>
+    <a href="discover.html" class="wang_tab_item">
+      <i class="wang_icon wang_icon_search wang_tab_icon"></i>
+      <span class="wang_tab_label">发现</span>
+    </a>
+    <a href="market.html" class="wang_tab_item">
+      <span class="wang_tab_icon" style="font-size:22px;">🛍️</span>
+      <span class="wang_tab_label">市集</span>
+    </a>
+    <a href="message.html" class="wang_tab_item wang_tab_active">
+      <i class="wang_icon wang_icon_message wang_tab_icon"></i>
+      <span class="wang_tab_label">消息</span>
+    </a>
+    <a href="profile.html" class="wang_tab_item">
+      <i class="wang_icon wang_icon_user wang_tab_icon"></i>
+      <span class="wang_tab_label">我</span>
+    </a>
+  </nav>
+
+  <script src="js/wang_canvas_bg.js"></script>
+</body>
+</html>

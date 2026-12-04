@@ -1,562 +1,390 @@
 <!DOCTYPE html>
-<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash -->
+<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash -->
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <title>我的 · 小红书</title>
-  <link rel="stylesheet" href="./css/wang_common.css" />
-  <link rel="stylesheet" href="./css/wang_iconfont.css" />
-  <link rel="stylesheet" href="./libs/animate.min.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>小红书 - 我</title>
+  <link rel="stylesheet" href="css/wang_common.css">
+  <link rel="stylesheet" href="css/wang_iconfont.css">
   <style>
-    .wang_profile_wrap {
-      position: relative;
-      z-index: 1;
-      padding-bottom: 80px;
-      min-height: 100vh;
-    }
+    .wang-profile-wrap { position: relative; z-index: 1; min-height: 100vh; padding-bottom: 80px; }
 
-    /* ===== 顶部 ===== */
-    .wang_profile_top {
-      background: linear-gradient(135deg, var(--wang-red) 0%, #ff6b85 100%);
-      padding: 48px 24px 60px;
+    /* ===== 红色渐变头 170px ===== */
+    .wang-profile-header {
+      height: 170px;
+      background: linear-gradient(135deg, #FF2442 0%, #FF5675 100%);
+      padding: 10px 16px 0;
       color: #fff;
-    }
-    .wang_profile_user {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .wang_profile_avatar {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.85);
-      object-fit: cover;
-      flex-shrink: 0;
-      background: #fff;
-    }
-    .wang_profile_userinfo {
-      flex: 1;
-      min-width: 0;
-    }
-    .wang_profile_name {
-      font-size: 19px;
-      font-weight: 700;
-      line-height: 1.3;
-    }
-    .wang_profile_bio {
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.85);
-      margin-top: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* 统计 */
-    .wang_profile_stats {
-      display: flex;
-      gap: 24px;
-      margin-top: 18px;
-    }
-    .wang_profile_stat { text-align: center; }
-    .wang_profile_stat_num { font-size: 18px; font-weight: 700; }
-    .wang_profile_stat_label { font-size: 12px; color: rgba(255, 255, 255, 0.85); margin-top: 2px; }
-
-    /* ===== 标签页 ===== */
-    .wang_profile_tabs {
-      background: #fff;
-      margin: -30px 12px 0;
-      border-radius: var(--wang-radius-xl);
-      box-shadow: var(--wang-shadow-md);
-      overflow: hidden;
-    }
-    .wang_profile_tab_bar {
-      display: flex;
-      border-bottom: 1px solid var(--wang-divider);
-    }
-    .wang_profile_tab {
-      flex: 1;
-      padding: 14px 0;
-      font-size: 14px;
-      color: var(--wang-text-2);
-      text-align: center;
       position: relative;
+      overflow: hidden;
+    }
+    .wang-profile-header .row-top {
+      display: flex; justify-content: space-between; align-items: center; height: 36px;
+    }
+    .wang-profile-header .row-top .left,
+    .wang-profile-header .row-top .right {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .wang-profile-header .wang_icon { font-size: 22px; cursor: pointer; }
+    .wang-profile-header .edit-btn {
+      background: rgba(255,255,255,0.25);
+      border: 1px solid rgba(255,255,255,0.5);
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
       font-weight: 500;
       cursor: pointer;
-      transition: color 0.2s;
     }
-    .wang_profile_tab.wang_tab_active {
-      color: var(--wang-red);
-      font-weight: 700;
+    .wang-profile-header .user-info { margin-top: 10px; }
+    .wang-profile-header .avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      border: 3px solid #fff; object-fit: cover; background: #f0f0f0;
+      margin-bottom: 6px;
     }
-    .wang_profile_tab.wang_tab_active::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 22px;
-      height: 3px;
-      border-radius: 2px;
-      background: var(--wang-red);
-    }
+    .wang-profile-header .nickname { font-size: 18px; font-weight: 700; color: #fff; }
+    .wang-profile-header .uid { font-size: 12px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+    .wang-profile-header .bio { font-size: 13px; color: rgba(255,255,255,0.9); margin-top: 4px; }
 
-    /* ===== 收藏列表 ===== */
-    .wang_fav_section { padding: 16px 12px; }
-    .wang_fav_title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--wang-black);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .wang-profile-header .stats {
+      display: flex; gap: 22px; margin-top: 10px;
     }
-    .wang_fav_title .wang_icon { color: var(--wang-red); }
+    .wang-profile-header .stats div { text-align: center; }
+    .wang-profile-header .stats .num { font-size: 15px; font-weight: 700; color: #fff; }
+    .wang-profile-header .stats .lbl { font-size: 12px; color: rgba(255,255,255,0.8); margin-top: 2px; }
 
-    /* 瀑布流（简易两列） */
-    .wang_masonry {
-      column-count: 2;
-      column-gap: 10px;
-    }
-    .wang_masonry_item {
-      break-inside: avoid;
-      margin-bottom: 10px;
+    /* ===== 主 Tab（笔记/收藏/赞过） sticky top 0 ===== */
+    .wang-profile-tabs {
       background: #fff;
-      border-radius: var(--wang-radius-md);
-      overflow: hidden;
-      box-shadow: var(--wang-shadow-sm);
-      display: block;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .wang-profile-tabs .ptab {
+      flex: 1; text-align: center; padding: 12px 0;
+      font-size: 14px; color: #666; font-weight: 500;
+      position: relative; cursor: pointer;
+    }
+    .wang-profile-tabs .ptab.active { color: #222; font-weight: 700; font-size: 15px; }
+    .wang-profile-tabs .ptab.active::after {
+      content: ''; position: absolute; left: 50%; bottom: 0;
+      transform: translateX(-50%); width: 24px; height: 3px;
+      background: #FF2442; border-radius: 2px;
+    }
+
+    /* ===== 子 Tab（公开/私密/合集） ===== */
+    .wang-sub-tabs {
+      padding: 8px 14px;
+      gap: 16px;
+      font-size: 12px;
+    }
+
+    /* ===== 瀑布流区域 ===== */
+    .wang-waterfall { column-count: 2; column-gap: 10px; padding: 10px 10px 80px; }
+    .wang-waterfall-item { break-inside: avoid; margin-bottom: 10px; }
+    .wang-note-card {
+      background: #fff; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06); display: block;
       transition: transform 0.2s;
     }
-    .wang_masonry_item:active { transform: scale(0.97); }
-    .wang_masonry_thumb {
-      width: 100%;
-      display: block;
-      object-fit: cover;
-      background: #eee;
+    .wang-note-card:active { transform: scale(0.98); }
+    .wang-note-card .cover { width: 100%; height: auto; display: block; background: #f0f0f0; }
+    .wang-note-card .meta { padding: 8px 10px 10px; }
+    .wang-note-card .title { font-size: 14px; font-weight: 600; color: #222; line-height: 1.4; }
+    .wang-note-card .bottom { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .wang-note-card .author { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; }
+    .wang-note-card .avatar {
+      width: 20px; height: 20px; border-radius: 50%;
+      object-fit: cover; flex-shrink: 0; background: #f0f0f0;
     }
-    .wang_masonry_body { padding: 8px 10px 10px; }
-    .wang_masonry_title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--wang-text);
-      line-height: 1.35;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+    .wang-note-card .nickname {
+      font-size: 12px; color: #999;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .wang_masonry_meta {
-      margin-top: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: var(--wang-text-3);
+    .wang-note-card .likes {
+      display: flex; align-items: center; gap: 3px;
+      color: #999; font-size: 12px; flex-shrink: 0;
     }
-    .wang_masonry_meta .wang_icon {
-      font-size: 13px;
-      color: var(--wang-red);
-      margin-right: 2px;
-    }
+    .wang-note-card .likes .wang_icon { font-size: 14px; }
+    .wang-note-card .likes.liked { color: #FF2442; }
+    .wang-note-card .likes.liked .wang_icon { color: #FF2442; }
 
     /* 空状态 */
-    .wang_profile_empty {
-      padding: 48px 20px;
-      text-align: center;
-      color: var(--wang-text-3);
-      grid-column: 1 / -1;
-    }
-    .wang_profile_empty .wang_icon {
-      font-size: 44px;
-      color: var(--wang-text-4);
-      margin-bottom: 12px;
-      display: block;
-    }
-    .wang_profile_empty p { font-size: 13px; }
-
-    /* ===== 退出按钮 ===== */
-    .wang_logout_area { padding: 12px 24px 24px; }
-    .wang_logout_btn {
-      width: 100%;
-      height: 42px;
-      border-radius: var(--wang-radius-full);
-      background: #fff;
-      color: var(--wang-red);
-      border: 1px solid rgba(255, 36, 66, 0.35);
-      font-size: 14px;
-      font-weight: 600;
-      transition: background 0.2s;
-    }
-    .wang_logout_btn:active { background: var(--wang-red-light); }
-
-    /* ===== 底部 Tab ===== */
-    .wang_tabbar {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--wang-divider);
-      z-index: 30;
-    }
-    .wang_tab {
-      flex: 1;
-      text-align: center;
-      padding: 4px 0;
-      color: var(--wang-text-3);
-      text-decoration: none;
-      transition: color 0.2s;
-      user-select: none;
-    }
-    .wang_tab .wang_icon { font-size: 24px; display: block; margin-bottom: 2px; }
-    .wang_tab span { font-size: 11px; }
-    .wang_tab.wang_tab_active { color: var(--wang-red); font-weight: 600; }
-    .wang_tab:active { opacity: 0.7; }
-
-    /* 加载 */
-    .wang_masonry_loading {
-      text-align: center;
-      padding: 20px;
-      color: var(--wang-text-3);
-      font-size: 13px;
-      grid-column: 1 / -1;
-    }
-    .wang_masonry_loading .wang_ai_spinner {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border: 2px solid rgba(255, 36, 66, 0.25);
-      border-top-color: var(--wang-red);
-      border-radius: 50%;
-      animation: wang-spin 0.7s linear infinite;
-      vertical-align: middle;
-      margin-right: 6px;
-    }
-    @keyframes wang-spin { to { transform: rotate(360deg); } }
+    .wang-empty { padding: 80px 20px; text-align: center; color: #999; grid-column: 1/-1; }
+    .wang-empty .wang_icon { font-size: 48px; display: block; color: #ccc; margin-bottom: 12px; }
   </style>
 </head>
 <body>
   <canvas id="wangCanvas" class="wang_canvas_bg"></canvas>
 
-  <div class="wang_profile_wrap">
-    <!-- 顶部 -->
-    <div class="wang_profile_top">
-      <div class="wang_profile_user">
-        <img class="wang_profile_avatar" id="wangAvatar" src="./images/avatar_default.jpg" alt="头像" />
-        <div class="wang_profile_userinfo">
-          <div class="wang_profile_name" id="wangNickname">加载中...</div>
-          <div class="wang_profile_bio" id="wangBio">这个人很神秘，还没写简介</div>
+  <div class="wang-profile-wrap">
+    <!-- 顶部红色渐变头 -->
+    <div class="wang-profile-header">
+      <div class="row-top">
+        <div class="left">
+          <i class="wang_icon" onclick="alert('汉堡菜单占位');return false;" style="width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;">☰</i>
+        </div>
+        <div class="right">
+          <button class="edit-btn" id="wangEditBtn">编辑主页</button>
+          <i class="wang_icon wang_icon_share" id="wangShareBtn" style="font-size:22px;"></i>
         </div>
       </div>
-      <div class="wang_profile_stats">
-        <div class="wang_profile_stat">
-          <div class="wang_profile_stat_num" id="wangStatFav">0</div>
-          <div class="wang_profile_stat_label">收藏</div>
+
+      <div class="user-info">
+        <img class="avatar" id="wangAvatar" src="images/avatar_default.jpg" alt="头像" onerror="this.src='images/avatar_default.jpg'">
+        <div class="nickname" id="wangNickname">加载中...</div>
+        <div class="uid">小红书号：<span id="wangUid">26505354363</span></div>
+        <div class="bio" id="wangBio">点击这里，填写简介</div>
+      </div>
+
+      <div class="stats">
+        <div>
+          <div class="num" id="wangFollowing">2</div>
+          <div class="lbl">关注</div>
         </div>
-        <div class="wang_profile_stat">
-          <div class="wang_profile_stat_num" id="wangStatLike">0</div>
-          <div class="wang_profile_stat_label">点赞</div>
+        <div>
+          <div class="num" id="wangFollowers">0</div>
+          <div class="lbl">粉丝</div>
         </div>
-        <div class="wang_profile_stat">
-          <div class="wang_profile_stat_num" id="wangStatFollowing">0</div>
-          <div class="wang_profile_stat_label">关注</div>
+        <div>
+          <div class="num" id="wangLiked">0</div>
+          <div class="lbl">获赞与收藏</div>
         </div>
       </div>
     </div>
 
-    <!-- Tab 卡 -->
-    <div class="wang_profile_tabs animate__animated animate__fadeInUp">
-      <div class="wang_profile_tab_bar">
-        <div class="wang_profile_tab wang_tab_active" data-tab="fav">我的收藏</div>
-        <div class="wang_profile_tab" data-tab="like">我的点赞</div>
-      </div>
-
-      <!-- 收藏列表 -->
-      <div class="wang_fav_section" id="wangFavSection">
-        <div class="wang_fav_title"><span class="wang_icon wang_icon_collect"></span> 我收藏的笔记</div>
-        <div id="wangFavGrid" class="wang_masonry"></div>
-      </div>
+    <!-- 主 Tab：笔记 / ⭐收藏 / ❤️赞过 -->
+    <div class="wang-profile-tabs" id="wangMainTabs">
+      <div class="ptab active" data-tab="notes">笔记</div>
+      <div class="ptab" data-tab="favorites">⭐收藏</div>
+      <div class="ptab" data-tab="liked">❤️赞过</div>
     </div>
 
-    <!-- 退出登录 -->
-    <div class="wang_logout_area">
-      <button class="wang_logout_btn" id="wangLogoutBtn">退出登录</button>
+    <!-- 子 Tab：公开 / 私密 / 合集 -->
+    <div class="wang-sub-tabs">
+      <span class="active">公开</span>
+      <span>🔒私密</span>
+      <span>📚合集</span>
+    </div>
+
+    <!-- 瀑布流 -->
+    <div class="wang-waterfall" id="wangWaterfall">
+      <div class="wang-empty"><span class="wang_icon wang_icon_image"></span><p>加载中...</p></div>
     </div>
   </div>
 
-  <!-- 底部 Tab -->
-  <div class="wang_tabbar">
-    <a class="wang_tab" href="index.html">
-      <span class="wang_icon wang_icon_home"></span><span>首页</span>
-    </a>
-    <a class="wang_tab" href="javascript:;" onclick="alert('搜索功能暂未开放');return false;">
-      <span class="wang_icon wang_icon_search"></span><span>搜索</span>
-    </a>
-    <a class="wang_tab" href="javascript:;" onclick="alert('发布功能暂未开放');return false;">
-      <span class="wang_icon wang_icon_publish"></span><span>发布</span>
-    </a>
-    <a class="wang_tab" href="javascript:;" onclick="alert('消息功能暂未开放');return false;">
-      <span class="wang_icon wang_icon_message"></span><span>消息</span>
-    </a>
-    <a class="wang_tab wang_tab_active" href="profile.html">
-      <span class="wang_icon wang_icon_user"></span><span>我</span>
-    </a>
+  <!-- 底部 TabBar -->
+  <div class="wang-tabbar">
+    <a href="index.html"><i class="wang_icon wang_icon_home"></i><span>首页</span></a>
+    <a href="market.html"><i class="wang_icon wang_icon_market"></i><span>市集</span></a>
+    <a class="tab-publish" href="javascript:;"><span>+</span></a>
+    <a href="message.html"><i class="wang_icon wang_icon_message"></i><span>消息</span></a>
+    <a href="profile.html" class="active"><i class="wang_icon wang_icon_user"></i><span>我</span></a>
   </div>
 
-  <script src="./js/wang_canvas_bg.js"></script>
+  <script src="js/wang_canvas_bg.js"></script>
   <script>
     /**
-     * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
-     * 说明：profile.html 逻辑（未登录拦截 / 用户信息 / 收藏瀑布流 / 退出登录）
+     * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash
+     * 说明：profile.html - 未登录拦截 / 用户信息 / 笔记瀑布流 / 收藏Tab / 赞过Tab / 退出
      */
     (function () {
-      function wangFetch(url, opts) {
-        opts = opts || {};
-        var headers = { 'Content-Type': 'application/json' };
-        if (opts.headers) for (var k in opts.headers) headers[k] = opts.headers[k];
-        var tk = localStorage.getItem('wang_token');
-        if (tk) headers['Authorization'] = 'Bearer ' + tk;
-        var fullUrl = url.startsWith('http') ? url : 'http://localhost:9308/api' + url;
-        return fetch(fullUrl, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
-          .then(function (r) { return r.json(); })
-          .then(function (d) { console.log('[wang]', url, d); return d; })
-          .catch(function (e) { console.error('[wang]', url, e); throw e; });
+      const wangBase = 'http://localhost:9308/api';
+      function wangFetch(url, opts={}) {
+        const headers = { 'Content-Type': 'application/json' };
+        const t = localStorage.getItem('wang_token');
+        if (t) headers['Authorization'] = 'Bearer ' + t;
+        return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers, ...opts })
+          .then(r => r.json())
+          .then(d => { console.log('[wang]', url, d); return d; })
+          .catch(e => { console.error('[wang]', url, e); throw e; });
       }
 
-      var $ = function (id) { return document.getElementById(id); };
+      const $ = id => document.getElementById(id);
 
       // ===== 1. 未登录拦截 =====
-      var wangToken = localStorage.getItem('wang_token');
-      if (!wangToken) {
-        // 同时给个短暂的提示
-        if (confirm('请先登录后再访问个人中心，是否前往登录？')) {
-          window.location.href = 'login.html';
-        } else {
-          window.location.href = 'login.html';
-        }
+      if (!localStorage.getItem('wang_token')) {
+        location.href = 'login.html';
         return;
       }
 
       // ===== 2. 用户信息 =====
-      function wangGetUserLocal() {
-        try { return JSON.parse(localStorage.getItem('wang_user') || '{}'); }
-        catch (e) { return {}; }
+      function wangGetUser() {
+        try { return JSON.parse(localStorage.getItem('wang_user') || '{}'); } catch { return {}; }
       }
       function wangGetFavorites() {
-        try { return JSON.parse(localStorage.getItem('wang_favorites') || '[]'); }
-        catch (e) { return []; }
+        try { return JSON.parse(localStorage.getItem('wang_favorites') || '[]'); } catch { return []; }
       }
 
       function wangFillUser(user) {
         if (!user) user = {};
-        $('wangAvatar').src = user.avatar || './images/avatar_default.jpg';
+        $('wangAvatar').src = user.avatar || 'images/avatar_default.jpg';
         $('wangNickname').textContent = user.nickname || user.username || '小红书用户';
-        $('wangBio').textContent = user.bio || user.signature || '这个人很神秘，还没写简介';
+        $('wangUid').textContent = user.uid || user.id || '26505354363';
+        $('wangBio').textContent = user.bio || user.signature || '点击这里，填写简介';
       }
+      wangFillUser(wangGetUser());
 
-      // 先用本地
-      var localUser = wangGetUserLocal();
-      wangFillUser(localUser);
-
-      // 再用 /api/user/me 补全
-      wangFetch('/user/me').then(function (d) {
+      wangFetch('/user/me').then(d => {
         if (d && d.code === 0 && d.data) {
           wangFillUser(d.data);
-          // 合并写回 localStorage
-          var merged = {};
-          for (var k1 in localUser) merged[k1] = localUser[k1];
-          for (var k2 in d.data) merged[k2] = d.data[k2];
-          if (d.data.token) merged.token = d.data.token;
-          localStorage.setItem('wang_user', JSON.stringify(merged));
+          localStorage.setItem('wang_user', JSON.stringify({ ...wangGetUser(), ...d.data }));
         }
-      }).catch(function (err) {
-        console.warn('[wang] /user/me fail', err);
-      });
+      }).catch(() => {});
 
       // ===== 3. 统计数 =====
       function wangRefreshStat() {
-        var favs = wangGetFavorites();
-        $('wangStatFav').textContent = favs.length;
-
-        // 点赞数（localStorage 里 wang_liked_*）
-        var likeCount = 0;
-        try {
-          for (var i = 0; i < localStorage.length; i++) {
-            var key = localStorage.key(i);
-            if (key && key.indexOf('wang_liked_') === 0 && localStorage.getItem(key) === '1') likeCount++;
-          }
-        } catch (e) {}
-        $('wangStatLike').textContent = likeCount;
-
-        $('wangStatFollowing').textContent = 0;
+        const favs = wangGetFavorites();
+        let likeCount = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.indexOf('wang_liked_') === 0 && localStorage.getItem(k) === '1') likeCount++;
+        }
+        $('wangFollowing').textContent = wangGetUser().following || 2;
+        $('wangFollowers').textContent = wangGetUser().followers || 0;
+        $('wangLiked').textContent = (wangGetUser().liked || 0) + likeCount;
       }
       wangRefreshStat();
 
-      // ===== 4. 收藏瀑布流 =====
-      function wangRenderFavorites() {
-        var favs = wangGetFavorites();
-        var grid = $('wangFavGrid');
-        grid.innerHTML = '<div class="wang_masonry_loading"><span class="wang_ai_spinner"></span>加载收藏笔记...</div>';
-
-        if (!favs.length) {
-          grid.innerHTML = '<div class="wang_profile_empty"><span class="wang_icon wang_icon_collect"></span><p>还没有收藏任何笔记，快去逛逛吧～</p></div>';
+      // ===== 4. 渲染瀑布流 =====
+      function wangRenderGrid(notes) {
+        const box = $('wangWaterfall');
+        if (!notes.length) {
+          box.innerHTML = '<div class="wang-empty"><span class="wang_icon wang_icon_collect"></span><p>暂无内容～</p></div>';
           return;
         }
+        box.innerHTML = '';
+        notes.forEach((n, idx) => {
+          const a = document.createElement('a');
+          a.href = 'note-detail.html?id=' + n.id;
+          a.className = 'wang-waterfall-item';
+          a.innerHTML = `
+            <div class="wang-note-card">
+              <img class="cover" src="${n.cover_image || (n.images && n.images[0]) || n.image || 'images/notes/note_food_01.jpg'}" style="aspect-ratio: 1 / ${(0.85 + (idx * 37 % 50)/100).toFixed(2)};" onerror="this.src='images/avatar_default.jpg'">
+              <div class="meta">
+                <div class="title">${n.title || '无标题'}</div>
+                <div class="bottom">
+                  <div class="author">
+                    <img class="avatar" src="${(n.author && n.author.avatar) || 'images/avatar_default.jpg'}">
+                    <span class="nickname">${(n.author && n.author.nickname) || '小红书用户'}</span>
+                  </div>
+                  <div class="likes">
+                    <i class="wang_icon wang_icon_like"></i>${n.likes || 0}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          box.appendChild(a);
+        });
+      }
 
-        // 取笔记列表（后端统一接口），然后 filter id in favs
-        wangFetch('/note/list?page=1&size=50').then(function (d) {
-          var list = [];
+      // ===== 5. 笔记列表 =====
+      function wangLoadNotes() {
+        $('wangWaterfall').innerHTML = '<div class="wang-empty"><span class="wang_icon wang_icon_image"></span><p>加载中...</p></div>';
+        wangFetch('/note/list?page=1').then(d => {
+          let list = [];
           if (d && d.code === 0 && d.data) {
             if (Array.isArray(d.data)) list = d.data;
             else if (Array.isArray(d.data.list)) list = d.data.list;
             else if (Array.isArray(d.data.notes)) list = d.data.notes;
           }
-          // 如果列表里没全包含，尝试 detail 逐个拉
-          var map = {};
-          list.forEach(function (n) { if (n && n.id != null) map[n.id] = n; });
-
-          var missingIds = favs.filter(function (id) { return !map[id]; });
-          if (missingIds.length === 0) {
-            wangRenderGrid(favs.map(function (id) { return map[id]; }).filter(Boolean));
-          } else {
-            // 分批补 detail
-            Promise.all(missingIds.map(function (id) {
-              return wangFetch('/note/detail?id=' + id).then(function (dd) {
-                if (dd && dd.code === 0 && dd.data) return dd.data;
-                return null;
-              }).catch(function () { return null; });
-            })).then(function (details) {
-              details.forEach(function (n) {
-                if (n && n.id != null) map[n.id] = n;
-              });
-              wangRenderGrid(favs.map(function (id) { return map[id]; }).filter(Boolean));
-            });
-          }
-        }).catch(function (err) {
-          console.error('[wang] load note list fail', err);
-          grid.innerHTML = '<div class="wang_profile_empty"><span class="wang_icon wang_icon_image"></span><p>加载失败，请检查网络</p></div>';
+          wangRenderGrid(list);
+        }).catch(err => {
+          console.error('[wang] /note/list fail', err);
+          wangRenderGrid([]);
         });
       }
 
-      function wangRenderGrid(notes) {
-        var grid = $('wangFavGrid');
-        if (!notes.length) {
-          grid.innerHTML = '<div class="wang_profile_empty"><span class="wang_icon wang_icon_collect"></span><p>收藏的笔记已被删除</p></div>';
+      // ===== 6. 收藏 Tab =====
+      function wangLoadFavorites() {
+        const favs = wangGetFavorites();
+        if (!favs.length) {
+          $('wangWaterfall').innerHTML = '<div class="wang-empty"><span class="wang_icon wang_icon_collect"></span><p>还没有收藏任何笔记，快去逛逛吧～</p></div>';
           return;
         }
-        grid.innerHTML = '';
-        notes.forEach(function (n, idx) {
-          var a = document.createElement('a');
-          a.href = 'note-detail.html?id=' + n.id;
-          a.className = 'wang_masonry_item animate__animated animate__fadeInUp';
-          a.style.animationDelay = (Math.min(idx * 0.04, 0.3)) + 's';
-
-          var imgSrc = (n.images && n.images[0]) || n.image || './images/notes/note_food_01.jpg';
-          var img = document.createElement('img');
-          img.className = 'wang_masonry_thumb';
-          img.src = imgSrc;
-          img.alt = '';
-          // 随机 aspect 模拟瀑布流高度变化
-          var ratio = (0.9 + (idx * 37 % 50) / 100).toFixed(2);
-          img.style.aspectRatio = '1 / ' + ratio;
-          img.onerror = function () { this.src = './images/avatar_default.jpg'; };
-
-          var body = document.createElement('div');
-          body.className = 'wang_masonry_body';
-          var title = document.createElement('div');
-          title.className = 'wang_masonry_title';
-          title.textContent = n.title || '无标题';
-
-          var meta = document.createElement('div');
-          meta.className = 'wang_masonry_meta';
-          meta.innerHTML = '<span class="wang_icon wang_icon_like"></span>' + (n.likes || 0) +
-                           '<span class="wang_icon wang_icon_collect" style="font-size:13px;color:var(--wang-red);"></span>';
-
-          body.appendChild(title);
-          body.appendChild(meta);
-          a.appendChild(img);
-          a.appendChild(body);
-          grid.appendChild(a);
-        });
+        $('wangWaterfall').innerHTML = '<div class="wang-empty"><span class="wang_icon wang_icon_image"></span><p>加载中...</p></div>';
+        wangFetch('/note/list?page=1&size=50').then(d => {
+          let list = [];
+          if (d && d.code === 0 && d.data) {
+            if (Array.isArray(d.data)) list = d.data;
+            else if (Array.isArray(d.data.list)) list = d.data.list;
+            else if (Array.isArray(d.data.notes)) list = d.data.notes;
+          }
+          const map = {};
+          list.forEach(n => { if (n && n.id != null) map[n.id] = n; });
+          const matched = favs.map(id => map[id]).filter(Boolean);
+          wangRenderGrid(matched);
+        }).catch(() => wangRenderGrid([]));
       }
 
-      wangRenderFavorites();
-
-      // ===== 5. Tab 切换 =====
-      var tabs = document.querySelectorAll('.wang_profile_tab');
-      tabs.forEach(function (t) {
-        t.addEventListener('click', function () {
-          tabs.forEach(function (x) { x.classList.remove('wang_tab_active'); });
-          t.classList.add('wang_tab_active');
-          var key = t.getAttribute('data-tab');
-          var titleBox = document.querySelector('.wang_fav_title');
-          var grid = $('wangFavGrid');
-
-          if (key === 'fav') {
-            titleBox.innerHTML = '<span class="wang_icon wang_icon_collect"></span> 我收藏的笔记';
-            wangRenderFavorites();
-          } else {
-            // 点赞列表：复用 favorites 接口名，实际本地没存点赞列表 id，给空态
-            titleBox.innerHTML = '<span class="wang_icon wang_icon_like"></span> 我点过赞的笔记';
-            // 尝试把 wang_liked_* 的 key 拿出来当 id
-            var likedIds = [];
-            for (var i = 0; i < localStorage.length; i++) {
-              var k = localStorage.key(i);
-              if (k && k.indexOf('wang_liked_') === 0 && localStorage.getItem(k) === '1') {
-                var nid = parseInt(k.replace('wang_liked_', ''));
-                if (!isNaN(nid)) likedIds.push(nid);
-              }
-            }
-            grid.innerHTML = '<div class="wang_masonry_loading"><span class="wang_ai_spinner"></span>加载中...</div>';
-            if (!likedIds.length) {
-              grid.innerHTML = '<div class="wang_profile_empty"><span class="wang_icon wang_icon_like"></span><p>还没给笔记点过赞～</p></div>';
-              return;
-            }
-            wangFetch('/note/list?page=1&size=50').then(function (d) {
-              var list = [];
-              if (d && d.code === 0 && d.data) {
-                if (Array.isArray(d.data)) list = d.data;
-                else if (Array.isArray(d.data.list)) list = d.data.list;
-                else if (Array.isArray(d.data.notes)) list = d.data.notes;
-              }
-              var map = {};
-              list.forEach(function (n) { if (n && n.id != null) map[n.id] = n; });
-              wangRenderGrid(likedIds.map(function (id) { return map[id]; }).filter(Boolean));
-            }).catch(function () {
-              grid.innerHTML = '<div class="wang_profile_empty"><span class="wang_icon wang_icon_image"></span><p>加载失败</p></div>';
-            });
+      // ===== 7. 赞过 Tab =====
+      const wangLikedMock = [
+        'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=600',
+        'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600',
+        'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=600',
+        'https://images.unsplash.com/photo-1526318896980-cf78c088247c?w=600',
+        'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600'
+      ];
+      function wangLoadLiked() {
+        const likedIds = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.indexOf('wang_liked_') === 0 && localStorage.getItem(k) === '1') {
+            const nid = parseInt(k.replace('wang_liked_', ''));
+            if (!isNaN(nid)) likedIds.push(nid);
           }
+        }
+        if (likedIds.length === 0) {
+          // mock 5 条 Unsplash
+          const mock = wangLikedMock.map((src, i) => ({
+            id: -i - 1,
+            title: '点赞过的笔记 · Mock 数据 ' + (i + 1),
+            cover_image: src,
+            likes: Math.floor(Math.random() * 200)
+          }));
+          wangRenderGrid(mock);
+        } else {
+          wangFetch('/note/list?page=1&size=50').then(d => {
+            let list = [];
+            if (d && d.code === 0 && d.data) {
+              if (Array.isArray(d.data)) list = d.data;
+              else if (Array.isArray(d.data.list)) list = d.data.list;
+              else if (Array.isArray(d.data.notes)) list = d.data.notes;
+            }
+            const map = {};
+            list.forEach(n => { if (n && n.id != null) map[n.id] = n; });
+            wangRenderGrid(likedIds.map(id => map[id]).filter(Boolean));
+          }).catch(() => wangRenderGrid([]));
+        }
+      }
+
+      // ===== 8. Tab 切换 =====
+      $('wangMainTabs').addEventListener('click', function (e) {
+        const tab = e.target.closest('.ptab');
+        if (!tab) return;
+        this.querySelectorAll('.ptab').forEach(x => x.classList.remove('active'));
+        tab.classList.add('active');
+        const key = tab.dataset.tab;
+        if (key === 'notes') wangLoadNotes();
+        else if (key === 'favorites') wangLoadFavorites();
+        else wangLoadLiked();
+      });
+
+      // ===== 9. 子 Tab（公开/私密/合集）=====
+      document.querySelectorAll('.wang-sub-tabs span').forEach(span => {
+        span.addEventListener('click', function () {
+          document.querySelectorAll('.wang-sub-tabs span').forEach(x => x.classList.remove('active'));
+          this.classList.add('active');
         });
       });
 
-      // ===== 6. 退出登录 =====
-      $('wangLogoutBtn').addEventListener('click', function () {
-        if (!confirm('确定要退出登录吗？')) return;
-        localStorage.removeItem('wang_token');
-        localStorage.removeItem('wang_user');
-        localStorage.removeItem('wang_favorites');
-        // 顺便清掉点赞缓存
-        try {
-          var toDel = [];
-          for (var i = 0; i < localStorage.length; i++) {
-            var k = localStorage.key(i);
-            if (k && k.indexOf('wang_liked_') === 0) toDel.push(k);
-          }
-          toDel.forEach(function (k) { localStorage.removeItem(k); });
-        } catch (e) {}
-        window.location.href = 'index.html';
-      });
+      // ===== 10. 分享 =====
+      $('wangShareBtn').addEventListener('click', () => alert('分享链接已复制到剪贴板'));
+
+      // ===== 启动 =====
+      wangLoadNotes();
     })();
   </script>
 </body>

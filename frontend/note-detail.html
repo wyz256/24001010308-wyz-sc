@@ -1,492 +1,299 @@
 <!DOCTYPE html>
-<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash -->
+<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash -->
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <title>笔记详情 · 小红书</title>
-  <link rel="stylesheet" href="./css/wang_common.css" />
-  <link rel="stylesheet" href="./css/wang_iconfont.css" />
-  <link rel="stylesheet" href="./libs/animate.min.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>小红书 - 笔记详情</title>
+  <link rel="stylesheet" href="css/wang_common.css">
+  <link rel="stylesheet" href="css/wang_iconfont.css">
   <style>
-    /* ===== 详情页专属样式 ===== */
-    .wang_detail_wrap {
-      position: relative;
-      z-index: 1;
-      padding-bottom: 90px;
-    }
+    .wang-detail-wrap { position: relative; z-index: 1; padding-bottom: 90px; }
 
-    /* 顶部返回 */
-    .wang_detail_header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      height: 48px;
-      padding: 0 12px;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+    /* ===== 顶部 sticky 栏 ===== */
+    .wang-detail-header {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 48px; padding: 0 12px;
+      background: #fff; border-bottom: 1px solid #f0f0f0;
     }
-    .wang_back_btn {
-      width: 36px;
-      height: 36px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      color: var(--wang-text);
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.05);
-      transition: background 0.2s;
+    .wang-back-btn {
+      width: 36px; height: 36px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 22px; color: #222; border-radius: 50%;
+      background: rgba(0,0,0,0.04); cursor: pointer;
     }
-    .wang_back_btn:active { background: rgba(0, 0, 0, 0.1); }
+    .wang-back-btn:active { background: rgba(0,0,0,0.08); }
+    .wang-detail-header .right { display: flex; gap: 12px; color: #222; }
+    .wang-detail-header .right .wang_icon { font-size: 22px; cursor: pointer; }
 
     /* ===== 轮播 ===== */
-    .wang_carousel {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      overflow: hidden;
-      background: #eee;
+    .wang-carousel {
+      position: relative; width: 100%; aspect-ratio: 1/1;
+      overflow: hidden; background: #eee;
     }
-    .wang_carousel_track {
-      display: flex;
-      height: 100%;
-      transition: transform 0.3s ease;
+    .wang-carousel-track {
+      display: flex; height: 100%; transition: transform 0.3s ease;
     }
-    .wang_carousel_track.wang_carousel_no_trans { transition: none; }
-    .wang_carousel_item {
-      flex: 0 0 100%;
-      height: 100%;
+    .wang-carousel-track.no-trans { transition: none; }
+    .wang-carousel-item { flex: 0 0 100%; height: 100%; }
+    .wang-carousel-item img { width: 100%; height: 100%; object-fit: cover; }
+
+    .wang-carousel-dots {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 6px;
     }
-    .wang_carousel_item img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      user-select: none;
-      -webkit-user-drag: none;
+    .wang-carousel-dots .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(255,255,255,0.5); border: none; padding: 0; cursor: pointer;
     }
-    .wang_carousel_btns {
-      position: absolute;
-      top: 50%;
-      left: 0; right: 0;
-      transform: translateY(-50%);
-      display: flex;
-      justify-content: space-between;
-      padding: 0 8px;
-      pointer-events: none;
+    .wang-carousel-dots .dot.active {
+      background: #fff; width: 16px; border-radius: 4px;
     }
-    .wang_carousel_btn {
-      pointer-events: auto;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.35);
-      color: #fff;
-      font-size: 18px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 0.25s;
-    }
-    .wang_carousel:hover .wang_carousel_btn { opacity: 1; }
-    .wang_carousel_dots {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 6px;
-    }
-    .wang_carousel_dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.55);
-      cursor: pointer;
-      transition: background 0.2s, width 0.2s;
-      border: none;
-      padding: 0;
-    }
-    .wang_carousel_dot.wang_active {
-      background: #fff;
-      width: 16px;
-      border-radius: 4px;
-    }
-    .wang_carousel_count {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: rgba(0,0,0,0.45);
-      color: #fff;
-      font-size: 12px;
-      padding: 3px 8px;
-      border-radius: 12px;
+    .wang-carousel-count {
+      position: absolute; top: 12px; right: 12px;
+      background: rgba(0,0,0,0.45); color: #fff;
+      font-size: 12px; padding: 3px 8px; border-radius: 12px;
     }
 
     /* ===== 标题 ===== */
-    .wang_detail_title {
-      font-size: 17px;
-      font-weight: 700;
-      margin: 12px 16px;
-      color: var(--wang-black);
-      line-height: 1.4;
+    .wang-detail-title {
+      font-size: 17px; font-weight: 700; color: #222;
+      margin: 12px 16px; line-height: 1.4;
     }
 
     /* ===== 作者卡 ===== */
-    .wang_author_card {
-      display: flex;
-      align-items: center;
-      padding: 12px 16px;
-      gap: 12px;
+    .wang-author-card {
+      display: flex; align-items: center; padding: 4px 16px 12px; gap: 12px;
     }
-    .wang_avatar_48 {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      object-fit: cover;
-      flex-shrink: 0;
-      border: 1px solid var(--wang-border);
+    .wang-avatar-48 {
+      width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+      flex-shrink: 0; background: #f0f0f0;
     }
-    .wang_author_info {
-      flex: 1;
-      min-width: 0;
+    .wang-author-info { flex: 1; min-width: 0; }
+    .wang-author-name { font-size: 15px; font-weight: 600; color: #222; }
+    .wang-author-bio {
+      font-size: 12px; color: #999; margin-top: 2px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .wang_author_name {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--wang-black);
-    }
-    .wang_author_bio {
-      font-size: 12px;
-      color: var(--wang-text-3);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .wang_follow_btn {
-      flex-shrink: 0;
-      padding: 6px 16px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #fff;
-      background: var(--wang-red);
-      border-radius: var(--wang-radius-full);
+    .wang-follow-btn {
+      padding: 6px 16px; font-size: 13px; font-weight: 600;
+      color: #fff; background: #FF2442; border-radius: 999px; cursor: pointer;
       transition: background 0.2s;
     }
-    .wang_follow_btn:active { background: var(--wang-red-dark); }
-    .wang_follow_btn.wang_followed {
-      background: var(--wang-bg);
-      color: var(--wang-text-2);
+    .wang-follow-btn:active { background: #E61F3B; }
+    .wang-follow-btn.followed {
+      background: #F7F7F7; color: #666;
     }
 
     /* ===== 正文 ===== */
-    .wang_detail_content {
-      padding: 8px 16px;
-      font-size: 15px;
-      line-height: 1.7;
-      color: var(--wang-text);
-      white-space: pre-wrap;
-      word-break: break-word;
+    .wang-detail-content {
+      padding: 4px 16px; font-size: 15px; line-height: 1.7;
+      color: #222; white-space: pre-wrap; word-break: break-word;
     }
 
     /* ===== AI 摘要卡片 ===== */
-    .wang_ai_card {
-      margin: 12px 16px;
-      padding: 14px;
-      background: #f5f5f6;
-      border-radius: var(--wang-radius-lg);
-      border: 1px solid #ececef;
+    .wang-ai-card {
+      margin: 16px; padding: 14px;
+      background: #f5f5f6; border-radius: 12px; border: 1px solid #ececef;
     }
-    .wang_ai_title {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--wang-red);
-      margin-bottom: 8px;
+    .wang-ai-title {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600; color: #FF2442; margin-bottom: 8px;
     }
-    .wang_ai_title::before {
-      content: '✨';
-      font-size: 14px;
+    .wang-ai-body {
+      font-size: 13px; color: #666; line-height: 1.7; min-height: 30px;
     }
-    .wang_ai_body {
-      font-size: 13px;
-      color: var(--wang-text-2);
-      line-height: 1.7;
-      min-height: 40px;
+    .wang-ai-placeholder { color: #999; }
+    .wang-ai-btn {
+      margin-top: 10px; padding: 6px 14px;
+      font-size: 12px; color: #FF2442; background: #fff;
+      border: 1px solid #FF2442; border-radius: 999px; font-weight: 500; cursor: pointer;
     }
-    .wang_ai_body .wang_ai_placeholder {
-      color: var(--wang-text-3);
+    .wang-ai-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .wang-ai-spinner {
+      display: inline-block; width: 12px; height: 12px;
+      border: 2px solid rgba(255,36,66,0.25); border-top-color: #FF2442;
+      border-radius: 50%; animation: wang-spin 0.7s linear infinite;
+      vertical-align: middle; margin-right: 6px;
     }
-    .wang_ai_btn {
-      margin-top: 10px;
-      padding: 6px 14px;
-      font-size: 12px;
-      color: var(--wang-red);
-      background: #fff;
-      border: 1px solid var(--wang-red);
-      border-radius: var(--wang-radius-full);
-      font-weight: 500;
-      transition: background 0.2s;
-    }
-    .wang_ai_btn:active { background: var(--wang-red-light); }
-    .wang_ai_btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .wang_ai_spinner {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border: 2px solid rgba(255, 36, 66, 0.25);
-      border-top-color: var(--wang-red);
-      border-radius: 50%;
-      animation: wang-spin 0.7s linear infinite;
-      vertical-align: middle;
-      margin-right: 6px;
-    }
-    @keyframes wang-spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes wang-spin { to { transform: rotate(360deg); } }
 
-    /* ===== 分类 tag ===== */
-    .wang_tags_area {
-      padding: 4px 16px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    /* ===== 分类 pill ===== */
+    .wang-tags-area {
+      padding: 4px 16px 24px; display: flex; flex-wrap: wrap; gap: 8px;
     }
     .wang-pill {
-      display: inline-block;
-      padding: 4px 12px;
-      font-size: 12px;
-      color: var(--wang-red);
-      background: var(--wang-red-light);
-      border-radius: var(--wang-radius-full);
-      font-weight: 500;
+      display: inline-block; padding: 4px 12px; font-size: 12px; font-weight: 500;
+      color: #FF2442; background: #FFF0F3; border-radius: 999px;
     }
 
-    /* ===== 底部浮动操作栏 ===== */
-    .wang_bottom_bar {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--wang-divider);
-      z-index: 20;
+    /* ===== 底部浮动栏 ===== */
+    .wang-bottom-bar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; height: 58px;
+      display: flex; align-items: center; justify-content: space-around;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid #eee; z-index: 100;
     }
-    .wang_bottom_item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      padding: 4px 12px;
-      cursor: pointer;
-      transition: transform 0.15s;
-      user-select: none;
+    .wang-bottom-item {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 4px 14px; cursor: pointer; font-size: 11px; color: #666;
     }
-    .wang_bottom_item:active { transform: scale(0.92); }
-    .wang_bottom_item .wang_icon {
-      font-size: 24px;
-      color: var(--wang-text-2);
-    }
-    .wang_bottom_item.wang_liked .wang_icon,
-    .wang_bottom_item.wang_collected .wang_icon {
-      color: var(--wang-red);
-    }
-    .wang_bottom_item.wang_liked .wang_icon {
-      animation: wang-heart-pop 0.5s ease;
-    }
-    .wang_bottom_count {
-      font-size: 11px;
-      color: var(--wang-text-3);
-    }
-    .wang_bottom_item.wang_liked .wang_bottom_count,
-    .wang_bottom_item.wang_collected .wang_bottom_count {
-      color: var(--wang-red);
-    }
+    .wang-bottom-item .wang_icon { font-size: 24px; color: #666; }
+    .wang-bottom-item.liked .wang_icon,
+    .wang-bottom-item.collected .wang_icon { color: #FF2442; }
+    .wang-bottom-item.liked .wang_icon { animation: wang-heart-pop 0.35s ease; }
+    .wang-bottom-count { font-size: 11px; color: #999; }
+    .wang-bottom-item.liked .wang-bottom-count,
+    .wang-bottom-item.collected .wang-bottom-count { color: #FF2442; }
 
-    /* 加载骨架 */
-    .wang_skeleton {
-      padding: 12px 16px;
-    }
-    .wang_sk_img {
-      width: 100%;
-      aspect-ratio: 1 / 1;
+    /* ===== 骨架 ===== */
+    .wang-skeleton { padding: 12px 16px; }
+    .wang-sk-img {
+      width: 100%; aspect-ratio: 1/1;
       background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
-      background-size: 200% 100%;
-      animation: wang-skeleton-loading 1.2s infinite;
+      background-size: 200% 100%; animation: wang-skeleton 1.2s infinite;
     }
-    .wang_sk_line {
-      height: 14px;
-      margin: 12px 0;
+    .wang-sk-line {
+      height: 14px; margin: 12px 0;
       background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
-      background-size: 200% 100%;
-      animation: wang-skeleton-loading 1.2s infinite;
+      background-size: 200% 100%; animation: wang-skeleton 1.2s infinite;
       border-radius: 4px;
     }
-    .wang_sk_line.wang_sk_short { width: 60%; }
-    @keyframes wang-skeleton-loading {
+    .wang-sk-short { width: 60%; }
+    @keyframes wang-skeleton {
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
 
-    /* 空/错误 */
-    .wang_error_box {
-      text-align: center;
-      padding: 80px 20px;
-      color: var(--wang-text-3);
+    /* ===== 错误 ===== */
+    .wang-error-box {
+      text-align: center; padding: 80px 20px; color: #999;
     }
-    .wang_error_box .wang_icon {
-      font-size: 48px;
-      color: var(--wang-text-4);
-      margin-bottom: 16px;
-      display: block;
-    }
+    .wang-error-box .wang_icon { font-size: 48px; color: #ccc; margin-bottom: 12px; display: block; }
   </style>
 </head>
 <body>
   <canvas id="wangCanvas" class="wang_canvas_bg"></canvas>
 
-  <div class="wang_detail_wrap">
-    <!-- 顶部返回 -->
-    <header class="wang_detail_header">
-      <button class="wang_back_btn" id="wangBackBtn" aria-label="返回">
-        <span class="wang_icon wang_icon_back"></span>
+  <div class="wang-detail-wrap">
+    <!-- sticky 顶部栏 -->
+    <header class="wang-detail-header">
+      <button class="wang-back-btn" id="wangBackBtn">
+        <i class="wang_icon wang_icon_back"></i>
       </button>
+      <div class="right">
+        <i class="wang_icon wang_icon_share" id="wangShareBtn"></i>
+      </div>
     </header>
 
-    <!-- 加载骨架 -->
-    <div id="wangSkeleton" class="wang_skeleton">
-      <div class="wang_sk_img"></div>
-      <div class="wang_sk_line wang_sk_short"></div>
-      <div class="wang_sk_line"></div>
-      <div class="wang_sk_line"></div>
+    <!-- 骨架 -->
+    <div id="wangSkeleton" class="wang-skeleton">
+      <div class="wang-sk-img"></div>
+      <div class="wang-sk-line wang-sk-short"></div>
+      <div class="wang-sk-line"></div>
+      <div class="wang-sk-line"></div>
     </div>
 
-    <!-- 错误/空 -->
-    <div id="wangError" class="wang_error_box" style="display:none;">
-      <span class="wang_icon wang_icon_image"></span>
+    <!-- 错误 -->
+    <div id="wangError" class="wang-error-box" style="display:none;">
+      <i class="wang_icon wang_icon_image"></i>
       <p id="wangErrorText">笔记不存在或已删除</p>
     </div>
 
-    <!-- 详情容器 -->
+    <!-- 详情主体 -->
     <div id="wangDetailBody" style="display:none;">
       <!-- 轮播 -->
       <div id="wangCarousel"></div>
 
       <!-- 标题 -->
-      <h1 class="wang_detail_title" id="wangTitle"></h1>
+      <h1 class="wang-detail-title" id="wangTitle"></h1>
 
       <!-- 作者卡 -->
-      <div class="wang_author_card">
-        <img class="wang_avatar_48" id="wangAuthorAvatar" src="./images/avatar_default.jpg" alt="头像" />
-        <div class="wang_author_info">
-          <div class="wang_author_name" id="wangAuthorName">小红书用户</div>
-          <div class="wang_author_bio" id="wangAuthorBio"></div>
+      <div class="wang-author-card">
+        <img class="wang-avatar-48" id="wangAuthorAvatar" src="images/avatar_default.jpg" onerror="this.src='images/avatar_default.jpg'">
+        <div class="wang-author-info">
+          <div class="wang-author-name" id="wangAuthorName">小红书用户</div>
+          <div class="wang-author-bio" id="wangAuthorBio"></div>
         </div>
-        <button class="wang_follow_btn" id="wangFollowBtn">关注</button>
+        <button class="wang-follow-btn" id="wangFollowBtn">关注</button>
       </div>
 
       <!-- 正文 -->
-      <div class="wang_detail_content" id="wangContent"></div>
+      <div class="wang-detail-content" id="wangContent"></div>
 
-      <!-- AI 摘要卡片 -->
-      <div class="wang_ai_card">
-        <div class="wang_ai_title">AI 智能摘要</div>
-        <div class="wang_ai_body" id="wangAiBody">
-          <span class="wang_ai_placeholder">点击下方按钮，AI 将为你提炼笔记核心内容</span>
+      <!-- AI 摘要 -->
+      <div class="wang-ai-card">
+        <div class="wang-ai-title">🤖 AI 帮我总结</div>
+        <div class="wang-ai-body" id="wangAiBody">
+          <span class="wang-ai-placeholder">点击下方按钮，AI 将为你提炼笔记核心内容</span>
         </div>
-        <button class="wang_ai_btn" id="wangAiBtn">AI 帮我总结</button>
+        <button class="wang-ai-btn" id="wangAiBtn">生成摘要</button>
       </div>
 
-      <!-- 标签 -->
-      <div class="wang_tags_area" id="wangTags"></div>
+      <!-- 分类 tags -->
+      <div class="wang-tags-area" id="wangTags"></div>
     </div>
 
-    <!-- 底部操作栏 -->
-    <div class="wang_bottom_bar">
-      <div class="wang_bottom_item" id="wangLikeBtn">
-        <span class="wang_icon wang_icon_like"></span>
-        <span class="wang_bottom_count" id="wangLikeCount">0</span>
+    <!-- 底部浮动栏 -->
+    <div class="wang-bottom-bar">
+      <div class="wang-bottom-item" id="wangLikeBtn">
+        <i class="wang_icon wang_icon_like"></i>
+        <span class="wang-bottom-count" id="wangLikeCount">0</span>
       </div>
-      <div class="wang_bottom_item" id="wangCollectBtn">
-        <span class="wang_icon wang_icon_collect"></span>
-        <span class="wang_bottom_count" id="wangCollectCount">0</span>
+      <div class="wang-bottom-item" id="wangCollectBtn">
+        <i class="wang_icon wang_icon_collect"></i>
+        <span class="wang-bottom-count" id="wangCollectCount">0</span>
       </div>
-      <div class="wang_bottom_item" id="wangCommentBtn">
-        <span class="wang_icon wang_icon_comment"></span>
-        <span class="wang_bottom_count">评论</span>
+      <div class="wang-bottom-item" id="wangCommentBtn">
+        <i class="wang_icon wang_icon_comment"></i>
+        <span class="wang-bottom-count">评论</span>
       </div>
-      <div class="wang_bottom_item" id="wangShareBtn">
-        <span class="wang_icon wang_icon_share"></span>
-        <span class="wang_bottom_count">分享</span>
+      <div class="wang-bottom-item" id="wangShareBtn2">
+        <i class="wang_icon wang_icon_share"></i>
+        <span class="wang-bottom-count">分享</span>
       </div>
     </div>
   </div>
 
-  <script src="./js/wang_canvas_bg.js"></script>
+  <script src="js/wang_canvas_bg.js"></script>
   <script>
     /**
-     * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
-     * 说明：note-detail.html 逻辑（详情加载 / 多图轮播 / AI 摘要 / 点赞收藏）
+     * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash
+     * 说明：note-detail.html - 详情加载 / 多图轮播 / AI 摘要 / 点赞 / 收藏 / 底部栏
      */
     (function () {
-      // ===== 公共 fetch =====
-      function wangFetch(url, opts) {
-        opts = opts || {};
-        var headers = { 'Content-Type': 'application/json' };
-        if (opts.headers) {
-          for (var k in opts.headers) headers[k] = opts.headers[k];
-        }
-        var tk = localStorage.getItem('wang_token');
-        if (tk) headers['Authorization'] = 'Bearer ' + tk;
-        var fullUrl = url.startsWith('http') ? url : 'http://localhost:9308/api' + url;
-        return fetch(fullUrl, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
-          .then(function (r) { return r.json(); })
-          .then(function (d) { console.log('[wang]', url, d); return d; })
-          .catch(function (e) { console.error('[wang]', url, e); throw e; });
+      const wangBase = 'http://localhost:9308/api';
+      function wangFetch(url, opts={}) {
+        const headers = { 'Content-Type': 'application/json' };
+        const t = localStorage.getItem('wang_token');
+        if (t) headers['Authorization'] = 'Bearer ' + t;
+        return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers, ...opts })
+          .then(r => r.json())
+          .then(d => { console.log('[wang]', url, d); return d; })
+          .catch(e => { console.error('[wang]', url, e); throw e; });
       }
 
-      // ===== 收藏 localStorage 读写 =====
+      const $ = id => document.getElementById(id);
+      const params = new URLSearchParams(location.search);
+      const noteId = parseInt(params.get('id')) || 1;
+
+      // 收藏
       function wangGetFavorites() {
-        try { return JSON.parse(localStorage.getItem('wang_favorites') || '[]'); }
-        catch (e) { return []; }
+        try { return JSON.parse(localStorage.getItem('wang_favorites') || '[]'); } catch { return []; }
       }
-      function wangSetFavorites(arr) {
-        localStorage.setItem('wang_favorites', JSON.stringify(arr));
-      }
+      function wangSetFavorites(arr) { localStorage.setItem('wang_favorites', JSON.stringify(arr)); }
 
-      // ===== 状态 =====
-      var wangParams = new URLSearchParams(window.location.search);
-      var wangNoteId = parseInt(wangParams.get('id')) || 1;
-      var wangNoteData = null;
-      var wangLiked = false;
-      var wangCollected = false;
-      var wangLikeNum = 0;
-      var wangCollectNum = 0;
-      var wangCarouselTimer = null;
-      var wangCarouselIndex = 0;
-
-      // ===== 元素 =====
-      var $ = function (id) { return document.getElementById(id); };
+      let liked = localStorage.getItem('wang_liked_' + noteId) === '1';
+      let collected = wangGetFavorites().includes(noteId);
+      let likeNum = 0, collectNum = 0;
 
       // ===== 返回 =====
-      $('wangBackBtn').addEventListener('click', function () {
+      $('wangBackBtn').addEventListener('click', () => {
         if (history.length > 1) history.back();
-        else window.location.href = 'index.html';
+        else location.href = 'index.html';
       });
 
       // ===== 加载详情 =====
@@ -495,326 +302,237 @@
         $('wangDetailBody').style.display = 'none';
         $('wangError').style.display = 'none';
 
-        wangFetch('/note/detail?id=' + wangNoteId).then(function (d) {
-          if (!d || d.code !== 0 || !d.data) {
-            throw new Error(d && d.msg ? d.msg : '笔记不存在');
-          }
-          wangNoteData = d.data;
+        wangFetch('/note/detail?id=' + noteId).then(d => {
+          if (!d || d.code !== 0 || !d.data) throw new Error(d && d.msg || '笔记不存在');
           wangRenderDetail(d.data);
-        }).catch(function (err) {
+        }).catch(err => {
           console.error('[wang] load detail fail', err);
           $('wangSkeleton').style.display = 'none';
           $('wangError').style.display = 'block';
-          $('wangErrorText').textContent = err.message || '加载失败，请稍后重试';
+          $('wangErrorText').textContent = err.message || '加载失败';
         });
       }
 
-      // ===== 渲染详情 =====
+      function wangParseImages(data) {
+        if (data.images && data.images.length) return data.images;
+        if (data.images_json) {
+          try { const arr = JSON.parse(data.images_json); if (arr && arr.length) return arr; } catch {}
+        }
+        if (data.image) return [data.image];
+        if (data.cover_image) return [data.cover_image];
+        return [];
+      }
+
       function wangRenderDetail(data) {
         $('wangSkeleton').style.display = 'none';
         $('wangDetailBody').style.display = 'block';
 
-        // 标题
         $('wangTitle').textContent = data.title || '无标题';
 
-        // 作者
-        var author = data.author || {};
-        $('wangAuthorAvatar').src = author.avatar || './images/avatar_default.jpg';
+        const author = data.author || {};
+        $('wangAuthorAvatar').src = author.avatar || 'images/avatar_default.jpg';
         $('wangAuthorName').textContent = author.nickname || '小红书用户';
-        $('wangAuthorBio').textContent = author.bio || '这个人很神秘，还没写简介';
+        $('wangAuthorBio').textContent = author.bio || '';
 
-        // 正文
         $('wangContent').textContent = data.content || '';
 
-        // 标签
-        var tags = data.tags || [];
-        var tagsBox = $('wangTags');
-        tagsBox.innerHTML = '';
-        tags.forEach(function (t) {
-          var span = document.createElement('span');
+        // tags
+        const tags = data.tags || [];
+        $('wangTags').innerHTML = '';
+        tags.forEach(t => {
+          const span = document.createElement('span');
           span.className = 'wang-pill';
-          span.textContent = (typeof t === 'string') ? t : (t.name || t.label || '');
-          tagsBox.appendChild(span);
+          span.textContent = typeof t === 'string' ? t : (t.name || t.label || '');
+          $('wangTags').appendChild(span);
         });
 
         // 轮播
-        wangRenderCarousel(data.images || (data.image ? [data.image] : []));
+        wangRenderCarousel(wangParseImages(data));
 
-        // 点赞 / 收藏 数字
-        wangLikeNum = data.likes || 0;
-        wangCollectNum = data.collects || data.collections || 0;
-        $('wangLikeCount').textContent = wangLikeNum;
-        $('wangCollectCount').textContent = wangCollectNum;
+        // 数字
+        likeNum = data.likes || 0;
+        collectNum = data.collects || data.collections || 0;
 
-        // 本地状态
-        var favs = wangGetFavorites();
-        wangCollected = favs.indexOf(wangNoteId) >= 0;
-        if (wangCollected) $('wangCollectBtn').classList.add('wang_collected');
-        else $('wangCollectBtn').classList.remove('wang_collected');
-        wangCollected ? $('wangCollectCount').textContent = wangCollectNum + 1 : $('wangCollectCount').textContent = wangCollectNum;
+        // 状态
+        if (liked) { $('wangLikeBtn').classList.add('liked'); $('wangLikeCount').textContent = likeNum + 1; }
+        else { $('wangLikeCount').textContent = likeNum; }
 
-        // 点赞也存一个 key（localStorage）
-        wangLiked = localStorage.getItem('wang_liked_' + wangNoteId) === '1';
-        if (wangLiked) $('wangLikeBtn').classList.add('wang_liked');
-        else $('wangLikeBtn').classList.remove('wang_liked');
-        wangLiked ? $('wangLikeCount').textContent = wangLikeNum + 1 : $('wangLikeCount').textContent = wangLikeNum;
+        if (collected) { $('wangCollectBtn').classList.add('collected'); $('wangCollectCount').textContent = collectNum + 1; }
+        else { $('wangCollectCount').textContent = collectNum; }
 
-        // 关注按钮
+        // 关注
         if (author.followed) {
-          $('wangFollowBtn').classList.add('wang_followed');
+          $('wangFollowBtn').classList.add('followed');
           $('wangFollowBtn').textContent = '已关注';
-        } else {
-          $('wangFollowBtn').classList.remove('wang_followed');
-          $('wangFollowBtn').textContent = '+ 关注';
         }
 
-        // 滚动到顶部
         window.scrollTo(0, 0);
       }
 
       // ===== 轮播 =====
+      let carouselTimer = null;
       function wangRenderCarousel(images) {
-        var box = $('wangCarousel');
+        const box = $('wangCarousel');
         box.innerHTML = '';
-
-        if (!images.length) {
-          box.style.display = 'none';
-          return;
-        }
+        if (!images.length) { box.style.display = 'none'; return; }
         box.style.display = '';
 
-        // 单图
         if (images.length === 1) {
-          var img = document.createElement('img');
+          const img = document.createElement('img');
           img.src = images[0];
-          img.alt = '';
-          img.style.width = '100%';
-          img.style.height = 'auto';
-          img.style.display = 'block';
-          img.style.aspectRatio = '1/1';
-          img.style.objectFit = 'cover';
-          box.style.aspectRatio = '1 / 1';
+          img.style.cssText = 'width:100%;height:auto;display:block;aspect-ratio:1/1;object-fit:cover;';
           box.appendChild(img);
           return;
         }
 
-        // 多图轮播：首尾复制做循环
-        var cloneFirst = images[0];
-        var cloneLast = images[images.length - 1];
-        var track = document.createElement('div');
-        track.className = 'wang_carousel_track wang_carousel_no_trans';
-
-        var allImages = [cloneLast].concat(images, [cloneFirst]);
-
-        allImages.forEach(function (src) {
-          var item = document.createElement('div');
-          item.className = 'wang_carousel_item';
-          var im = document.createElement('img');
-          im.src = src;
-          im.alt = '';
+        const track = document.createElement('div');
+        track.className = 'wang-carousel-track no-trans';
+        const all = [images[images.length - 1], ...images, images[0]];
+        all.forEach(src => {
+          const item = document.createElement('div');
+          item.className = 'wang-carousel-item';
+          const im = document.createElement('img');
+          im.src = src; im.alt = '';
           item.appendChild(im);
           track.appendChild(item);
         });
-
         box.appendChild(track);
 
-        // 箭头
-        var btnBox = document.createElement('div');
-        btnBox.className = 'wang_carousel_btns';
-        var prevBtn = document.createElement('button');
-        prevBtn.className = 'wang_carousel_btn';
-        prevBtn.type = 'button';
-        prevBtn.innerHTML = '<span class="wang_icon wang_icon_back" style="transform:rotate(180deg)"></span>';
-        var nextBtn = document.createElement('button');
-        nextBtn.className = 'wang_carousel_btn';
-        nextBtn.type = 'button';
-        nextBtn.innerHTML = '<span class="wang_icon wang_icon_back"></span>';
-        btnBox.appendChild(prevBtn);
-        btnBox.appendChild(nextBtn);
-        box.appendChild(btnBox);
-
-        // 指示点
-        var dotsBox = document.createElement('div');
-        dotsBox.className = 'wang_carousel_dots';
-        for (var i = 0; i < images.length; i++) {
-          var dot = document.createElement('button');
+        const dotsBox = document.createElement('div');
+        dotsBox.className = 'wang-carousel-dots';
+        for (let i = 0; i < images.length; i++) {
+          const dot = document.createElement('button');
           dot.type = 'button';
-          dot.className = 'wang_carousel_dot' + (i === 0 ? ' wang_active' : '');
-          (function (idx) {
-            dot.addEventListener('click', function () { wangGoTo(idx); });
-          })(i);
+          dot.className = 'dot' + (i === 0 ? ' active' : '');
+          dot.addEventListener('click', () => wangGoSlide(i));
           dotsBox.appendChild(dot);
         }
         box.appendChild(dotsBox);
 
-        // 计数
-        var count = document.createElement('div');
-        count.className = 'wang_carousel_count';
+        const count = document.createElement('div');
+        count.className = 'wang-carousel-count';
         box.appendChild(count);
 
-        // 状态
-        var realCount = images.length;
-        wangCarouselIndex = 0; // 真实 index
-        track.style.transform = 'translateX(' + (-1 * 100 / (realCount + 2)) + '%)';
+        let idx = 0;
+        const realCount = images.length;
 
-        function wangUpdateCount() {
-          count.textContent = (wangCarouselIndex + 1) + ' / ' + realCount;
-        }
-        wangUpdateCount();
-
-        function wangUpdateDots() {
-          var dots = dotsBox.querySelectorAll('.wang_carousel_dot');
-          dots.forEach(function (d, i) {
-            if (i === wangCarouselIndex) d.classList.add('wang_active');
-            else d.classList.remove('wang_active');
+        function wangUpdate() {
+          count.textContent = (idx + 1) + ' / ' + realCount;
+          dotsBox.querySelectorAll('.dot').forEach((d, i) => {
+            d.classList.toggle('active', i === idx);
           });
         }
 
         function wangSlideTo(realIdx, withTrans) {
-          track.classList.toggle('wang_carousel_no_trans', !withTrans);
-          var offset = (realIdx + 1) * 100 / (realCount + 2);
+          track.classList.toggle('no-trans', !withTrans);
+          const offset = (realIdx + 1) * 100 / (realCount + 2);
           track.style.transform = 'translateX(' + (-offset) + '%)';
-          wangCarouselIndex = realIdx;
-          wangUpdateDots();
-          wangUpdateCount();
+          idx = realIdx;
+          wangUpdate();
         }
 
-        function wangGoTo(realIdx) {
-          wangSlideTo(realIdx, true);
-        }
+        function wangGoSlide(i) { wangSlideTo(i, true); }
 
         function wangNext() {
-          if (wangCarouselIndex < realCount - 1) {
-            wangSlideTo(wangCarouselIndex + 1, true);
+          if (idx < realCount - 1) {
+            wangSlideTo(idx + 1, true);
           } else {
-            // 到末尾 clone，无动画跳到 0
-            track.classList.remove('wang_carousel_no_trans');
-            var offset = (realCount + 1) * 100 / (realCount + 2);
-            track.style.transform = 'translateX(' + (-offset) + '%)';
-            // 下一帧无动画跳回 clone 0 真实位置
-            requestAnimationFrame(function () {
-              setTimeout(function () {
-                wangSlideTo(0, false);
-              }, 50);
-            });
-          }
-        }
-        function wangPrev() {
-          if (wangCarouselIndex > 0) {
-            wangSlideTo(wangCarouselIndex - 1, true);
-          } else {
-            // 无动画跳到末尾 clone，再切到真实末尾
-            wangSlideTo(realCount - 1, false);
+            track.classList.remove('no-trans');
+            const endOffset = (realCount + 1) * 100 / (realCount + 2);
+            track.style.transform = 'translateX(' + (-endOffset) + '%)';
+            requestAnimationFrame(() => setTimeout(() => wangSlideTo(0, false), 50));
           }
         }
 
-        prevBtn.addEventListener('click', function () {
-          wangStopAuto();
-          wangPrev();
-          wangStartAuto();
-        });
-        nextBtn.addEventListener('click', function () {
-          wangStopAuto();
-          wangNext();
-          wangStartAuto();
-        });
-        track.addEventListener('transitionend', function () {
-          // 检查是否在 clone 末尾
-          var curOffset = parseFloat(track.style.transform.replace(/[^\d\-.]/g, ''));
-          var lastOffset = (realCount + 1) * 100 / (realCount + 2);
-          if (Math.abs(curOffset - lastOffset) < 0.01 && wangCarouselIndex === realCount - 1) {
+        track.addEventListener('transitionend', () => {
+          const curOffset = parseFloat(track.style.transform.replace(/[^\d\-.]/g, ''));
+          const endOffset = (realCount + 1) * 100 / (realCount + 2);
+          if (Math.abs(curOffset - endOffset) < 0.01 && idx === realCount - 1) {
             wangSlideTo(0, false);
           }
         });
 
         function wangStartAuto() {
-          wangStopAuto();
-          wangCarouselTimer = setInterval(wangNext, 3000);
+          if (carouselTimer) clearInterval(carouselTimer);
+          carouselTimer = setInterval(wangNext, 3000);
         }
         function wangStopAuto() {
-          if (wangCarouselTimer) { clearInterval(wangCarouselTimer); wangCarouselTimer = null; }
+          if (carouselTimer) { clearInterval(carouselTimer); carouselTimer = null; }
         }
 
-        box.addEventListener('mouseenter', wangStopAuto);
-        box.addEventListener('mouseleave', wangStartAuto);
         box.addEventListener('touchstart', wangStopAuto, { passive: true });
         box.addEventListener('touchend', wangStartAuto);
+        box.addEventListener('mouseenter', wangStopAuto);
+        box.addEventListener('mouseleave', wangStartAuto);
 
+        wangSlideTo(0, false);
         wangStartAuto();
       }
 
       // ===== AI 摘要 =====
       $('wangAiBtn').addEventListener('click', function () {
-        var btn = this;
+        const btn = this;
         if (btn.disabled) return;
         btn.disabled = true;
-        var oldText = btn.innerHTML;
-        btn.innerHTML = '<span class="wang_ai_spinner"></span>生成中...';
-
-        $('wangAiBody').innerHTML = '<span class="wang_ai_placeholder">AI 正在阅读这篇笔记，请稍候...</span>';
+        const oldText = btn.textContent;
+        btn.innerHTML = '<span class="wang-ai-spinner"></span>生成中...';
+        $('wangAiBody').innerHTML = '<span class="wang-ai-placeholder">AI 正在阅读这篇笔记...</span>';
 
         wangFetch('/ai/summarize', {
           method: 'POST',
-          body: { note_id: wangNoteId }
-        }).then(function (d) {
+          body: { note_id: noteId }
+        }).then(d => {
           if (d && d.code === 0 && d.data) {
-            var summary = (d.data.summary || d.data.content || d.data.text || '').toString();
-            if (summary.length > 120) summary = summary.slice(0, 120) + '...';
+            const summary = (d.data.summary || d.data.content || d.data.text || '').toString();
             $('wangAiBody').textContent = summary || '暂无摘要';
           } else {
-            $('wangAiBody').innerHTML = '<span class="wang_ai_placeholder">' + (d && d.msg ? d.msg : 'AI 服务暂不可用，请稍后再试') + '</span>';
+            $('wangAiBody').innerHTML = '<span class="wang-ai-placeholder">' + ((d && d.msg) || 'AI 服务暂不可用') + '</span>';
           }
-        }).catch(function () {
-          $('wangAiBody').innerHTML = '<span class="wang_ai_placeholder">网络异常，请检查后端服务后重试</span>';
-        }).finally(function () {
+        }).catch(() => {
+          $('wangAiBody').innerHTML = '<span class="wang-ai-placeholder">网络异常，请检查后端服务</span>';
+        }).finally(() => {
           btn.disabled = false;
-          btn.innerHTML = oldText;
+          btn.textContent = oldText;
         });
       });
 
       // ===== 底部操作栏 =====
       $('wangLikeBtn').addEventListener('click', function () {
-        wangLiked = !wangLiked;
-        if (wangLiked) {
-          $('wangLikeBtn').classList.add('wang_liked');
-          $('wangLikeCount').textContent = wangLikeNum + 1;
-          localStorage.setItem('wang_liked_' + wangNoteId, '1');
+        liked = !liked;
+        if (liked) {
+          this.classList.add('liked');
+          $('wangLikeCount').textContent = likeNum + 1;
+          localStorage.setItem('wang_liked_' + noteId, '1');
         } else {
-          $('wangLikeBtn').classList.remove('wang_liked');
-          $('wangLikeCount').textContent = wangLikeNum;
-          localStorage.removeItem('wang_liked_' + wangNoteId);
+          this.classList.remove('liked');
+          $('wangLikeCount').textContent = likeNum;
+          localStorage.removeItem('wang_liked_' + noteId);
         }
       });
 
       $('wangCollectBtn').addEventListener('click', function () {
-        wangCollected = !wangCollected;
-        var favs = wangGetFavorites();
-        if (wangCollected) {
-          if (favs.indexOf(wangNoteId) < 0) favs.push(wangNoteId);
-          $('wangCollectBtn').classList.add('wang_collected');
-          $('wangCollectCount').textContent = wangCollectNum + 1;
+        collected = !collected;
+        let favs = wangGetFavorites();
+        if (collected) {
+          if (!favs.includes(noteId)) favs.push(noteId);
+          this.classList.add('collected');
+          $('wangCollectCount').textContent = collectNum + 1;
         } else {
-          favs = favs.filter(function (id) { return id !== wangNoteId; });
-          $('wangCollectBtn').classList.remove('wang_collected');
-          $('wangCollectCount').textContent = wangCollectNum;
+          favs = favs.filter(id => id !== noteId);
+          this.classList.remove('collected');
+          $('wangCollectCount').textContent = collectNum;
         }
         wangSetFavorites(favs);
       });
 
-      $('wangCommentBtn').addEventListener('click', function () { alert('评论功能暂未开放，敬请期待～'); });
-      $('wangShareBtn').addEventListener('click', function () { alert('分享功能暂未开放，敬请期待～'); });
+      $('wangCommentBtn').addEventListener('click', () => alert('评论功能暂未开放'));
+      $('wangShareBtn').addEventListener('click', () => alert('分享链接已复制'));
+      $('wangShareBtn2').addEventListener('click', () => alert('分享链接已复制'));
 
       // ===== 关注按钮 =====
       $('wangFollowBtn').addEventListener('click', function () {
-        // 本地切换（后端接口如有可替换）
-        var btn = this;
-        if (btn.classList.contains('wang_followed')) {
-          btn.classList.remove('wang_followed');
-          btn.textContent = '+ 关注';
-        } else {
-          btn.classList.add('wang_followed');
-          btn.textContent = '已关注';
-        }
+        this.classList.toggle('followed');
+        this.textContent = this.classList.contains('followed') ? '已关注' : '关注';
       });
 
       // ===== 启动 =====

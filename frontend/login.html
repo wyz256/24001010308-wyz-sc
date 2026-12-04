@@ -1,239 +1,164 @@
 <!DOCTYPE html>
-<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash -->
+<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash -->
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <title>登录 · 小红书</title>
-  <link rel="stylesheet" href="./css/wang_common.css" />
-  <link rel="stylesheet" href="./css/wang_iconfont.css" />
-  <link rel="stylesheet" href="./libs/animate.min.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>小红书 - 登录</title>
+  <link rel="stylesheet" href="css/wang_common.css">
+  <link rel="stylesheet" href="css/wang_iconfont.css">
   <style>
-    .wang_login_wrap {
-      position: relative;
-      z-index: 1;
-      min-height: 100vh;
-      padding: 40px 24px 32px;
-      display: flex;
-      flex-direction: column;
+    .wang-login-wrap {
+      position: relative; z-index: 1;
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 40px 20px;
     }
-    .wang_login_brand {
-      text-align: center;
-      margin-bottom: 32px;
-    }
-    .wang_login_logo {
-      font-size: 42px;
-      font-weight: 900;
-      color: var(--wang-red);
-      letter-spacing: -1px;
-      line-height: 1;
-    }
-    .wang_login_logo small {
-      display: block;
-      font-size: 12px;
-      color: var(--wang-text-3);
-      font-weight: 400;
-      margin-top: 8px;
+
+    /* 品牌区 */
+    .wang-login-brand { text-align: center; margin-bottom: 28px; }
+    .wang-login-brand .emoji { font-size: 48px; display: block; margin-bottom: 4px; }
+    .wang-login-brand .title {
+      font-size: 20px; font-weight: 700; color: #FF2442;
       letter-spacing: 1px;
     }
-    .wang_login_title {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--wang-black);
-      text-align: center;
-      margin: 20px 0 24px;
-    }
-    .wang_login_card {
-      background: #fff;
-      border-radius: var(--wang-radius-xl);
-      padding: 24px 20px;
-      box-shadow: var(--wang-shadow-sm);
-    }
-    .wang_field {
-      margin-bottom: 16px;
-    }
-    .wang_field label {
-      display: block;
-      font-size: 13px;
-      color: var(--wang-text-2);
-      margin-bottom: 6px;
-      font-weight: 500;
-    }
-    .wang_field .wang_input {
-      background: var(--wang-bg);
-      border-radius: var(--wang-radius-md);
-      height: 46px;
-    }
-    .wang_field .wang_input.wang_input_err {
-      border-color: var(--wang-red);
-      background: #fff8f8;
-    }
-    .wang_field_tip {
-      font-size: 12px;
-      color: var(--wang-red);
-      margin-top: 4px;
-      min-height: 14px;
-      display: block;
+
+    /* 居中卡片 340px 白底圆角 16px */
+    .wang-login-card {
+      width: 340px; max-width: 100%;
+      background: #fff; border-radius: 16px;
+      padding: 28px 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.06);
     }
 
-    /* 验证码 */
-    .wang_captcha_row {
-      display: flex;
-      gap: 10px;
-      align-items: stretch;
+    .wang-field { margin-bottom: 16px; }
+    .wang-field label {
+      display: block; font-size: 13px; color: #666;
+      margin-bottom: 6px; font-weight: 500;
     }
-    .wang_captcha_row .wang_input {
-      flex: 1;
-    }
-    .wang_captcha_canvas {
-      width: 120px;
-      height: 46px;
-      border-radius: var(--wang-radius-md);
-      background: #fff;
-      cursor: pointer;
-      border: 1px solid var(--wang-border);
-      flex-shrink: 0;
+    .wang-field-tip {
+      font-size: 12px; color: #FF2442;
+      margin-top: 4px; min-height: 14px; display: block;
     }
 
-    .wang_login_btn {
-      width: 100%;
-      height: 46px;
-      font-size: 16px;
-      margin-top: 8px;
+    /* 验证码行 */
+    .wang-captcha-row {
+      display: flex; gap: 10px; align-items: stretch;
     }
-    .wang_login_links {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 14px;
-      font-size: 13px;
+    .wang-captcha-row .wang_input { flex: 1; }
+    .wang-captcha-canvas {
+      width: 120px; height: 46px; border-radius: 999px;
+      background: #fff; cursor: pointer;
+      border: 1px solid #eee; flex-shrink: 0;
     }
-    .wang_login_links a {
-      color: var(--wang-text-3);
-    }
-    .wang_login_links a.wang_go_register {
-      color: var(--wang-red);
-      font-weight: 500;
-    }
-    .wang_login_links a:active { opacity: 0.7; }
 
-    .wang_login_footer {
-      margin-top: auto;
-      padding-top: 40px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--wang-text-3);
+    /* 登录按钮 */
+    .wang-login-btn {
+      width: 100%; height: 46px; margin-top: 8px;
+      font-size: 15px; font-weight: 600;
     }
-    .wang_login_footer a { color: var(--wang-red); }
+    .wang-login-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    /* 链接区 */
+    .wang-login-links {
+      display: flex; justify-content: space-between;
+      margin-top: 14px; font-size: 13px;
+    }
+    .wang-login-links .forgot { color: #999; cursor: pointer; }
+    .wang-login-links .register { color: #FF2442; font-weight: 500; cursor: pointer; }
 
     /* 注册成功提示 */
-    .wang_toast_ok {
-      background: rgba(63, 125, 99, 0.12);
-      color: #2f6b52;
-      padding: 10px 14px;
-      border-radius: var(--wang-radius-md);
-      font-size: 13px;
-      margin-bottom: 14px;
-      text-align: center;
-    }
-
-    /* 加载状态 */
-    .wang_login_btn[disabled] {
-      opacity: 0.7;
-      cursor: not-allowed;
+    .wang-ok-tip {
+      background: #FFF0F3; color: #FF2442;
+      padding: 10px 14px; border-radius: 8px;
+      font-size: 13px; margin-bottom: 14px; text-align: center;
     }
   </style>
 </head>
 <body>
   <canvas id="wangCanvas" class="wang_canvas_bg"></canvas>
 
-  <div class="wang_login_wrap">
-    <div class="wang_login_brand animate__animated animate__fadeInUp">
-      <div class="wang_login_logo">小红书<small>让热爱，被看见</small></div>
+  <div class="wang-login-wrap">
+    <!-- 品牌 -->
+    <div class="wang-login-brand">
+      <span class="emoji">🍠</span>
+      <div class="title">小红书登录</div>
     </div>
 
-    <div class="wang_login_card animate__animated animate__fadeInUp" style="animation-delay:.05s;">
-      <h2 class="wang_login_title">登录你的账号</h2>
-
-      <div id="wangOkTip" class="wang_toast_ok" style="display:none;">🎉 注册成功，请登录</div>
+    <!-- 登录卡片 -->
+    <div class="wang-login-card">
+      <div id="wangOkTip" class="wang-ok-tip" style="display:none;">🎉 注册成功，请登录</div>
 
       <form id="wangLoginForm" autocomplete="off" novalidate>
-        <div class="wang_field">
-          <label for="wangUsername">用户名</label>
-          <input class="wang_input" type="text" id="wangUsername" name="wangUsername" placeholder="3-20 位字母、数字、下划线" maxlength="20" autocomplete="username" />
-          <span class="wang_field_tip" id="wangUsernameTip"></span>
+        <div class="wang-field">
+          <label>用户名</label>
+          <input class="wang_input" type="text" id="wangUsername" placeholder="3-20 位字母/数字/下划线" maxlength="20">
+          <span class="wang-field-tip" id="wangUsernameTip"></span>
         </div>
 
-        <div class="wang_field">
-          <label for="wangPassword">密码</label>
-          <input class="wang_input" type="password" id="wangPassword" name="wangPassword" placeholder="≥ 6 位，区分大小写" autocomplete="current-password" />
-          <span class="wang_field_tip" id="wangPasswordTip"></span>
+        <div class="wang-field">
+          <label>密码</label>
+          <input class="wang_input" type="password" id="wangPassword" placeholder="至少 6 位">
+          <span class="wang-field-tip" id="wangPasswordTip"></span>
         </div>
 
-        <div class="wang_field">
-          <label for="wangCaptcha">图形验证码</label>
-          <div class="wang_captcha_row">
-            <input class="wang_input" type="text" id="wangCaptcha" name="wangCaptcha" placeholder="请输入图中数字" maxlength="4" autocomplete="off" />
-            <canvas class="wang_captcha_canvas" id="wangCaptchaCanvas" width="240" height="92" title="点击刷新验证码"></canvas>
+        <div class="wang-field">
+          <label>图形验证码</label>
+          <div class="wang-captcha-row">
+            <input class="wang_input" type="text" id="wangCaptcha" placeholder="输入图中数字" maxlength="4">
+            <canvas class="wang-captcha-canvas" id="wangCaptchaCanvas" width="240" height="92" title="点击刷新"></canvas>
           </div>
-          <span class="wang_field_tip" id="wangCaptchaTip"></span>
+          <span class="wang-field-tip" id="wangCaptchaTip"></span>
         </div>
 
-        <button type="submit" class="wang_btn wang_login_btn" id="wangLoginBtn">登 录</button>
+        <button type="submit" class="wang-btn wang-login-btn" id="wangLoginBtn">登 录</button>
 
-        <div class="wang_alert wang-alert-error" id="wangFormErr"></div>
-        <div class="wang_alert wang-alert-success" id="wangFormOk"></div>
+        <div class="wang-alert wang-alert-error" id="wangFormErr"></div>
+        <div class="wang-alert wang-alert-success" id="wangFormOk"></div>
 
-        <div class="wang_login_links">
-          <a href="#" id="wangForgotPwd">忘记密码？</a>
-          <a href="register.html" class="wang_go_register">没有账号？去注册 →</a>
+        <div class="wang-login-links">
+          <span class="forgot" id="wangForgot">忘记密码</span>
+          <a class="register" href="register.html">去注册</a>
         </div>
       </form>
     </div>
-
-    <div class="wang_login_footer">
-      <p>登录即表示同意 <a href="#">《用户协议》</a> 和 <a href="#">《隐私政策》</a></p>
-    </div>
   </div>
 
-  <script src="./js/wang_canvas_bg.js"></script>
+  <script src="js/wang_canvas_bg.js"></script>
   <script>
     /**
-     * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
-     * 说明：login.html 逻辑（表单校验 + 图形验证码 + 登录提交）
+     * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash
+     * 说明：login.html - 表单校验 + 图形验证码 + 登录提交 + 注册成功提示
      */
     (function () {
-      function wangFetch(url, opts) {
-        opts = opts || {};
-        var headers = { 'Content-Type': 'application/json' };
-        if (opts.headers) for (var k in opts.headers) headers[k] = opts.headers[k];
-        var tk = localStorage.getItem('wang_token');
-        if (tk) headers['Authorization'] = 'Bearer ' + tk;
-        var fullUrl = url.startsWith('http') ? url : 'http://localhost:9308/api' + url;
-        return fetch(fullUrl, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
-          .then(function (r) { return r.json(); })
-          .then(function (d) { console.log('[wang]', url, d); return d; })
-          .catch(function (e) { console.error('[wang]', url, e); throw e; });
+      const wangBase = 'http://localhost:9308/api';
+      function wangFetch(url, opts={}) {
+        const headers = { 'Content-Type': 'application/json' };
+        const t = localStorage.getItem('wang_token');
+        if (t) headers['Authorization'] = 'Bearer ' + t;
+        return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers, ...opts })
+          .then(r => r.json())
+          .then(d => { console.log('[wang]', url, d); return d; })
+          .catch(e => { console.error('[wang]', url, e); throw e; });
       }
 
-      var $ = function (id) { return document.getElementById(id); };
+      const $ = id => document.getElementById(id);
 
       // ===== 验证码 =====
-      var wangCaptchaCode = '';
+      let captchaCode = '';
       function wangRandInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
       function wangCaptchaGen() {
-        var canvas = $('wangCaptchaCanvas');
-        var ctx = canvas.getContext('2d');
-        var w = canvas.width, h = canvas.height;
+        const canvas = $('wangCaptchaCanvas');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
-        // 背景随机色
-        var bg = 'rgb(' + wangRandInt(230, 250) + ',' + wangRandInt(230, 250) + ',' + wangRandInt(230, 250) + ')';
-        ctx.fillStyle = bg;
+        // 背景
+        ctx.fillStyle = `rgb(${wangRandInt(230,250)},${wangRandInt(230,250)},${wangRandInt(230,250)})`;
         ctx.fillRect(0, 0, w, h);
 
         // 干扰线
-        for (var i = 0; i < 5; i++) {
-          ctx.strokeStyle = 'rgba(' + wangRandInt(120, 200) + ',' + wangRandInt(120, 200) + ',' + wangRandInt(120, 200) + ',0.7)';
+        for (let i = 0; i < 5; i++) {
+          ctx.strokeStyle = `rgba(${wangRandInt(120,200)},${wangRandInt(120,200)},${wangRandInt(120,200)},0.7)`;
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(wangRandInt(0, w), wangRandInt(0, h));
@@ -242,64 +167,55 @@
         }
 
         // 干扰点
-        for (var j = 0; j < 40; j++) {
-          ctx.fillStyle = 'rgba(' + wangRandInt(150, 220) + ',' + wangRandInt(150, 220) + ',' + wangRandInt(150, 220) + ',0.8)';
+        for (let j = 0; j < 40; j++) {
+          ctx.fillStyle = `rgba(${wangRandInt(150,220)},${wangRandInt(150,220)},${wangRandInt(150,220)},0.8)`;
           ctx.beginPath();
           ctx.arc(wangRandInt(0, w), wangRandInt(0, h), 1.2, 0, Math.PI * 2);
           ctx.fill();
         }
 
         // 4 位随机数
-        wangCaptchaCode = '';
-        var nums = '0123456789';
-        for (var k = 0; k < 4; k++) wangCaptchaCode += nums[wangRandInt(0, nums.length - 1)];
+        captchaCode = '';
+        const nums = '0123456789';
+        for (let k = 0; k < 4; k++) captchaCode += nums[wangRandInt(0, 9)];
 
-        ctx.font = 'bold 46px "Georgia","Microsoft YaHei",serif';
+        ctx.font = 'bold 46px "Georgia",serif';
         ctx.textBaseline = 'middle';
-        var cellW = w / 4;
-        for (var m = 0; m < 4; m++) {
+        const cellW = w / 4;
+        for (let m = 0; m < 4; m++) {
           ctx.save();
-          var x = cellW * m + cellW / 2;
-          var y = h / 2 + wangRandInt(-6, 6);
+          const x = cellW * m + cellW / 2;
+          const y = h / 2 + wangRandInt(-6, 6);
           ctx.translate(x, y);
-          ctx.rotate((wangRandInt(-25, 25) * Math.PI) / 180);
-          ctx.fillStyle = 'rgb(' + wangRandInt(20, 80) + ',' + wangRandInt(20, 80) + ',' + wangRandInt(20, 80) + ')';
-          ctx.fillText(wangCaptchaCode[m], -12, 0);
+          ctx.rotate(wangRandInt(-25, 25) * Math.PI / 180);
+          ctx.fillStyle = `rgb(${wangRandInt(20,80)},${wangRandInt(20,80)},${wangRandInt(20,80)})`;
+          ctx.fillText(captchaCode[m], -12, 0);
           ctx.restore();
         }
       }
       $('wangCaptchaCanvas').addEventListener('click', wangCaptchaGen);
-
-      // ===== 初始化 =====
       wangCaptchaGen();
 
-      // 注册成功提示
-      var sp = new URLSearchParams(window.location.search);
-      if (sp.get('ok') === '1') {
-        $('wangOkTip').style.display = 'block';
-      }
+      // ===== 注册成功提示 =====
+      const sp = new URLSearchParams(location.search);
+      if (sp.get('ok') === '1') $('wangOkTip').style.display = 'block';
 
       // ===== 校验 =====
-      var USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
-
+      const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
       function wangValidateUsername() {
-        var v = $('wangUsername').value.trim();
-        var tip = $('wangUsernameTip');
-        var inp = $('wangUsername');
+        const v = $('wangUsername').value.trim();
+        const tip = $('wangUsernameTip'), inp = $('wangUsername');
         if (!v) { tip.textContent = '请输入用户名'; inp.classList.add('wang_input_err'); return false; }
         if (!USERNAME_RE.test(v)) { tip.textContent = '用户名需为 3-20 位字母/数字/下划线'; inp.classList.add('wang_input_err'); return false; }
         tip.textContent = ''; inp.classList.remove('wang_input_err'); return true;
       }
       function wangValidatePassword() {
-        var v = $('wangPassword').value;
-        var tip = $('wangPasswordTip');
-        var inp = $('wangPassword');
+        const v = $('wangPassword').value;
+        const tip = $('wangPasswordTip'), inp = $('wangPassword');
         if (!v) { tip.textContent = '请输入密码'; inp.classList.add('wang_input_err'); return false; }
         if (v.length < 6) { tip.textContent = '密码至少 6 位'; inp.classList.add('wang_input_err'); return false; }
         tip.textContent = ''; inp.classList.remove('wang_input_err'); return true;
       }
-
-      // 失焦实时校验
       $('wangUsername').addEventListener('blur', wangValidateUsername);
       $('wangPassword').addEventListener('blur', wangValidatePassword);
 
@@ -309,58 +225,49 @@
         $('wangFormErr').classList.remove('wang-alert-show');
         $('wangFormOk').classList.remove('wang-alert-show');
 
-        var uOk = wangValidateUsername();
-        var pOk = wangValidatePassword();
+        const uOk = wangValidateUsername();
+        const pOk = wangValidatePassword();
         if (!uOk || !pOk) return;
 
-        var username = $('wangUsername').value.trim();
-        var password = $('wangPassword').value;
-        var captcha = $('wangCaptcha').value.trim();
+        const username = $('wangUsername').value.trim();
+        const password = $('wangPassword').value;
+        const captcha = $('wangCaptcha').value.trim();
 
-        var btn = $('wangLoginBtn');
+        const btn = $('wangLoginBtn');
         btn.disabled = true;
-        var oldText = btn.textContent;
+        const oldText = btn.textContent;
         btn.textContent = '登录中...';
 
         wangFetch('/user/login', {
           method: 'POST',
-          body: { username: username, password: password, captcha: captcha }
-        }).then(function (d) {
+          body: { username, password, captcha }
+        }).then(d => {
           if (d && d.code === 0 && d.data) {
-            // 存 localStorage
             if (d.data.token) localStorage.setItem('wang_token', d.data.token);
-            var userObj = d.data.user || d.data.userInfo || d.data.info || {};
+            const userObj = d.data.user || d.data.userInfo || d.data.info || {};
             if (d.data.token && !userObj.token) userObj.token = d.data.token;
             localStorage.setItem('wang_user', JSON.stringify(userObj));
 
             $('wangFormOk').textContent = '登录成功，正在跳转...';
             $('wangFormOk').classList.add('wang-alert-show');
-
-            setTimeout(function () {
-              // 清理可能的 fav key
-              window.location.href = 'index.html';
-            }, 600);
+            setTimeout(() => location.href = 'index.html', 600);
           } else {
-            $('wangFormErr').textContent = (d && d.msg) || '登录失败，请稍后再试';
+            $('wangFormErr').textContent = (d && d.msg) || '登录失败';
             $('wangFormErr').classList.add('wang-alert-show');
             wangCaptchaGen();
             $('wangCaptcha').value = '';
           }
-        }).catch(function (err) {
+        }).catch(() => {
           $('wangFormErr').textContent = '网络异常，请检查后端服务（9308 端口）';
           $('wangFormErr').classList.add('wang-alert-show');
-          console.error(err);
-        }).finally(function () {
+        }).finally(() => {
           btn.disabled = false;
           btn.textContent = oldText;
         });
       });
 
       // 忘记密码
-      $('wangForgotPwd').addEventListener('click', function (e) {
-        e.preventDefault();
-        alert('暂不支持找回密码，请联系管理员或重新注册');
-      });
+      $('wangForgot').addEventListener('click', () => alert('请联系管理员找回密码'));
     })();
   </script>
 </body>
