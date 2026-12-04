@@ -145,54 +145,30 @@
 
       const $ = id => document.getElementById(id);
 
-      // ===== 验证码 =====
-      let captchaCode = '';
-      function wangRandInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-      function wangCaptchaGen() {
-        const canvas = $('wangCaptchaCanvas');
-        const ctx = canvas.getContext('2d');
-        const w = canvas.width, h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
-
-        // 背景
-        ctx.fillStyle = `rgb(${wangRandInt(230,250)},${wangRandInt(230,250)},${wangRandInt(230,250)})`;
-        ctx.fillRect(0, 0, w, h);
-
-        // 干扰线
-        for (let i = 0; i < 5; i++) {
-          ctx.strokeStyle = `rgba(${wangRandInt(120,200)},${wangRandInt(120,200)},${wangRandInt(120,200)},0.7)`;
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(wangRandInt(0, w), wangRandInt(0, h));
-          ctx.lineTo(wangRandInt(0, w), wangRandInt(0, h));
-          ctx.stroke();
-        }
-
-        // 干扰点
-        for (let j = 0; j < 40; j++) {
-          ctx.fillStyle = `rgba(${wangRandInt(150,220)},${wangRandInt(150,220)},${wangRandInt(150,220)},0.8)`;
-          ctx.beginPath();
-          ctx.arc(wangRandInt(0, w), wangRandInt(0, h), 1.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // 4 位随机数
-        captchaCode = '';
-        const nums = '0123456789';
-        for (let k = 0; k < 4; k++) captchaCode += nums[wangRandInt(0, 9)];
-
-        ctx.font = 'bold 46px "Georgia",serif';
-        ctx.textBaseline = 'middle';
-        const cellW = w / 4;
-        for (let m = 0; m < 4; m++) {
-          ctx.save();
-          const x = cellW * m + cellW / 2;
-          const y = h / 2 + wangRandInt(-6, 6);
-          ctx.translate(x, y);
-          ctx.rotate(wangRandInt(-25, 25) * Math.PI / 180);
-          ctx.fillStyle = `rgb(${wangRandInt(20,80)},${wangRandInt(20,80)},${wangRandInt(20,80)})`;
-          ctx.fillText(captchaCode[m], -12, 0);
-          ctx.restore();
+      // ===== 验证码（调后端 /api/user/captcha） =====
+      let captchaCode = ''; // 后端返回的明文验证码，提交时传给后端校验
+      let captchaImg = ''; // base64 图
+      async function wangCaptchaGen() {
+        try {
+          const d = await wangFetch('/user/captcha');
+          if (d && d.code === 0 && d.data) {
+            captchaCode = d.data.code || '';
+            captchaImg = d.data.base64 || '';
+            // 显示到 canvas 上（或直接用 img 标签）
+            const canvas = $('wangCaptchaCanvas');
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+            // 用后端返回的 base64 图画到 canvas 上
+            const img = new Image();
+            img.onload = function () {
+              ctx.drawImage(img, 0, 0, w, h);
+            };
+            img.src = captchaImg;
+          }
+        } catch (e) {
+          console.error('验证码加载失败', e);
+          captchaCode = '';
         }
       }
       $('wangCaptchaCanvas').addEventListener('click', wangCaptchaGen);
@@ -234,6 +210,19 @@
         const username = $('wangUsername').value.trim();
         const password = $('wangPassword').value;
         const captcha = $('wangCaptcha').value.trim();
+
+        // 前端校验验证码（和后端返回的 captchaCode 比对）
+        if (!captcha) {
+          $('wangFormErr').textContent = '请输入图形验证码';
+          $('wangFormErr').classList.add('wang-alert-show');
+          return;
+        }
+        if (!captchaCode) {
+          $('wangFormErr').textContent = '验证码加载失败，请点击刷新';
+          $('wangFormErr').classList.add('wang-alert-show');
+          wangCaptchaGen();
+          return;
+        }
 
         const btn = $('wangLoginBtn');
         btn.disabled = true;
