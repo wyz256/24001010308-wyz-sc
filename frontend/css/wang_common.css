@@ -100,6 +100,13 @@ input, textarea, select { font-family: inherit; font-size: inherit; outline: non
   display: flex; align-items: center; justify-content: center;
   color: #fff; font-size: 30px; font-weight: 700; line-height: 1;
 }
+.wang-tabbar a { position: relative; }
+.wang-tab-badge {
+  position: absolute; top: -4px; right: -4px;
+  min-width: 16px; height: 16px; background: var(--wang-red); color: #fff;
+  font-size: 10px; border-radius: 8px; line-height: 16px; padding: 0 4px;
+  text-align: center; display: inline-block; box-sizing: border-box;
+}
 
 /* ============ 瀑布流 ============ */
 .wang-waterfall { column-count: 2; column-gap: 10px; padding: 10px 10px 80px; }
@@ -329,3 +336,88 @@ input, textarea, select { font-family: inherit; font-size: inherit; outline: non
 }
 .wang-sub-tabs span { cursor: pointer; }
 .wang-sub-tabs span.active { color: var(--wang-text); font-weight: 600; }
+
+/* ============ 消息红点 Badge ============ */
+.wang-tabbar a { position: relative; }
+.wang-tabbar .wang-msg-badge {
+  position: absolute; top: -4px; right: calc(50% - 18px);
+  min-width: 16px; height: 16px; padding: 0 5px;
+  border-radius: 8px; background: var(--wang-red);
+  color: #fff; font-size: 10px; line-height: 16px;
+  text-align: center; font-weight: 600;
+  border: 1.5px solid #fff;
+}
+
+/* ============ 视频 play 覆盖层 ============ */
+.wang-note-card .cover-wrap {
+  position: relative; width: 100%;
+}
+.wang-note-card .cover-wrap .cover {
+  width: 100%; display: block;
+  aspect-ratio: var(--wang-ratio, 3/4);
+  object-fit: cover;
+}
+.wang-note-card .play-overlay {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.wang-note-card .play-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(0,0,0,0.5); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; padding-left: 3px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.wang-note-card .play-duration {
+  position: absolute; right: 8px; bottom: 8px;
+  background: rgba(0,0,0,0.6); color: #fff;
+  font-size: 11px; padding: 1px 6px; border-radius: 4px;
+}
+
+/* ============ 关注页 banner ============ */
+.wang-follow-banner {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; margin-bottom: 10px;
+  background: #fff; border-radius: var(--wang-radius);
+  box-shadow: var(--wang-shadow);
+}
+.wang-follow-banner .follow-avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  object-fit: cover; background: #f0f0f0;
+}
+.wang-follow-banner .follow-info { flex: 1; min-width: 0; }
+.wang-follow-banner .follow-name {
+  font-size: 15px; font-weight: 700; color: var(--wang-text);
+  display: flex; align-items: center; gap: 6px;
+}
+.wang-follow-banner .follow-name .follow-dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--wang-red);
+}
+.wang-follow-banner .follow-sub {
+  font-size: 12px; color: var(--wang-text-3); margin-top: 3px;
+}
+.wang-follow-banner .wang-btn-outline {
+  border: 1px solid var(--wang-red); color: var(--wang-red);
+  background: #fff; padding: 5px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+}
+
+/* ============ 同城页 banner ============ */
+.wang-local-banner {
+  grid-column: 1 / -1;
+  padding: 12px 16px; margin-bottom: 10px;
+  background: linear-gradient(135deg, #E8F4FF 0%, #D6ECFF 100%);
+  border-radius: var(--wang-radius);
+  font-size: 13px; color: #1a5fb4; font-weight: 600;
+}
+
+/* ============ 同城位置 tag（卡片左上角） ============ */
+.wang-note-card .loc-tag {
+  position: absolute; top: 8px; left: 8px;
+  background: rgba(0,0,0,0.55); color: #fff;
+  font-size: 11px; padding: 2px 7px; border-radius: 10px;
+  z-index: 2;
+}

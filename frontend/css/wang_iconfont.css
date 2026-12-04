@@ -104,3 +104,47 @@
 .wang_icon_sort::before {
   content: "\f02ef";
 }
+
+/* 市集（SVG data URI — iconfont.ttf 中无购物车码位，用内联 SVG 背景） */
+.wang_icon_market {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='currentColor'><path d='M7 4h-2l-1 2v2h2l3 9h8l3-9h2l-1-2h-2l-1-2h-3l1 2h-6l1-2h-3zm2 4h6l-1 3h-4l-1-3zm-4 12c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  -webkit-background-clip: content-box;
+  background-clip: content-box;
+}
+.wang_icon_market::before {
+  content: "";
+}
+
+/* 浏览记录（时钟） */
+.wang_icon_history::before {
+  content: "\e602"; /* 复用搜索码位？不，单独加 SVG */
+}
+
+.wang_icon_history {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><polyline points='12 6 12 12 16 14'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+.wang_icon_history::before { content: ""; }
+
+/* 个人买卖（标签/购物袋） */
+.wang_icon_trade {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z'/><line x1='3' y1='6' x2='21' y2='6'/><path d='M16 10a4 4 0 01-8 0'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+.wang_icon_trade::before { content: ""; }
+
+/* 后台管理（盾牌） */
+.wang_icon_admin {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/><path d='M9 12l2 2 4-4'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+.wang_icon_admin::before { content: ""; }

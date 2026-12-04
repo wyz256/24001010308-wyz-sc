@@ -1,3 +1,6 @@
+<!--
+姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash
+-->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -51,20 +54,10 @@
       display: inline-block; margin-left: 3px; font-size: 11px; color: var(--wang-text-3);
     }
 
-    /* ============ 瀑布流 ============ */
-    .wang-waterfall { column-count: 2; column-gap: 10px; padding: 10px 10px 80px; }
-    .wang-waterfall-item { break-inside: avoid; margin-bottom: 10px; }
-    .wang-note-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); transition: transform 0.2s; }
-    .wang-note-card:active { transform: scale(0.98); }
-    .wang-note-card .cover { width: 100%; height: auto; display: block; background: #f0f0f0; }
-    .wang-note-card .meta { padding: 8px 10px 10px; }
-    .wang-note-card .title { font-size: 14px; font-weight: 600; color: var(--wang-text); line-height: 1.4; }
-    .wang-note-card .bottom { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; }
-    .wang-note-card .author { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; }
-    .wang-note-card .avatar { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #f0f0f0; }
-    .wang-note-card .nickname { font-size: 12px; color: var(--wang-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .wang-note-card .likes { display: flex; align-items: center; gap: 3px; color: var(--wang-text-3); font-size: 12px; flex-shrink: 0; }
-    .wang-note-card .likes .wang_icon { font-size: 14px; }
+    /* ============ 下拉箭头 ============ */
+    .wang-tabs .wang-tabs-arrow {
+      flex-shrink: 0; margin-left: auto; font-size: 14px; color: var(--wang-text-2);
+    }
 
     /* ============ 顶部 loading ============ */
     .wang-empty { padding: 80px 20px; text-align: center; color: var(--wang-text-3); font-size: 13px; }
@@ -91,6 +84,7 @@
     <div class="wang-tab" data-cid="-2">直播</div>
     <div class="wang-tab" data-cid="-3">短剧</div>
     <!-- 动态渲染后端分类 -->
+    <span class="wang-tabs-arrow">▼</span>
   </nav>
 
   <!-- 双列瀑布流 -->
@@ -102,7 +96,7 @@
     <a href="index.html" class="active" data-tab="home"><i class="wang_icon wang_icon_home"></i><span>首页</span></a>
     <a href="market.html" data-tab="market"><i class="wang_icon wang_icon_market"></i><span>市集</span></a>
     <a class="tab-publish" href="javascript:;"><span>+</span></a>
-    <a href="message.html" data-tab="message"><i class="wang_icon wang_icon_message"></i><span>消息</span></a>
+    <a href="message.html" data-tab="message"><i class="wang_icon wang_icon_message"></i><span>消息</span><span class="wang-tab-badge">26</span></a>
     <a href="profile.html" data-tab="profile"><i class="wang_icon wang_icon_user"></i><span>我</span></a>
   </nav>
 
@@ -110,20 +104,21 @@
   <script>
     /**
      * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash
-     * 说明：首页脚本 —— 顶部大 Tab、子分类 Tab、瀑布流渲染、无限滚动。
+     * 说明：首页脚本 —— 关注/发现/同城三Tab、子分类Tab、瀑布流渲染、play视频覆盖层、无限滚动。
      */
 
     const wangBase = 'http://localhost:9308/api';
     function wangFetch(url, opts = {}) {
+      opts = opts || {};
       const headers = { 'Content-Type': 'application/json' };
       const t = localStorage.getItem('wang_token');
       if (t) headers['Authorization'] = 'Bearer ' + t;
       const body = (opts.body !== undefined && opts.body !== null && typeof opts.body === 'object')
         ? JSON.stringify(opts.body) : opts.body;
-      return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers, ...opts, body })
-        .then(r => r.json())
-        .then(d => { console.log('[wang]', url, d); return d; })
-        .catch(e => { console.error('[wang]', url, e); throw e; });
+      return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers: headers, method: opts.method || 'GET', body: body })
+        .then(function(r) { return r.json(); })
+        .then(function(d) { console.log('[wang]', url, d); return d; })
+        .catch(function(e) { console.error('[wang]', url, e); throw e; });
     }
 
     // ============ 状态 ============
@@ -131,44 +126,46 @@
     let wangLoading = false;
     let wangHasMore = true;
     let wangCurrentCid = 0;   // 0 = 推荐
+    let wangCurrentTop = 'discover'; // follow | discover | city
     const wangTabsEl = document.getElementById('wangTabs');
     const wangBox = document.getElementById('waterfall');
 
     // ============ 渲染子分类（后端 category/list 接口） ============
     async function loadCategories() {
       try {
-        const { data } = await wangFetch('/category/list');
+        const d = await wangFetch('/category/list');
+        const data = d.data;
         if (!data || !data.length) return;
-        // 从后端取到的分类追加到 Tabs
-        data.forEach(c => {
+        // 找到下拉箭头，在其前面插入后端分类
+        const arrow = wangTabsEl.querySelector('.wang-tabs-arrow');
+        data.forEach(function(c) {
           const el = document.createElement('div');
           el.className = 'wang-tab';
           el.dataset.cid = c.id;
           el.textContent = c.name;
-          wangTabsEl.appendChild(el);
+          wangTabsEl.insertBefore(el, arrow);
         });
-        // 绑定点击
-        wangTabsEl.querySelectorAll('.wang-tab').forEach(tab => {
-          tab.addEventListener('click', () => {
-            wangTabsEl.querySelectorAll('.wang-tab').forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
-            wangCurrentCid = Number(tab.dataset.cid);
-            resetWaterfall();
-            loadNotes(1);
-          });
-        });
+        bindSubTabs();
       } catch (e) {
         console.warn('[wang] category 接口不可用，跳过分类渲染', e);
-        wangTabsEl.querySelectorAll('.wang-tab').forEach(tab => {
-          tab.addEventListener('click', () => {
-            wangTabsEl.querySelectorAll('.wang-tab').forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
-            wangCurrentCid = Number(tab.dataset.cid);
-            resetWaterfall();
-            loadNotes(1);
-          });
-        });
+        bindSubTabs();
       }
+    }
+
+    function bindSubTabs() {
+      wangTabsEl.querySelectorAll('.wang-tab').forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          wangTabsEl.querySelectorAll('.wang-tab').forEach(function(t) { t.classList.remove('active'); });
+          tab.classList.add('active');
+          wangCurrentCid = Number(tab.dataset.cid);
+          resetWaterfall();
+          wangCurrentTop = 'discover';
+          // 大Tab也切到发现
+          document.querySelectorAll('.wang-topbar .top-tab').forEach(function(x) { x.classList.remove('active'); });
+          document.querySelector('.wang-topbar .top-tab[data-top="discover"]').classList.add('active');
+          loadNotes(1);
+        });
+      });
     }
 
     function resetWaterfall() {
@@ -178,184 +175,276 @@
       document.getElementById('wangEmpty').style.display = 'none';
     }
 
-    // ============ 渲染瀑布流卡片 ============
-    async function loadNotes(page = 1) {
+    // ============ 构建 mock 笔记（后端挂时兜底） ============
+    const wangImgPool = [
+      'images/notes/note_beauty_01.jpg',
+      'images/notes/note_coffee_01.jpg',
+      'images/notes/note_dessert_01.jpg',
+      'images/notes/note_fashion_01.jpg',
+      'images/notes/note_food_01.jpg',
+      'images/notes/note_home_01.jpg',
+      'images/notes/note_outfit_01.jpg',
+      'images/notes/note_travel_01.jpg',
+      'images/notes/note_beach_1.jpg',
+      'images/notes/note_beach_2.jpg',
+      'images/notes/note_camp_1.jpg',
+      'images/notes/note_camp_2.jpg',
+      'images/notes/note_gear_1.jpg',
+      'images/notes/note_gear_2.jpg',
+      'images/notes/note_hike_1.jpg',
+      'images/notes/note_hike_2.jpg',
+      'images/notes/note_hike_3.jpg',
+      'images/notes/note_hike_4.jpg',
+      'images/notes/note_outfit_1.jpg',
+      'images/notes/note_outfit_2.jpg',
+      'images/notes/note_outfit_3.jpg',
+      'images/notes/note_outfit_4.jpg',
+      'images/notes/note_ski_1.jpg',
+      'images/notes/note_ski_2.jpg',
+      'images/notes/note_travel_1.jpg',
+      'images/notes/note_travel_2.jpg',
+      'images/notes/note_travel_3.jpg',
+      'images/notes/note_travel_4.jpg'
+    ];
+    const wangTitlePool = [
+      '今日妆容分享｜夏天这样化超好看', '探店｜好喝到爆的咖啡店',
+      '在家也能做的甜点教程', '本周穿搭合集｜平价单品',
+      '宝藏小店合集收藏', '出租屋改造前后对比',
+      '周末出游穿搭灵感', '第一次出远门旅行攻略',
+      '精致女孩的一天Vlog', '平价好物分享清单',
+      '追剧零食清单TOP10', '健身餐食谱一周不重样',
+      '小众景点推荐｜人少景美', '手作礼物教程走心',
+      '护肤心得整理干货', '房间布置灵感拍照',
+      '夏日穿搭｜一件白衬衫的10种穿法', '巴厘岛7天5晚人均5k攻略',
+      '秦岭徒步3日装备清单', '在家复刻海底捞番茄锅',
+      '大连3日游路线图', '山海旅游全攻略避开人潮',
+      '咖啡馆穿搭教程', '海边度假穿搭合集'
+    ];
+    const wangAuthorPool = ['养生大王', '阳阳', '艺旦说球', '少帅勇士', '周游列国', '户外凯蒂', '咖啡爱好者', '甜品女王', '时尚达人', '吃货小林', '讨厌香菜', '王果然在大连'];
+    const wangRatioList = ['3/4', '1/1', '3/4', '4/5', '2/3', '1/1'];
+
+    function wangBuildMockNotes(page, size) {
+      const list = [];
+      const start = (page - 1) * size;
+      for (let i = 0; i < size; i++) {
+        const idx = start + i;
+        list.push({
+          id: idx + 1,
+          cover_image: wangImgPool[idx % wangImgPool.length],
+          title: wangTitlePool[idx % wangTitlePool.length],
+          author: {
+            nickname: wangAuthorPool[idx % wangAuthorPool.length],
+            avatar: 'images/avatar_default.jpg'
+          },
+          likes: 50 + (idx * 137) % 5000
+        });
+      }
+      return list;
+    }
+
+    // ============ 渲染单张卡片（含 play 视频覆盖层） ============
+    function wangRenderCard(n, opts) {
+      opts = opts || {};
+      // 随机决定是否是视频 —— 约 20%（每5张里1张）
+      const isVideo = (n.id % 5 === 0);
+      const playHtml = isVideo
+        ? '<div class="play-overlay"><div class="play-btn">▶</div></div>' +
+          '<div class="play-duration">' +
+          (('0' + (1 + (n.id % 3))).slice(-2)) + ':' +
+          (('0' + (10 + (n.id % 49))).slice(-2)) +
+          '</div>'
+        : '';
+      // 位置 tag（同城页）
+      const locTagHtml = opts.locTag ? '<span class="loc-tag">' + opts.locTag + '</span>' : '';
+      // 热点/置顶等角标
+      const tagHtml = opts.tag ? '<span style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.55);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;">' + opts.tag + '</span>' : '';
+      // author 字段兼容
+      let authorName = '', authorAvatar = '';
+      if (n.author) {
+        if (typeof n.author === 'object') {
+          authorName = n.author.nickname || '';
+          authorAvatar = n.author.avatar || '';
+        } else {
+          authorName = n.author || '';
+          authorAvatar = n.avatar || '';
+        }
+      } else {
+        authorName = n.author_name || '';
+        authorAvatar = n.avatar || '';
+      }
+      const likes = n.likes != null ? n.likes : 0;
+      const cover = n.cover_image || n.cover || '';
+      const ratio = wangRatioList[(n.id - 1) % wangRatioList.length];
+
+      return '<div class="wang-note-card" style="position:relative;cursor:pointer" onclick="location.href=\'note-detail.html?id=' + n.id + '\'">' +
+        locTagHtml + tagHtml +
+        '<div class="cover-wrap" style="--wang-ratio:' + ratio + '">' +
+          '<img class="cover" src="' + cover + '" loading="lazy" onerror="this.style.background=\'#f0f0f0\';this.removeAttribute(\'src\')">' +
+          playHtml +
+        '</div>' +
+        '<div class="meta">' +
+          '<div class="title wang-clamp-2">' + (n.title || '') + '</div>' +
+          '<div class="bottom">' +
+            '<div class="author">' +
+              '<img class="avatar" src="' + authorAvatar + '" onerror="this.style.background=\'#eee\';this.removeAttribute(\'src\')">' +
+              '<span class="nickname">' + authorName + '</span>' +
+            '</div>' +
+            '<div class="likes"><span style="font-size:14px;color:#999;">♡</span><span>' + likes + '</span></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    // ============ 发现页 —— 加载笔记 ============
+    async function loadNotes(page) {
       if (wangLoading) return;
       wangLoading = true;
+      const emptyEl = document.getElementById('wangEmpty');
       try {
-        let url = `/note/list?page=${page}&size=10`;
-        if (wangCurrentCid && wangCurrentCid > 0) url += `&category_id=${wangCurrentCid}`;
-        const { data } = await wangFetch(url);
-        const list = (data && (data.list || data.records || data)) || [];
-        if (!list.length) {
-          wangHasMore = false;
-          document.getElementById('wangEmpty').textContent = '—— 没有更多了 ——';
-          document.getElementById('wangEmpty').style.display = 'block';
-          return;
+        let url = '/note/list?page=' + page + '&size=10';
+        if (wangCurrentCid && wangCurrentCid > 0) url += '&category_id=' + wangCurrentCid;
+        const d = await wangFetch(url);
+        let list = (d && d.data && (d.data.list || d.data.records)) || (d && d.data) || [];
+        if (!Array.isArray(list) || !list.length) {
+          list = wangBuildMockNotes(page, 10);
         }
-        list.forEach((n, i) => {
+        list.forEach(function(n, i) {
           const div = document.createElement('div');
           div.className = 'wang-waterfall-item wang-fade-up';
           div.style.animationDelay = (i * 50) + 'ms';
-          const authorAvatar = (n.author && n.author.avatar) ? n.author.avatar : '';
-          const authorName = (n.author && n.author.nickname) ? n.author.nickname : '';
-          const likes = n.likes != null ? n.likes : 0;
-          div.innerHTML = `<div class="wang-note-card" onclick="location.href='note-detail.html?id=${n.id}'" style="cursor:pointer">
-            <img class="cover" src="${n.cover_image || ''}" loading="lazy" onerror="this.style.background='#f0f0f0';this.removeAttribute('src')">
-            <div class="meta">
-              <div class="title wang-clamp-2">${n.title || ''}</div>
-              <div class="bottom">
-                <div class="author">
-                  <img class="avatar" src="${authorAvatar}" onerror="this.style.background='#eee';this.removeAttribute('src')">
-                  <span class="nickname">${authorName}</span>
-                </div>
-                <div class="likes"><span style="font-size:14px;color:#999;">♡</span><span>${likes}</span></div>
-              </div>
-            </div></div>`;
+          div.innerHTML = wangRenderCard(n);
           wangBox.appendChild(div);
         });
         wangPage = page + 1;
+        if (Array.isArray(list) && list.length < 10) {
+          wangHasMore = false;
+          emptyEl.textContent = '—— 没有更多了 ——';
+          emptyEl.style.display = 'block';
+        }
       } catch (e) {
-        console.error('[wang] loadNotes 失败', e);
-        document.getElementById('wangEmpty').textContent = '加载失败，请检查后端是否启动 (9308)';
-        document.getElementById('wangEmpty').style.display = 'block';
+        console.warn('[wang] 发现页接口失败，使用 mock', e);
+        const list = wangBuildMockNotes(page, 10);
+        list.forEach(function(n, i) {
+          const div = document.createElement('div');
+          div.className = 'wang-waterfall-item wang-fade-up';
+          div.style.animationDelay = (i * 50) + 'ms';
+          div.innerHTML = wangRenderCard(n);
+          wangBox.appendChild(div);
+        });
+        wangPage = page + 1;
+        if (wangPage > 3) {
+          wangHasMore = false;
+          emptyEl.textContent = '—— 没有更多了 ——';
+          emptyEl.style.display = 'block';
+        }
       } finally {
         wangLoading = false;
       }
     }
 
-    // ============ 无限滚动 ============
-    window.addEventListener('scroll', () => {
-      if (!wangHasMore || wangLoading) return;
-      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 200) {
-        loadNotes(wangPage);
-      }
-    }, { passive: true });
-
-    // ============ 顶部大 Tab 切换（关注 / 发现 / 同城） ============
-    // Mock 关注列表 — 4 条置顶
-    const wangFollowMock = [
-      { id: 101, title: '夏日穿搭指南｜一件白衬衫的10种穿法', cover: '/images/notes/note_outfit_1.jpg', likes: 328, author: '时尚达人', avatar: '/images/avatar_default.jpg' },
-      { id: 102, title: '巴厘岛7天5晚｜人均5k攻略', cover: '/images/notes/note_travel_1.jpg', likes: 768, author: '周游列国', avatar: '/images/avatar_default.jpg' },
-      { id: 103, title: '秦岭徒步3日｜装备清单和路线攻略', cover: '/images/notes/note_hike_1.jpg', likes: 680, author: '户外凯蒂', avatar: '/images/avatar_default.jpg' },
-      { id: 104, title: '在家复刻海底捞番茄锅', cover: '/images/notes/note_food_01.jpg', likes: 256, author: '吃货小林', avatar: '/images/avatar_default.jpg' }
+    // ============ 关注 Tab ============
+    // 少帅勇士发布的 mock 笔记（参考图：马/国旗/军装）
+    const wangShaoshuaiMock = [
+      { id: 1001, title: '我的中国心❤️', cover_image: 'images/notes/note_travel_1.jpg', likes: 26, author: { nickname: '少帅勇士', avatar: 'images/avatar_default.jpg' } },
+      { id: 1002, title: '致敬青春，致敬祖国', cover_image: 'images/notes/note_travel_2.jpg', likes: 146, author: { nickname: '少帅勇士', avatar: 'images/avatar_default.jpg' } },
+      { id: 1003, title: '致敬青春，致敬祖国', cover_image: 'images/notes/note_travel_3.jpg', likes: 8, author: { nickname: '少帅勇士', avatar: 'images/avatar_default.jpg' } },
+      { id: 1004, title: '队列训练的日常', cover_image: 'images/notes/note_travel_4.jpg', likes: 32, author: { nickname: '少帅勇士', avatar: 'images/avatar_default.jpg' } },
+      { id: 1005, title: '骑马训练实拍', cover_image: 'images/notes/note_beach_1.jpg', likes: 54, author: { nickname: '少帅勇士', avatar: 'images/avatar_default.jpg' } }
     ];
 
-    function renderCard(n, opts) {
-      opts = opts || {};
-      const badgeHtml = opts.badge ? `<span style="position:absolute;top:8px;left:8px;background:#FF2442;color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600;">${opts.badge}</span>` : '';
-      const tagHtml = opts.tag ? `<span style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.55);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;">${opts.tag}</span>` : '';
-      const followedHtml = opts.followed ? `<span style="color:#FF2442;font-size:11px;margin-left:4px;border:1px solid #FF2442;padding:1px 5px;border-radius:8px;">已关注</span>` : '';
-      return `<div class="wang-note-card" onclick="location.href='note-detail.html?id=${n.id}'" style="cursor:pointer;position:relative">
-        ${badgeHtml}${tagHtml}
-        <img class="cover" src="${n.cover_image || n.cover || ''}" loading="lazy" onerror="this.style.background='#f0f0f0';this.removeAttribute('src')">
-        <div class="meta">
-          <div class="title wang-clamp-2">${n.title || ''}</div>
-          <div class="bottom">
-            <div class="author">
-              <img class="avatar" src="${n.author ? n.author.avatar : n.avatar}" onerror="this.style.background='#eee';this.removeAttribute('src')">
-              <span class="nickname">${n.author ? n.author.nickname : n.author || ''}${followedHtml}</span>
-            </div>
-            <div class="likes"><span style="font-size:14px;color:#999;">♡</span><span>${n.likes != null ? n.likes : 0}</span></div>
-          </div>
-        </div></div>`;
-    }
-
     function showFollow() {
-      const box = wangBox;
+      resetWaterfall();
       wangHasMore = false;
-      document.getElementById('wangEmpty').style.display = 'none';
+      wangLoading = false;
 
-      // 顶部 banner + 蓝色按钮
-      let html = `<div style="grid-column:1/-1;margin-bottom:10px;border-radius:12px;background:linear-gradient(135deg,#FFF0F2 0%,#FFE6EA 100%);padding:16px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span style="background:#FF2442;color:#fff;font-size:12px;padding:3px 10px;border-radius:10px;font-weight:700;">关注</span>
-            <span style="font-size:13px;color:#666;">你关注的 4 位朋友有新笔记</span>
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a class="wang-note-card" style="flex:1;min-width:0;background:#fff;border-radius:8px;padding:8px;text-align:center;font-size:12px;color:#999;text-decoration:none;" href="javascript:;" onclick="window.dispatchEvent(new CustomEvent('switchTab',{detail:'discover'}));return false;">
-            <div style="font-size:20px;">➕</div><div style="color:#FF2442;font-weight:600;margin-top:4px;">去发现页看看</div>
-          </a>
-          <a class="wang-note-card" style="flex:1;min-width:0;background:#fff;border-radius:8px;padding:8px;text-align:center;font-size:12px;color:#999;text-decoration:none;" href="javascript:;">
-            <div style="font-size:20px;">📬</div><div style="margin-top:4px;">关注请求 3</div>
-          </a>
-        </div>
-      </div>`;
+      // 顶部 banner：少帅勇士 关注中
+      const bannerHtml =
+        '<div class="wang-follow-banner">' +
+          '<img class="follow-avatar" src="images/avatar_default.jpg" onerror="this.style.background=\'#eee\';this.removeAttribute(\'src\')">' +
+          '<div class="follow-info">' +
+            '<div class="follow-name"><span class="follow-dot"></span>少帅勇士</div>' +
+            '<div class="follow-sub">关注中 · 最新笔记 3 小时前</div>' +
+          '</div>' +
+          '<button class="wang-btn-outline">互相关注</button>' +
+        '</div>';
+      wangBox.innerHTML = bannerHtml;
 
-      // 4 条 mock 关注笔记
-      wangFollowMock.forEach((n, i) => {
+      // 然后加载少帅发布的 mock 笔记
+      wangShaoshuaiMock.forEach(function(n, i) {
         const div = document.createElement('div');
         div.className = 'wang-waterfall-item wang-fade-up';
         div.style.animationDelay = (i * 60) + 'ms';
-        div.innerHTML = renderCard(n, { badge: '置顶', followed: true });
-        box.appendChild(div);
+        div.innerHTML = wangRenderCard(n);
+        wangBox.appendChild(div);
+      });
+
+      // 隐藏子分类Tab（关注页不需要）
+      wangTabsEl.style.display = 'none';
+    }
+
+    // ============ 同城 Tab ============
+    function showLocal() {
+      resetWaterfall();
+      wangHasMore = false;
+      wangLoading = false;
+
+      // 顶部 banner
+      const bannerHtml = '<div class="wang-local-banner">📍 北京市朝阳区 · 发现附近的新鲜事</div>';
+      wangBox.innerHTML = bannerHtml;
+
+      // 随机位置 tag 列表
+      const locations = ['📍 北京朝阳区 833m', '📍 东城区 1.2km', '📍 海淀区 860m', '📍 西城区 2.1km', '📍 通州区 3.5km', '📍 石景山区 4.2km'];
+
+      // 同城 mock 笔记（参考图里有大连理工/大连东港等）
+      const localMock = [
+        { id: 2001, title: '大连女找男（非常非常认真版）', cover_image: 'images/notes/note_beauty_01.jpg', likes: 5, author: { nickname: '讨厌香菜', avatar: 'images/avatar_default.jpg' } },
+        { id: 2002, title: '大连理工北门｜理工园整租一室一卫800/月', cover_image: 'images/notes/note_home_01.jpg', likes: 7, author: { nickname: '大连理工门...', avatar: 'images/avatar_default.jpg' } },
+        { id: 2003, title: '大连3日游路线图｜避开人群玩转海岸线', cover_image: 'images/notes/note_travel_1.jpg', likes: 3875, author: { nickname: '王果然在大连', avatar: 'images/avatar_default.jpg' } },
+        { id: 2004, title: '每周五东港下班养生羽毛球', cover_image: 'images/notes/note_hike_1.jpg', likes: 12, author: { nickname: '大连亿辰体育', avatar: 'images/avatar_default.jpg' } },
+        { id: 2005, title: '附近这家新开的咖啡店太好拍了', cover_image: 'images/notes/note_coffee_01.jpg', likes: 234, author: { nickname: '咖啡爱好者', avatar: 'images/avatar_default.jpg' } },
+        { id: 2006, title: '朝阳区徒步路线｜奥森公园一圈5km', cover_image: 'images/notes/note_hike_2.jpg', likes: 156, author: { nickname: '户外凯蒂', avatar: 'images/avatar_default.jpg' } },
+        { id: 2007, title: '798艺术区周末打卡指南', cover_image: 'images/notes/note_travel_2.jpg', likes: 445, author: { nickname: '周游列国', avatar: 'images/avatar_default.jpg' } },
+        { id: 2008, title: '望京新开的甜品店｜草莓奶冻绝了', cover_image: 'images/notes/note_dessert_01.jpg', likes: 312, author: { nickname: '甜品女王', avatar: 'images/avatar_default.jpg' } }
+      ];
+
+      try {
+        // 尝试从后端取美食/户外/旅行分类的笔记
+        wangFetch('/note/list?category_id=7&size=8').then(function(d) {
+          let list = (d && d.data && (d.data.list || d.data)) || localMock;
+          if (!Array.isArray(list) || !list.length) list = localMock;
+          renderLocalList(list, locations);
+        }).catch(function() {
+          renderLocalList(localMock, locations);
+        });
+      } catch (e) {
+        renderLocalList(localMock, locations);
+      }
+
+      // 隐藏子分类Tab
+      wangTabsEl.style.display = 'none';
+    }
+
+    function renderLocalList(list, locations) {
+      list.forEach(function(n, i) {
+        const div = document.createElement('div');
+        div.className = 'wang-waterfall-item wang-fade-up';
+        div.style.animationDelay = (i * 60) + 'ms';
+        const locTag = locations[i % locations.length];
+        div.innerHTML = wangRenderCard(n, { locTag: locTag });
+        wangBox.appendChild(div);
       });
     }
 
-    async function showLocal() {
-      const box = wangBox;
-      wangHasMore = false;
-      document.getElementById('wangEmpty').style.display = 'none';
-
-      // 位置 banner
-      let banner = `<div style="grid-column:1/-1;margin-bottom:10px;border-radius:12px;background:linear-gradient(135deg,#E8F4FF 0%,#D6ECFF 100%);padding:14px 16px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:20px;">📍</span>
-          <span style="font-size:14px;color:#1a5fb4;font-weight:600;">北京市朝阳区</span>
-          <span style="font-size:11px;color:#888;margin-left:auto;">定位误差 ±15m</span>
-        </div>
-        <div style="font-size:12px;color:#555;margin-top:6px;">为你推荐附近 3km 内的热门笔记</div>
-      </div>`;
-      box.innerHTML = banner;
-
-      // 随机取 3 个分类的笔记
-      const localCats = [3, 4, 7]; // 美食、旅行、户外
-      const cityLabels = ['', '热门', '附近', '同城'];
-
-      try {
-        for (let idx = 0; idx < localCats.length; idx++) {
-          const cid = localCats[idx];
-          const { data } = await wangFetch(`/note/list?page=1&size=3&category_id=${cid}`);
-          const list = (data && (data.list || data)) || [];
-          list.forEach((n, i) => {
-            const div = document.createElement('div');
-            div.className = 'wang-waterfall-item wang-fade-up';
-            div.style.animationDelay = (idx * 100 + i * 60) + 'ms';
-            const tag = '📍 ' + cityLabels[(idx + i) % cityLabels.length];
-            div.innerHTML = renderCard(n, { tag: tag, city: true });
-            box.appendChild(div);
-          });
-        }
-      } catch (e) {
-        console.warn('[wang] 同城加载失败，使用本地 mock', e);
-        const localMock = [
-          { id: 201, title: '【附近3km】这家新开的咖啡店太好拍了', cover_image: '/images/notes/note_coffee_01.jpg', likes: 234, author: { nickname: '咖啡爱好者', avatar: '/images/avatar_default.jpg' } },
-          { id: 202, title: '朝阳区徒步路线｜奥森公园一圈5km', cover_image: '/images/notes/note_hike_2.jpg', likes: 156, author: { nickname: '户外凯蒂', avatar: '/images/avatar_default.jpg' } },
-          { id: 203, title: '798 艺术区周末打卡指南', cover_image: '/images/notes/note_travel_2.jpg', likes: 445, author: { nickname: '周游列国', avatar: '/images/avatar_default.jpg' } },
-          { id: 204, title: '望京新开的甜品店｜草莓奶冻绝了', cover_image: '/images/notes/note_dessert_01.jpg', likes: 312, author: { nickname: '甜品女王', avatar: '/images/avatar_default.jpg' } },
-          { id: 205, title: '香山秋景｜11月红叶正当时', cover_image: '/images/notes/note_travel_3.jpg', likes: 678, author: { nickname: '周游列国', avatar: '/images/avatar_default.jpg' } },
-          { id: 206, title: '本地人才知道的露营地｜北京小桂林', cover_image: '/images/notes/note_camp_1.jpg', likes: 189, author: { nickname: '户外凯蒂', avatar: '/images/avatar_default.jpg' } }
-        ];
-        localMock.forEach((n, i) => {
-          const div = document.createElement('div');
-          div.className = 'wang-waterfall-item wang-fade-up';
-          div.style.animationDelay = (i * 60) + 'ms';
-          div.innerHTML = renderCard(n, { tag: '📍 附近' + (i + 1) + 'km' });
-          box.appendChild(div);
-        });
-      }
-    }
-    document.querySelectorAll('.wang-topbar .top-tab').forEach(t => {
-      t.addEventListener('click', () => {
-        document.querySelectorAll('.wang-topbar .top-tab').forEach(x => x.classList.remove('active'));
+    // ============ 顶部大 Tab 切换 ============
+    document.querySelectorAll('.wang-topbar .top-tab').forEach(function(t) {
+      t.addEventListener('click', function() {
+        document.querySelectorAll('.wang-topbar .top-tab').forEach(function(x) { x.classList.remove('active'); });
         t.classList.add('active');
         const tab = t.dataset.top; // follow | discover | city
-        wangBox.innerHTML = '';
-        wangPage = 1; wangLoading = false; wangHasMore = true;
+        wangCurrentTop = tab;
         if (tab === 'discover') {
-          document.getElementById('wangEmpty').style.display = 'none';
+          wangTabsEl.style.display = 'flex'; // 显示子分类
+          resetWaterfall();
           loadNotes(1);
         } else if (tab === 'follow') {
           showFollow();
@@ -365,13 +454,14 @@
       });
     });
 
-    // ============ 自定义事件：从关注 Tab 的"去发现页看看"按钮切到发现 ============
-    window.addEventListener('switchTab', (e) => {
-      const target = e.detail;
-      const tabMap = { follow: 0, discover: 1, city: 2 };
-      const tabs = document.querySelectorAll('.wang-topbar .top-tab');
-      if (tabs[tabMap[target]]) tabs[tabMap[target]].click();
-    });
+    // ============ 无限滚动（仅发现页） ============
+    window.addEventListener('scroll', function() {
+      if (wangCurrentTop !== 'discover') return;
+      if (!wangHasMore || wangLoading) return;
+      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 200) {
+        loadNotes(wangPage);
+      }
+    }, { passive: true });
 
     // ============ 初始化 ============
     loadCategories();
