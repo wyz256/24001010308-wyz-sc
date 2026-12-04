@@ -85,28 +85,13 @@
   <!-- 商品双列瀑布流 -->
   <main class="wang-shop-waterfall" id="wangShopWaterfall"></main>
 
-  <!-- 底部固定 TabBar -->
-  <nav class="wang_tabbar">
-    <a href="index.html" class="wang_tab_item">
-      <i class="wang_icon wang_icon_home wang_tab_icon"></i>
-      <span class="wang_tab_label">首页</span>
-    </a>
-    <a href="discover.html" class="wang_tab_item">
-      <i class="wang_icon wang_icon_search wang_tab_icon"></i>
-      <span class="wang_tab_label">发现</span>
-    </a>
-    <a href="market.html" class="wang_tab_item wang_tab_active">
-      <span class="wang_tab_icon" style="font-size:22px;">🛍️</span>
-      <span class="wang_tab_label">市集</span>
-    </a>
-    <a href="message.html" class="wang_tab_item">
-      <i class="wang_icon wang_icon_message wang_tab_icon"></i>
-      <span class="wang_tab_label">消息</span>
-    </a>
-    <a href="profile.html" class="wang_tab_item">
-      <i class="wang_icon wang_icon_user wang_tab_icon"></i>
-      <span class="wang_tab_label">我</span>
-    </a>
+  <!-- 底部固定 TabBar（标准 5 格：首页 / 市集(active) / 大红圆 / 消息 / 我） -->
+  <nav class="wang-tabbar">
+    <a href="index.html" data-tab="home"><i class="wang_icon wang_icon_home"></i><span>首页</span></a>
+    <a href="market.html" class="active" data-tab="market"><i class="wang_icon wang_icon_market"></i><span>市集</span></a>
+    <a class="tab-publish" href="javascript:;"><span>+</span></a>
+    <a href="message.html" data-tab="message"><i class="wang_icon wang_icon_message"></i><span>消息</span></a>
+    <a href="profile.html" data-tab="profile"><i class="wang_icon wang_icon_user"></i><span>我</span></a>
   </nav>
 
   <script src="js/wang_canvas_bg.js"></script>

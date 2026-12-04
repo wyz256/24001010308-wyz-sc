@@ -114,15 +114,13 @@
   <main class="wang-waterfall" id="waterfall"></main>
   <div class="wang-empty" id="wangEmpty" style="display:none;">正在加载更多笔记…</div>
 
-  <!-- 底部 TabBar（发现页 active 在"发现"？按任务要求保持结构一致，active 仍放在首页或都不激活） -->
-  <!-- 任务说 TabBar 结构一样，discover.html 是发现页，我们让首页和发现都用 active 在首页（避免两个 active）；
-       若要严格区分：discover.html 不需要 top-tabbar 链接到自身，active 放在首页即可。 -->
+  <!-- 底部 TabBar（discover 不加 active，因为是首页的子视图） -->
   <nav class="wang-tabbar">
-    <a href="index.html"><i class="wang_icon wang_icon_home"></i><span>首页</span></a>
-    <a href="market.html"><i class="wang_icon wang_icon_market" style="font-family:var(--wang-font);font-size:18px;font-style:normal;font-weight:700;">市</i><span>市集</span></a>
+    <a href="index.html" data-tab="home"><i class="wang_icon wang_icon_home"></i><span>首页</span></a>
+    <a href="market.html" data-tab="market"><i class="wang_icon wang_icon_market"></i><span>市集</span></a>
     <a class="tab-publish" href="javascript:;"><span>+</span></a>
-    <a href="message.html"><i class="wang_icon wang_icon_message"></i><span>消息</span></a>
-    <a href="profile.html"><i class="wang_icon wang_icon_user"></i><span>我</span></a>
+    <a href="message.html" data-tab="message"><i class="wang_icon wang_icon_message"></i><span>消息</span></a>
+    <a href="profile.html" data-tab="profile"><i class="wang_icon wang_icon_user"></i><span>我</span></a>
   </nav>
 
   <script src="js/wang_canvas_bg.js"></script>
@@ -137,7 +135,9 @@
       const headers = { 'Content-Type': 'application/json' };
       const t = localStorage.getItem('wang_token');
       if (t) headers['Authorization'] = 'Bearer ' + t;
-      return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers, ...opts })
+      const body = (opts.body !== undefined && opts.body !== null && typeof opts.body === 'object')
+        ? JSON.stringify(opts.body) : opts.body;
+      return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers, ...opts, body })
         .then(r => r.json())
         .then(d => { console.log('[wang]', url, d); return d; })
         .catch(e => { console.error('[wang]', url, e); throw e; });

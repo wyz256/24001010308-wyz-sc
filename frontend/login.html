@@ -135,7 +135,9 @@
         const headers = { 'Content-Type': 'application/json' };
         const t = localStorage.getItem('wang_token');
         if (t) headers['Authorization'] = 'Bearer ' + t;
-        return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers, ...opts })
+        const body = (opts.body !== undefined && opts.body !== null && typeof opts.body === 'object')
+          ? JSON.stringify(opts.body) : opts.body;
+        return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers, ...opts, body })
           .then(r => r.json())
           .then(d => { console.log('[wang]', url, d); return d; })
           .catch(e => { console.error('[wang]', url, e); throw e; });

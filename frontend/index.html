@@ -99,11 +99,11 @@
 
   <!-- 底部 TabBar -->
   <nav class="wang-tabbar">
-    <a href="index.html" class="active"><i class="wang_icon wang_icon_home"></i><span>首页</span></a>
-    <a href="market.html" id="wangTabMarket"><i class="wang_icon wang_icon_market" style="font-family:var(--wang-font);font-size:18px;font-style:normal;font-weight:700;">市</i><span>市集</span></a>
+    <a href="index.html" class="active" data-tab="home"><i class="wang_icon wang_icon_home"></i><span>首页</span></a>
+    <a href="market.html" data-tab="market"><i class="wang_icon wang_icon_market"></i><span>市集</span></a>
     <a class="tab-publish" href="javascript:;"><span>+</span></a>
-    <a href="message.html" id="wangTabMessage"><i class="wang_icon wang_icon_message"></i><span>消息</span></a>
-    <a href="profile.html" id="wangTabUser"><i class="wang_icon wang_icon_user"></i><span>我</span></a>
+    <a href="message.html" data-tab="message"><i class="wang_icon wang_icon_message"></i><span>消息</span></a>
+    <a href="profile.html" data-tab="profile"><i class="wang_icon wang_icon_user"></i><span>我</span></a>
   </nav>
 
   <script src="js/wang_canvas_bg.js"></script>
@@ -118,7 +118,9 @@
       const headers = { 'Content-Type': 'application/json' };
       const t = localStorage.getItem('wang_token');
       if (t) headers['Authorization'] = 'Bearer ' + t;
-      return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers, ...opts })
+      const body = (opts.body !== undefined && opts.body !== null && typeof opts.body === 'object')
+        ? JSON.stringify(opts.body) : opts.body;
+      return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers, ...opts, body })
         .then(r => r.json())
         .then(d => { console.log('[wang]', url, d); return d; })
         .catch(e => { console.error('[wang]', url, e); throw e; });
@@ -230,11 +232,44 @@
       }
     }, { passive: true });
 
-    // ============ 顶部大 Tab 切换 ============
+    // ============ 顶部大 Tab 切换（关注 / 发现 / 同城） ============
+    function showFollow() {
+      const box = wangBox;
+      box.innerHTML = `<div style="padding:40px 20px;text-align:center;color:#999;grid-column:1/-1;">
+        <div style="font-size:40px;margin-bottom:8px;">👀</div>
+        <div>还没有关注的人</div>
+        <div style="font-size:12px;margin-top:4px;">去发现页找感兴趣的内容吧～</div>
+      </div>`;
+      wangHasMore = false;
+      wangLoading = false;
+      document.getElementById('wangEmpty').style.display = 'none';
+    }
+    function showLocal() {
+      const box = wangBox;
+      box.innerHTML = `<div style="padding:40px 20px;text-align:center;color:#999;grid-column:1/-1;">
+        <div style="font-size:40px;margin-bottom:8px;">📍</div>
+        <div>定位中... 请允许位置权限</div>
+        <div style="font-size:12px;margin-top:4px;">或查看同城热门笔记</div>
+      </div>`;
+      wangHasMore = false;
+      wangLoading = false;
+      document.getElementById('wangEmpty').style.display = 'none';
+    }
     document.querySelectorAll('.wang-topbar .top-tab').forEach(t => {
       t.addEventListener('click', () => {
         document.querySelectorAll('.wang-topbar .top-tab').forEach(x => x.classList.remove('active'));
         t.classList.add('active');
+        const tab = t.dataset.top; // follow | discover | city
+        wangBox.innerHTML = '';
+        wangPage = 1; wangLoading = false; wangHasMore = true;
+        if (tab === 'discover') {
+          document.getElementById('wangEmpty').style.display = 'none';
+          loadNotes(1);
+        } else if (tab === 'follow') {
+          showFollow();
+        } else if (tab === 'city') {
+          showLocal();
+        }
       });
     });
 
