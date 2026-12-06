@@ -26,7 +26,8 @@
     }
     @media (min-width: 420px) {
       body { padding: 20px 0; }
-      .wang-shell { border-radius: 14px; box-shadow: 0 0 20px rgba(0,0,0,0.08); min-height: calc(100dvh - 40px); overflow-y: auto; }
+      .wang-shell { border-radius: 14px; box-shadow: 0 0 20px rgba(0,0,0,0.08); min-height: calc(100dvh - 40px); overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+      .wang-shell::-webkit-scrollbar { width: 0; height: 0; display: none; }
     }
 
     /* 顶部栏 */
@@ -125,7 +126,7 @@
     .wang-tabbar .tab-icon { width: 22px; height: 22px; }
     .wang-tabbar .publish-wrap { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
     .wang-tabbar .publish-btn {
-      position: absolute; top: -16px; width: 56px; height: 56px;
+      position: absolute; top: -18px; width: 56px; height: 56px;
     }
     .wang-tabbar .badge {
       position: absolute; top: -4px; right: calc(50% - 28px);
