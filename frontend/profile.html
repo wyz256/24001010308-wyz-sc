@@ -234,7 +234,7 @@
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 2px; font-size: 11px; color: #888; text-decoration: none; position: relative;
     }
-    .wang-tabbar > a.active { color: #222; font-weight: 700; }
+    .wang-tabbar > a.active { color: #FF2442; font-weight: 600; }
     .wang-tabbar .tab-icon { width: 22px; height: 22px; }
     .wang-tabbar .publish-wrap { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
     .wang-tabbar .publish-btn { position: absolute; top: -16px; width: 54px; height: 54px; }
@@ -293,13 +293,13 @@
 
     <!-- 数据 -->
     <div class="wang-stats">
-      <div class="s"><span class="n">2</span><span class="l">关注</span></div>
-      <div class="s"><span class="n">0</span><span class="l">粉丝</span></div>
-      <div class="s"><span class="n">0</span><span class="l">获赞与收藏</span></div>
+      <div class="s"><span class="n">12</span><span class="l">关注</span></div>
+      <div class="s"><span class="n">286</span><span class="l">粉丝</span></div>
+      <div class="s"><span class="n">1.2万</span><span class="l">获赞与收藏</span></div>
     </div>
 
     <!-- 简介 -->
-    <div class="wang-bio" onclick="wangAlert('填写简介')">点击这里，填写简介</div>
+    <div class="wang-bio" onclick="wangAlert('编辑简介')">户外 · 徒步 · 露营｜把每次出发都记录下来</div>
 
     <!-- 两张快捷卡 -->
     <div class="wang-quick">
@@ -336,7 +336,7 @@
 
     <!-- 子 Tab（仅笔记 Tab 显示） -->
     <div class="wang-stabs" id="wangSubTabs">
-      <span class="active">公开</span>
+      <span class="active">公开 6</span>
       <span>
         <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
         私密
@@ -382,7 +382,7 @@
         <div class="d-avatar" id="wangDrawerAvatar"></div>
         <div>
           <div class="name" id="wangDrawerName">用户昵称</div>
-          <div class="sub">关注 2 · 粉丝 0 · 获赞 0</div>
+          <div class="sub">关注 12 · 粉丝 286 · 获赞 1.2万</div>
         </div>
       </div>
     </div>
@@ -500,7 +500,7 @@
     var sub = document.getElementById('wangSubTabs');
     if (type === 'note') {
       sub.style.display = 'flex';
-      renderEmpty('你还没有发布笔记哦', '去发布');
+      renderNotes();
     } else if (type === 'fav') {
       sub.style.display = 'none';
       renderEmpty('还没有收藏任何内容', '去逛逛');
@@ -516,6 +516,26 @@
       '<div class="txt">' + txt + '</div>' +
       '<a class="btn" href="javascript:;" onclick="wangAlert(\'' + btnText + '\')">' + btnText + '</a>' +
       '</div>';
+  }
+
+  // ======== 笔记列表（演示数据写死在本地，不请求后端） ========
+  var wangProfileNotes = [
+    { id: 1, img: 'images/notes/note_travel_1.jpg', t: '稻城亚丁｜五天四晚硬核攻略 附高反药清单' },
+    { id: 2, img: 'images/notes/note_hike_1.jpg',   t: '四姑娘山两日穿越全攻略' },
+    { id: 3, img: 'images/notes/note_outfit_2.jpg', t: '冬季户外穿搭｜抓绒+冲锋衣的王炸组合' },
+    { id: 4, img: 'images/notes/note_gear_1.jpg',   t: '新手露营装备清单，一次买对不踩坑' },
+    { id: 5, img: 'images/notes/note_beach_1.jpg',  t: '三亚五天四晚人均 3000 攻略' },
+    { id: 6, img: 'images/notes/note_ski_1.jpg',    t: '长白山滑雪新手避坑指南' }
+  ];
+
+  function renderNotes() {
+    document.getElementById('wangContent').innerHTML =
+      '<div class="wang-grid">' + wangProfileNotes.map(function (n) {
+        return '<div class="note" onclick="location.href=\'note-detail.html?id=' + n.id + '\'">' +
+          '<img src="' + n.img + '" alt="" loading="lazy">' +
+          '<div class="t">' + n.t + '</div>' +
+        '</div>';
+      }).join('') + '</div>';
   }
 
   // ======== 登录态渲染 ========
@@ -572,7 +592,7 @@
 
   // 启动
   renderLoginState();
-  renderEmpty('你还没有发布笔记哦', '去发布');
+  renderNotes();
 
 })();
 </script>

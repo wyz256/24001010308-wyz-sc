@@ -84,6 +84,12 @@
     .wang-follow-card .author img {
       width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
     }
+    .wang-follow-card .author .ava-txt {
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+      background: #FFE9EE; color: #FF2442;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; font-style: normal;
+    }
     .wang-follow-card .author .name {
       font-size: 12px; color: #888; max-width: 60px;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -157,7 +163,7 @@
 
   <!-- 底部 TabBar -->
   <nav class="wang-tabbar">
-    <a href="follow.html" class="active">
+    <a href="index.html" class="active">
       <img class="tab-icon" src="images/icons/tab-home-active.svg">
       <span>首页</span>
     </a>
@@ -235,6 +241,7 @@
     }
     const html = list.map(n => {
       const imgPath = (n.cover_image || '').trim();
+      const authorName = (n.author && n.author.nickname) || '小红书用户';
       return `
         <div class="wang-follow-item">
           <a class="wang-follow-card" href="note-detail.html?id=${n.id}">
@@ -245,8 +252,8 @@
               <div class="title">${n.title || ''}</div>
               <div class="foot">
                 <div class="author">
-                  <img src="images/icons/avatar_default.svg" onerror="this.style.display='none'">
-                  <span class="name">${(n.author && n.author.nickname) || '小红书用户'}</span>
+                  <i class="ava-txt">${authorName.charAt(0)}</i>
+                  <span class="name">${authorName}</span>
                 </div>
                 <div class="like">
                   <svg class="heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/></svg>

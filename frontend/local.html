@@ -59,6 +59,13 @@
     .wang-filter span.f { flex-shrink: 0; font-size: 14px; color: #777; cursor: pointer; }
     .wang-filter span.f.active { color: #222; font-weight: 700; }
 
+    /* 附近提示横幅 */
+    .wang-grid-banner {
+      margin: 10px 10px 0; padding: 11px 14px; border-radius: 10px;
+      background: linear-gradient(135deg, #E8F4FF 0%, #D6ECFF 100%);
+      color: #1a5fb4; font-size: 13px; font-weight: 600;
+    }
+
     /* 瀑布流 */
     .wang-grid { column-count: 2; column-gap: 8px; padding: 8px; }
     .wang-note { break-inside: avoid; margin-bottom: 10px; border-radius: 8px; overflow: hidden; background: #fff; cursor: pointer; }
@@ -98,7 +105,7 @@
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 2px; font-size: 11px; color: #888; text-decoration: none; position: relative;
     }
-    .wang-tabbar > a.active { color: #222; font-weight: 700; }
+    .wang-tabbar > a.active { color: #FF2442; font-weight: 600; }
     .wang-tabbar .tab-icon { width: 22px; height: 22px; }
     .wang-tabbar .publish-wrap { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
     .wang-tabbar .publish-btn { position: absolute; top: -16px; width: 54px; height: 54px; }
@@ -138,6 +145,9 @@
     <span class="f">周末出行</span>
     <span class="f">购物</span>
   </div>
+
+  <!-- 附近提示 -->
+  <div class="wang-grid-banner">📍 大连·星海广场 · 发现附近的新鲜事</div>
 
   <!-- 同城瀑布流 -->
   <main class="wang-grid" id="wangGrid"></main>

@@ -130,7 +130,7 @@
   <div class="wang-serv">
     <div class="line"><span class="k">发货</span><span class="v">48 小时内发货 · 从 辽宁大连 发出</span></div>
     <div class="line"><span class="k">服务</span><span class="v">7 天无理由退换 · 运费险</span></div>
-    <div class="line"><span class="k">店铺</span><span class="v" id="wangShopName">小红书自营官方旗舰店 ›</span></div>
+    <div class="line"><span class="k">店铺</span><span class="v" id="wangShopName">户外装备官方旗舰店 ›</span></div>
   </div>
 
   <!-- 详情描述 -->
@@ -191,16 +191,16 @@
   if (!(id >= 1 && id <= goods.length)) id = 1;
   var g = goods[id - 1];
 
-  // 主图轮播（3 张：本商品 + 相邻两张）
+  // 主图轮播（同一商品的主图 / 细节图 / 底部图，避免出现其他商品造成突兀）
   var imgs = [
-    'images/shop/' + g.img,
-    'images/shop/' + goods[(id) % goods.length].img,
-    'images/shop/' + goods[(id + 1) % goods.length].img
+    { src: 'images/shop/' + g.img, pos: 'center' },
+    { src: 'images/shop/' + g.img, pos: 'top' },
+    { src: 'images/shop/' + g.img, pos: 'bottom' }
   ];
   var track = document.getElementById('wangTrack');
   var dots = document.getElementById('wangDots');
-  track.innerHTML = imgs.map(function (src) {
-    return '<img src="' + src + '" onerror="this.style.background=\'#eee\'">';
+  track.innerHTML = imgs.map(function (it) {
+    return '<img src="' + it.src + '" loading="lazy" style="object-position:' + it.pos + ';" onerror="this.style.background=\'#eee\'">';
   }).join('');
   dots.innerHTML = imgs.map(function (_, i) { return '<i class="' + (i === 0 ? 'on' : '') + '"></i>'; }).join('');
 

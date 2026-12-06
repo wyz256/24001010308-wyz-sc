@@ -115,6 +115,12 @@
       width: 20px; height: 20px; border-radius: 50%;
       object-fit: cover; flex-shrink: 0; background: #f0f0f0;
     }
+    /* 文字头像（无头像图时使用，避免千人一面） */
+    .wang-note-card .avatar.ava-txt {
+      display: flex; align-items: center; justify-content: center;
+      background: #FFE9EE; color: var(--wang-red);
+      font-size: 11px; font-weight: 700; line-height: 1;
+    }
     .wang-note-card .nickname {
       font-size: 12px; color: var(--wang-text-3);
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -247,7 +253,7 @@
 <!-- ==================== 同城顶部：城市 + 子 Tab ==================== -->
 <div class="wang-local-head" id="wangLocalHead" style="display:none;">
   <div class="wang-city-row">
-    <span>北京</span><span class="arrow">▼</span>
+    <span>大连</span><span class="arrow">▼</span>
   </div>
   <div class="wang-sub-tabs" id="wangSubTabs">
     <div class="stab active">推荐</div>
@@ -356,13 +362,11 @@ function wangRenderCard(n, locTag) {
 
   const locHtml = locTag ? '<span class="loc-tag">' + locTag + '</span>' : '';
 
-  let authorName = '', authorAvatar = '';
+  let authorName = '';
   if (n.author && typeof n.author === 'object') {
     authorName = n.author.nickname || '';
-    authorAvatar = n.author.avatar || 'images/icons/avatar_default.svg';
   } else {
     authorName = n.author || '';
-    authorAvatar = n.avatar || 'images/icons/avatar_default.svg';
   }
 
   const cover = n.cover_image || n.cover || '';
@@ -381,11 +385,11 @@ function wangRenderCard(n, locTag) {
       '<div class="title">' + (n.title || '') + '</div>' +
       '<div class="bottom">' +
         '<div class="author">' +
-          '<img class="avatar" src="' + authorAvatar + '">' +
+          '<span class="avatar ava-txt">' + (authorName || '小').charAt(0) + '</span>' +
           '<span class="nickname">' + authorName + '</span>' +
         '</div>' +
         '<div class="likes">' +
-          '<span style="font-size:13px;color:#999;">♡</span>' +
+          '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/></svg>' +
           '<span>' + likes + '</span>' +
         '</div>' +
       '</div>' +
@@ -447,9 +451,9 @@ function wangShowLocal() {
   $waterfall.innerHTML = '';
   $localHead.style.display = 'flex';
 
-  const banner = '<div class="wang-local-banner">📍 北京朝阳区·三里屯 · 发现附近的新鲜事</div>';
+  const banner = '<div class="wang-local-banner">📍 大连·星海广场 · 发现附近的新鲜事</div>';
 
-  const locs = ['📍 朝阳区 833m', '📍 海淀区 1.2km', '📍 西城区 860m', '📍 东城区 2.1km', '📍 丰台区 450m', '📍 通州区 6.8km'];
+  const locs = ['📍 星海广场 548m', '📍 中山广场 1.2km', '📍 东软信息学院 860m', '📍 西安路商圈 2.1km', '📍 老虎滩 3.5km', '📍 甘井子区 6.8km'];
 
   $waterfall.innerHTML = banner;
 

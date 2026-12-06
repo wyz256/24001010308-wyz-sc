@@ -51,8 +51,9 @@
     .nd-comment-head .count { color:var(--wang-text-3); font-weight:400; margin-left:6px; font-size:12px; }
     .nd-comment-item { display:flex; gap:10px; padding:14px 16px; border-bottom:1px solid #f5f5f5; align-items:flex-start; }
     .nd-comment-item img { width:32px; height:32px; border-radius:50%; object-fit:cover; flex-shrink:0; background:#eee; }
+    .nd-comment-item .ci-ava { width:32px; height:32px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#fff; }
     .nd-comment-item .ci-body { flex:1; min-width:0; }
-    .nd-comment-item .ci-user { font-size:13px; font-weight:600; color:#576b95; }
+    .nd-comment-item .ci-user { font-size:12px; font-weight:600; color:#8c8c8c; }
     .nd-comment-item .ci-text { font-size:14px; color:#222; margin-top:4px; line-height:1.5; word-break:break-word; }
     .nd-comment-item .ci-foot { display:flex; align-items:center; gap:16px; margin-top:6px; font-size:11px; color:#999; }
     .nd-comment-item .ci-foot .reply-btn { cursor:pointer; color:#999; }
@@ -304,17 +305,19 @@
       function wangRenderComments() {
         const box = document.getElementById('ndCommentList');
         box.innerHTML = '';
-        wangCommentMock.forEach(c => {
+        const palette = ['#7BAE8B', '#E0A66B', '#6C8FD6', '#C98BB0', '#8FBF9F', '#D99C8A', '#9C8FD6', '#6FAFB8', '#C9A26B', '#9BB07C', '#B98BA8', '#7FA8C9'];
+        wangCommentMock.forEach((c, i) => {
           const div = document.createElement('div');
           div.className = 'nd-comment-item';
           div.innerHTML = `
-            <img src="${c.avatar || 'images/icons/avatar_default.svg'}" alt="">
+            <div class="ci-ava" style="background:${palette[i % palette.length]}">${c.user.charAt(0)}</div>
             <div class="ci-body">
-              <div class="ci-user">@${c.user}</div>
+              <div class="ci-user">${c.user}</div>
               <div class="ci-text">${c.text}</div>
               <div class="ci-foot">
                 <span>${c.time}</span>
-                <span class="reply-btn">💬 回复</span>
+                <span class="reply-btn">回复</span>
+                <span class="reply-btn">赞</span>
               </div>
             </div>
           `;

@@ -76,7 +76,13 @@
     }
     .wang-shop .card .price { margin-top: 6px; font-size: 17px; color: #FF2442; font-weight: 700; }
     .wang-shop .card .price::before { content: '¥'; font-size: 12px; }
+    .wang-shop .card .ship {
+      display: inline-block; margin-left: 6px; vertical-align: 3px;
+      font-size: 10px; font-weight: 500; color: #FF2442;
+      border: 1px solid rgba(255,36,66,0.35); border-radius: 3px; padding: 0 3px;
+    }
     .wang-shop .card .sold { font-size: 11px; color: #aaa; margin-top: 3px; }
+    .wang-shop-empty { column-span: all; padding: 70px 0; text-align: center; color: #aaa; font-size: 13px; }
 
     /* 底部 TabBar */
     .wang-tabbar {
@@ -88,7 +94,7 @@
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 2px; font-size: 11px; color: #888; text-decoration: none; position: relative;
     }
-    .wang-tabbar > a.active { color: #222; font-weight: 700; }
+    .wang-tabbar > a.active { color: #FF2442; font-weight: 600; }
     .wang-tabbar .tab-icon { width: 22px; height: 22px; }
     .wang-tabbar .publish-wrap { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
     .wang-tabbar .publish-btn { position: absolute; top: -16px; width: 54px; height: 54px; }
@@ -105,7 +111,7 @@
   <!-- 顶部搜索 -->
   <div class="wang-search">
     <div class="box">
-      <input placeholder="医用祛痘面膜">
+      <input placeholder="冲锋衣 三合一">
       <svg class="cam" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg>
     </div>
     <button class="go" onclick="wangAlert('搜索')">搜索</button>
@@ -114,12 +120,11 @@
   <!-- 分类 -->
   <div class="wang-cats" id="wangCats">
     <span class="active">推荐</span>
+    <span>户外</span>
     <span>穿搭</span>
     <span>运动</span>
-    <span>食饮</span>
-    <span>生鲜</span>
-    <span>潮玩</span>
     <span>家居</span>
+    <span>露营装备</span>
   </div>
 
   <!-- 两排图标宫格 -->
@@ -211,39 +216,52 @@
  */
 (function () {
   var items = [
-    { img: 'shop_1.jpg',  name: '12cm增高成男cos鞋实拍真皮切尔西靴', price: 118, sold: 209 },
-    { img: 'shop_2.jpg',  name: '持久锋利 防飞溅指甲刀 修甲护理7件套', price: 5.99, sold: 5102 },
-    { img: 'shop_3.jpg',  name: '凯乐石 Mont-X Pro 冲锋衣户外三合一', price: 899, sold: 1256 },
-    { img: 'shop_4.jpg',  name: '北面 ThermoBall 羽绒背心 男保暖马甲', price: 599, sold: 2345 },
-    { img: 'shop_5.jpg',  name: '牧高笛 冷山2 帐篷 双人三季户外露营', price: 459, sold: 892 },
-    { img: 'shop_6.jpg',  name: 'Osprey Talon 22 户外徒步双肩包轻量登山', price: 599, sold: 567 },
-    { img: 'shop_7.jpg',  name: '始祖鸟 RALLE 防风软壳 男款户外外套', price: 1299, sold: 324 },
-    { img: 'shop_8.jpg',  name: 'NatureHike 蛋卷折叠桌 户外露营便携', price: 159, sold: 3421 },
-    { img: 'shop_9.jpg',  name: 'Black Diamond 登山杖 碳纤维轻量外锁', price: 429, sold: 678 },
-    { img: 'shop_10.jpg', name: 'HOKA ONE ONE Speedgoat 5 越野跑鞋', price: 899, sold: 1456 }
+    { img: 'shop_1.jpg',  name: '12cm增高成男cos鞋实拍真皮切尔西靴', price: 118, sold: 209, ship: true, cat: '穿搭' },
+    { img: 'shop_2.jpg',  name: '持久锋利 防飞溅指甲刀 修甲护理7件套', price: 5.99, sold: 5102, ship: true, cat: '家居' },
+    { img: 'shop_3.jpg',  name: '凯乐石 Mont-X Pro 冲锋衣户外三合一', price: 899, sold: 1256, ship: true, cat: '户外' },
+    { img: 'shop_4.jpg',  name: '北面 ThermoBall 羽绒背心 男保暖马甲', price: 599, sold: 2345, ship: true, cat: '穿搭' },
+    { img: 'shop_5.jpg',  name: '牧高笛 冷山2 帐篷 双人三季户外露营', price: 459, sold: 892, cat: '露营装备' },
+    { img: 'shop_6.jpg',  name: 'Osprey Talon 22 户外徒步双肩包轻量登山', price: 599, sold: 567, ship: true, cat: '户外' },
+    { img: 'shop_7.jpg',  name: '始祖鸟 RALLE 防风软壳 男款户外外套', price: 1299, sold: 324, cat: '户外' },
+    { img: 'shop_8.jpg',  name: 'NatureHike 蛋卷折叠桌 户外露营便携', price: 159, sold: 3421, ship: true, cat: '露营装备' },
+    { img: 'shop_9.jpg',  name: 'Black Diamond 登山杖 碳纤维轻量外锁', price: 429, sold: 678, ship: true, cat: '户外' },
+    { img: 'shop_10.jpg', name: 'HOKA ONE ONE Speedgoat 5 越野跑鞋', price: 899, sold: 1456, cat: '运动' }
   ];
 
-  var html = '';
-  for (var i = 0; i < items.length; i++) {
-    var it = items[i];
-    var ratio = (i % 2 === 0) ? '3/4' : '4/5';
-    html += '<a class="card" href="product-detail.html?id=' + (i + 1) + '" style="text-decoration:none;color:inherit;display:block;">' +
-      '<img src="images/shop/' + it.img + '" style="aspect-ratio:' + ratio + ';object-fit:cover;" onerror="this.style.background=\'#eee\'">' +
-      '<div class="info">' +
-        '<div class="name">' + it.name + '</div>' +
-        '<div class="price">' + it.price + '</div>' +
-        '<div class="sold">已售 ' + it.sold + '</div>' +
-      '</div>' +
-    '</a>';
-  }
-  document.getElementById('wangShop').innerHTML = html;
+  function wangRenderShop(cat) {
+    var list = [];
+    items.forEach(function (it, idx) { if (!cat || cat === '推荐' || it.cat === cat) list.push({ d: it, i: idx }); });
 
-  // 分类切换
+    var box = document.getElementById('wangShop');
+    if (!list.length) {
+      box.innerHTML = '<div class="wang-shop-empty">该分类下暂时还没有商品</div>';
+      return;
+    }
+    var html = '';
+    list.forEach(function (row, k) {
+      var it = row.d;
+      var ratio = (k % 2 === 0) ? '3/4' : '4/5';
+      html += '<a class="card" href="product-detail.html?id=' + (row.i + 1) + '" style="text-decoration:none;color:inherit;display:block;">' +
+        '<img src="images/shop/' + it.img + '" loading="lazy" style="aspect-ratio:' + ratio + ';object-fit:cover;" onerror="this.style.background=\'#eee\'">' +
+        '<div class="info">' +
+          '<div class="name">' + it.name + '</div>' +
+          '<div class="price">' + it.price + (it.ship ? '<span class="ship">包邮</span>' : '') + '</div>' +
+          '<div class="sold">已售 ' + it.sold + '</div>' +
+        '</div>' +
+      '</a>';
+    });
+    box.innerHTML = html;
+  }
+
+  wangRenderShop('推荐');
+
+  // 分类切换（真实筛选商品）
   var cats = document.querySelectorAll('#wangCats span');
   cats.forEach(function (sp) {
     sp.addEventListener('click', function () {
       cats.forEach(function (x) { x.classList.remove('active'); });
       sp.classList.add('active');
+      wangRenderShop(sp.textContent.trim());
     });
   });
 })();
