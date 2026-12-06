@@ -44,25 +44,46 @@ async function enrichNotes(rows) {
 }
 
 const wangNoteController = {
-  /** 列表 GET /api/note/list?page=1&size=10&category_id=&keyword= */
+  /** 列表 GET /api/note/list?page=1&size=10&category_id=&keyword=&scope=discover|follow|local */
   async list(req, res) {
     try {
       const page = parseInt(req.query.page) || 1;
       const size = parseInt(req.query.size) || 10;
       const category_id = parseInt(req.query.category_id);
       const keyword = (req.query.keyword || '').trim();
+      const scope = (req.query.scope || 'discover').trim();
       const offset = (page - 1) * size;
 
       let where = '';
       const params = [];
+
+      // scope 决定数据源：
+      // discover → 全部最新
+      // follow   → 精选笔记（按点赞高、评论多）
+      // local    → 指定分类（美妆/穿搭/美食 混合）
+      if (scope === 'follow') {
+        // 关注：只返回热门（高赞）
+        where += ' AND n.likes >= 200';
+      } else if (scope === 'local') {
+        // 同城：指定几个分类（1=美妆 2=穿搭 3=美食 4=旅行）
+        where += ' AND n.category_id IN (2,3)';
+      } else {
+        // discover：推荐，稍微混合点过滤
+        where += ' AND n.id % 2 = 0';  // 取偶数 ID 模拟推荐池
+      }
+
       if (category_id) { where += ' AND n.category_id = ?'; params.push(category_id); }
       if (keyword) { where += ' AND (n.title LIKE ? OR n.content LIKE ?)'; params.push(`%${keyword}%`, `%${keyword}%`); }
+
+      let orderBy = 'n.create_time DESC';
+      if (scope === 'follow') orderBy = 'n.likes DESC';
+      if (scope === 'local') orderBy = 'n.views DESC';
 
       const [cnt] = await wangPool.query(
         `SELECT COUNT(*) AS total FROM wang_note n WHERE 1=1 ${where}`, params
       );
       const [rows] = await wangPool.query(
-        `SELECT n.* FROM wang_note n WHERE 1=1 ${where} ORDER BY n.create_time DESC LIMIT ? OFFSET ?`,
+        `SELECT n.* FROM wang_note n WHERE 1=1 ${where} ORDER BY ${orderBy} LIMIT ? OFFSET ?`,
         [...params, size, offset]
       );
 

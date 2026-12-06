@@ -466,3 +466,29 @@
 | 20c | admin user delete (DELETE) | ✅ |
 
 - 修改时间：2026-12-03
+
+
+---
+### GET /api/admin/category/list （修改：新增分页与关键词搜索）
+- HTTP 方法：GET
+- 请求参数（query）：
+  - page：页码，默认 1，示例 `page=1`
+  - size：每页数量，默认 10，示例 `size=10`
+  - keyword：按分类名模糊搜索，可选，示例 `keyword=穿`
+  - 示例：`GET /api/admin/category/list?page=1&size=10&keyword=穿`
+- 响应格式（JSON）：
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "list": [
+      { "id": 2, "name": "穿搭", "icon": "wang_icon_cloth", "sort": 2 }
+    ],
+    "total": 1,
+    "page": 1,
+    "size": 10
+  }
+}
+```
+- 修改时间：2026-12-06

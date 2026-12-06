@@ -7,3 +7,8 @@ backend/.env
 Thumbs.db
 *.log
 .trae-html-share-packages/
+# 工具/临时产物（不提交）
+.screenshots/
+.trae/
+*.doc
+*.docx
