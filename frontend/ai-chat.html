@@ -1,0 +1,298 @@
+<!--
+姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash
+说明：AI 小助手「点点」对话页 —— 打招呼、推荐问题卡片、本地规则化问答、输入发送。
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>点点 · AI 小助手</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      display: flex; justify-content: center;
+      background: #EDEDED; color: #222;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .wang-shell {
+      position: relative; width: 390px; max-width: 100vw; height: 100dvh;
+      background: #F7F8FA; display: flex; flex-direction: column; overflow: hidden;
+    }
+    @media (min-width: 420px) {
+      body { padding: 20px 0; }
+      .wang-shell {
+        height: calc(100dvh - 40px); border-radius: 16px;
+        box-shadow: 0 0 24px rgba(0,0,0,0.10);
+      }
+    }
+
+    /* 该页无需返回顶部按钮，避免遮挡输入栏 */
+    .wang-backtop { display: none !important; }
+
+    /* ==================== 顶部 ==================== */
+    .ai-top {
+      flex: 0 0 auto; height: 52px; padding: 0 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .ai-top .ai-title { font-size: 15px; font-weight: 600; color: #333; }
+    .ai-icon-btn {
+      width: 34px; height: 34px; border: none; background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      color: #333; cursor: pointer; border-radius: 50%;
+    }
+    .ai-icon-btn:active { background: rgba(0,0,0,0.06); }
+
+    /* ==================== 对话区 ==================== */
+    .ai-body { flex: 1 1 auto; overflow-y: auto; padding: 0 16px 16px; scrollbar-width: none; }
+    .ai-body::-webkit-scrollbar { width: 0; height: 0; }
+
+    .ai-hero { padding-top: 28px; }
+    .ai-hero-row { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .ai-ava {
+      width: 44px; height: 44px; border-radius: 50%; background: #7FE3CD;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 20px; flex: 0 0 auto;
+    }
+    .ai-hero-row h1 { font-size: 22px; font-weight: 700; color: #1a1a1a; }
+
+    .ai-bubble {
+      background: #fff; border-radius: 18px; padding: 16px 18px;
+      font-size: 14px; line-height: 1.7; color: #333;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .ai-greet { max-width: 300px; }
+
+    /* 推荐问题卡片 */
+    .ai-cards {
+      display: flex; gap: 10px; margin-top: 18px;
+      overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+    }
+    .ai-cards::-webkit-scrollbar { width: 0; height: 0; }
+    .ai-card {
+      flex: 0 0 126px; background: #F2F7F3; border-radius: 16px;
+      padding: 12px 12px 10px; cursor: pointer; border: 1px solid #EAF1EB;
+      transition: transform .18s, box-shadow .18s;
+    }
+    .ai-card:nth-child(2) { background: #FCF6EC; border-color: #F6EDDD; }
+    .ai-card:nth-child(3) { background: #EEF5FD; border-color: #E3EDFA; }
+    .ai-card:active { transform: scale(0.97); }
+    .ai-card-title { font-size: 14px; font-weight: 700; color: #1f1f1f; margin-bottom: 4px; }
+    .ai-card-sub {
+      font-size: 11px; color: #8a8a8a; line-height: 1.45; height: 32px;
+      overflow: hidden;
+    }
+    .ai-card img {
+      display: block; width: 52px; height: 52px; border-radius: 10px;
+      object-fit: cover; margin-top: 8px; background: #eee;
+    }
+
+    /* 消息气泡 */
+    .ai-msgs { display: flex; flex-direction: column; gap: 14px; padding-top: 20px; }
+    .ai-msg { display: flex; gap: 8px; align-items: flex-start; }
+    .ai-msg .ai-ava { width: 32px; height: 32px; font-size: 15px; }
+    .ai-msg .ai-text {
+      max-width: 268px; background: #fff; border-radius: 14px;
+      padding: 11px 14px; font-size: 14px; line-height: 1.7; color: #333;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04); white-space: pre-line;
+    }
+    .ai-msg.me { justify-content: flex-end; }
+    .ai-msg.me .ai-text {
+      background: #FF2442; color: #fff; border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(255,36,66,0.22);
+    }
+    .ai-typing { display: flex; gap: 4px; padding: 4px 2px; }
+    .ai-typing i {
+      width: 6px; height: 6px; border-radius: 50%; background: #bbb;
+      animation: aiDot 1s infinite;
+    }
+    .ai-typing i:nth-child(2) { animation-delay: .18s; }
+    .ai-typing i:nth-child(3) { animation-delay: .36s; }
+    @keyframes aiDot { 0%,60%,100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+
+    /* ==================== 输入区 ==================== */
+    .ai-inputbar { flex: 0 0 auto; padding: 8px 14px 10px; background: #F7F8FA; }
+    .ai-input-wrap {
+      display: flex; align-items: center; gap: 8px;
+      background: #fff; border-radius: 22px; padding: 7px 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .ai-input-wrap input {
+      flex: 1; border: none; outline: none; background: transparent;
+      font-size: 14px; color: #222; min-width: 0;
+    }
+    .ai-input-wrap input::placeholder { color: #b3b3b3; }
+    .ai-ic { width: 26px; height: 26px; flex: 0 0 auto; color: #555; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .ai-send {
+      flex: 0 0 auto; border: none; border-radius: 16px; background: #FF2442; color: #fff;
+      font-size: 13px; font-weight: 600; padding: 6px 12px; display: none; cursor: pointer;
+    }
+    .ai-send.show { display: block; }
+    .ai-tip { text-align: center; font-size: 11px; color: #b0b0b0; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div class="wang-shell">
+
+  <!-- 顶部：关闭 + 标题 + 更多 -->
+  <header class="ai-top">
+    <button class="ai-icon-btn" id="aiClose" aria-label="关闭">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <span class="ai-title">点点</span>
+    <button class="ai-icon-btn" id="aiMore" aria-label="更多">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+    </button>
+  </header>
+
+  <!-- 对话区 -->
+  <main class="ai-body" id="aiBody">
+    <div class="ai-hero" id="aiHero">
+      <div class="ai-hero-row">
+        <span class="ai-ava">✦</span>
+        <h1>Hi，我是点点</h1>
+      </div>
+      <div class="ai-bubble ai-greet">我是你的生活小帮手，买东西纠结、做旅游攻略，拿不定主意的都可以问我～</div>
+
+      <div class="ai-cards">
+        <div class="ai-card" data-q="帮我总结一下最近的穿搭笔记">
+          <div class="ai-card-title">总结整理</div>
+          <div class="ai-card-sub">总结最近的穿搭笔记</div>
+          <img src="images/notes/note_outfit_1.jpg" alt="">
+        </div>
+        <div class="ai-card" data-q="今年双十一怎么凑单最划算">
+          <div class="ai-card-title">购物种草</div>
+          <div class="ai-card-sub">今年双十一怎么凑单最划算</div>
+          <img src="images/notes/note_gear_1.jpg" alt="">
+        </div>
+        <div class="ai-card" data-q="帮我规划周边短途旅行">
+          <div class="ai-card-title">旅行规划</div>
+          <div class="ai-card-sub">帮我规划周边短途旅行</div>
+          <img src="images/notes/note_travel_2.jpg" alt="">
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-msgs" id="aiMsgs"></div>
+  </main>
+
+  <!-- 输入栏 -->
+  <footer class="ai-inputbar">
+    <div class="ai-input-wrap">
+      <span class="ai-ic" title="语音">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </span>
+      <input id="aiInput" type="text" placeholder="发消息或按住说话..." autocomplete="off">
+      <span class="ai-ic" title="拍照">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l1.5-2h9L18 8h3v11H3z"/><circle cx="12" cy="13" r="3.2"/></svg>
+      </span>
+      <button class="ai-send" id="aiSend">发送</button>
+    </div>
+    <div class="ai-tip">内容由 AI 生成</div>
+  </footer>
+
+</div>
+
+<script>
+/**
+ * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash
+ * 说明：AI 助手页逻辑 —— 推荐问题、本地关键词规则回复、打字动画、清空对话。
+ */
+(function () {
+  'use strict';
+
+  var $body = document.getElementById('aiBody');
+  var $msgs = document.getElementById('aiMsgs');
+  var $input = document.getElementById('aiInput');
+  var $send = document.getElementById('aiSend');
+
+  /* ==================== 规则化回复 ==================== */
+  var wangRules = [
+    { k: ['穿搭', '衣服', '搭配', '穿什么'], a: '给你三个万能思路：\n1. 上浅下深最显高，白衬衫配直筒裤不会出错；\n2. 冲锋衣选三合一，通勤和户外都能穿；\n3. 配色不超过三种，鞋包呼应最稳。\n想看具体单品可以问我「户外穿搭」。' },
+    { k: ['美食', '吃', '菜', '早餐', '甜品'], a: '帮你安排一份周末菜单：\n· 早餐：草莓奶冻 + 拿铁\n· 午餐：番茄牛腩配糙米饭\n· 下午茶：桂花酒酿小圆子\n都是小红书高赞做法，评论区还有详细步骤～' },
+    { k: ['旅行', '旅游', '攻略', '周边', '短途', '出行'], a: '周边短途我推荐「2 天 1 夜」玩法：\nDay1 上午出发 → 下午徒步/骑行 → 傍晚看日落 → 晚上住山野民宿\nDay2 早起看日出 → 逛市集 → 下午返程\n人均 500 以内，记得提前订房。' },
+    { k: ['露营', '装备', '帐篷', '徒步'], a: '新手露营清单（8 件就够）：\n帐篷、防潮垫、睡袋、营地灯、折叠椅、保温壶、垃圾袋、急救包。\n冲锋衣选 GTX 面料，防风又透气，雨天也不慌。' },
+    { k: ['购物', '双十一', '凑单', '优惠', '种草'], a: '凑单三步走：\n1. 先领店铺券和平台跨店满减，注意是否可叠加；\n2. 把购物车按满减门槛分组，优先凑「差一点就满」的；\n3. 下单前对比历史价，避免先涨后降。\n需要我帮你算具体金额也可以～' },
+    { k: ['你好', 'hi', 'hello', '在吗'], a: '在的～我是点点，可以帮你做穿搭建议、旅行规划、购物凑单，或者整理笔记内容。' }
+  ];
+
+  function wangReply(text) {
+    var t = (text || '').toLowerCase();
+    for (var i = 0; i < wangRules.length; i++) {
+      var r = wangRules[i];
+      for (var j = 0; j < r.k.length; j++) {
+        if (t.indexOf(r.k[j].toLowerCase()) > -1) return r.a;
+      }
+    }
+    return '收到～这个问题我记下了。\n你可以再具体一点，比如告诉我是「穿搭」「美食」「旅行」还是「购物」，我能给出更有针对性的建议。';
+  }
+
+  /* ==================== 渲染 ==================== */
+  function wangScrollBottom() {
+    $body.scrollTop = $body.scrollHeight;
+  }
+
+  function wangPushUser(text) {
+    var div = document.createElement('div');
+    div.className = 'ai-msg me';
+    div.innerHTML = '<div class="ai-text"></div>';
+    div.querySelector('.ai-text').textContent = text;
+    $msgs.appendChild(div);
+    wangScrollBottom();
+  }
+
+  function wangTyping() {
+    var div = document.createElement('div');
+    div.className = 'ai-msg';
+    div.innerHTML = '<span class="ai-ava">✦</span>' +
+      '<div class="ai-text"><div class="ai-typing"><i></i><i></i><i></i></div></div>';
+    $msgs.appendChild(div);
+    wangScrollBottom();
+    return div;
+  }
+
+  function wangAsk(text) {
+    text = (text || '').trim();
+    if (!text) return;
+    console.log('[ai] 用户提问:', text);
+    wangPushUser(text);
+    var typing = wangTyping();
+    setTimeout(function () {
+      var answer = wangReply(text);
+      console.log('[ai] 点点回复:', answer);
+      typing.querySelector('.ai-text').textContent = answer;
+      wangScrollBottom();
+    }, 700);
+  }
+
+  /* ==================== 交互 ==================== */
+  $input.addEventListener('input', function () {
+    $send.classList.toggle('show', $input.value.trim().length > 0);
+  });
+  $input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { wangAsk($input.value); $input.value = ''; $send.classList.remove('show'); }
+  });
+  $send.addEventListener('click', function () {
+    wangAsk($input.value); $input.value = ''; $send.classList.remove('show');
+  });
+
+  document.querySelectorAll('.ai-card').forEach(function (card) {
+    card.addEventListener('click', function () { wangAsk(card.getAttribute('data-q')); });
+  });
+
+  document.getElementById('aiClose').addEventListener('click', function () {
+    if (history.length > 1) history.back();
+    else location.href = 'index.html';
+  });
+
+  document.getElementById('aiMore').addEventListener('click', function () {
+    if (!confirm('清空当前对话？')) return;
+    $msgs.innerHTML = '';
+    console.log('[ai] 已清空对话');
+  });
+})();
+</script>
+<script src="js/wang_enhance.js"></script>
+</body>
+</html>
