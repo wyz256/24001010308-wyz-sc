@@ -137,12 +137,20 @@
       object-fit: cover; background: #f0f0f0; flex-shrink: 0;
       border: 2px solid var(--wang-red-light);
     }
-    .wang-follow-banner .follow-info { flex: 1; min-width: 0; }
+    /* 关注 Banner：强制所有文字横排不换行 */
+    .wang-follow-banner .follow-info {
+      flex: 1; min-width: 0;
+      display: flex; flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
     .wang-follow-banner .follow-name {
       font-size: 15px; font-weight: 700; color: var(--wang-text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .wang-follow-banner .follow-sub {
       font-size: 12px; color: var(--wang-text-3); margin-top: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .wang-btn-outline {
       border: 1px solid var(--wang-red); color: var(--wang-red);
@@ -160,7 +168,7 @@
       font-size: 13px; color: #1a5fb4; font-weight: 600;
     }
 
-    /* ============ TabBar（全部 SVG img，固定 390px 居中） ============ */
+    /* ============ TabBar（5 格 flex 等分，全部 SVG img，固定 390px 居中） ============ */
     .wang-tabbar {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 390px; max-width: 100vw;
@@ -169,18 +177,30 @@
       padding-bottom: env(safe-area-inset-bottom); z-index: 100;
       overflow: visible;
     }
-    .wang-tabbar a {
+    .wang-tabbar > a {
       flex: 1; display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       gap: 2px; font-size: 11px; color: #999;
       position: relative; text-decoration: none;
     }
-    .wang-tabbar a.active { color: var(--wang-red); }
+    .wang-tabbar > a.active { color: var(--wang-red); }
     .wang-tab-icon { width: 22px; height: 22px; display: block; object-fit: contain; }
-    .tab-publish {
-      position: absolute; top: -16px; left: 50%;
-      transform: translateX(-50%); width: 56px; height: 56px;
-      z-index: 101; flex: none;
+
+    /* ✅ 中间 publish 格也 flex:1，5 格精确等分 */
+    .wang-tabbar > .tab-publish-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wang-tabbar .tab-publish {
+      position: absolute;
+      top: -18px;           /* 大红圆露出 TabBar 上方 */
+      left: 50%;
+      transform: translateX(-50%);
+      width: 56px; height: 56px;
+      z-index: 101;
     }
     .tab-publish img { width: 56px; height: 56px; display:block; }
     .wang-tab-badge {
@@ -247,9 +267,11 @@
     <img class="wang-tab-icon" src="images/icons/shopping-bag.svg" alt="市集">
     <span>市集</span>
   </a>
-  <a class="tab-publish" href="javascript:;" title="发布">
-    <img src="images/icons/tab-publish.svg" alt="发布">
-  </a>
+  <div class="tab-publish-wrap">
+    <a class="tab-publish" href="javascript:;" title="发布">
+      <img src="images/icons/tab-publish.svg" alt="发布">
+    </a>
+  </div>
   <a href="message.html">
     <img class="wang-tab-icon" src="images/icons/message-circle.svg" alt="消息">
     <span>消息</span>
