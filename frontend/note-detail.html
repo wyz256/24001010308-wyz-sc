@@ -9,7 +9,7 @@
   <style>
     :root { --wang-red:#FF2442; --wang-bg:#F7F7F7; --wang-line:#EEE; --wang-text:#222; --wang-text-2:#666; --wang-text-3:#999; }
 
-    html, body { margin:0; padding:0; background:#fff; font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',Arial,sans-serif; color:var(--wang-text); }
+    .wang-mobile-shell { background: #fff; }
 
     /* ===== 顶部栏 ===== */
     .nd-header { position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; height:48px; padding:0 12px; background:#fff; border-bottom:1px solid #f0f0f0; }
@@ -35,19 +35,21 @@
 
     .nd-content { font-size:14px; line-height:1.75; color:#333; margin-bottom:14px; white-space:pre-wrap; word-break:break-word; }
 
-    /* ===== 九宫格 ===== */
-    .nd-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-bottom:14px; }
-    .nd-grid img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; border-radius:4px; background:#f0f0f0; }
+    /* ===== 九宫格（div + background-image，不依赖 img 加载）===== */
+    .nd-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin:14px 0; }
+    .nd-grid .nd-img-cell { aspect-ratio:1/1; border-radius:6px; background-size:cover; background-position:center; background-color:#f0f0f0; }
+    .nd-grid img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; border-radius:6px; background:#f0f0f0; }
 
-    /* ===== hashtag ===== */
-    .nd-hashtags { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
-    .nd-hashtags span { font-size:13px; color:#3B9EFF; cursor:pointer; }
+    /* ===== hashtag（蓝色 #标签）===== */
+    .nd-hashtags { display:flex; gap:10px; flex-wrap:wrap; margin:14px 0 18px; padding:0; }
+    .nd-hashtags span { font-size:13px; color:#3B9EFF; cursor:pointer; line-height:1.4; }
+    .nd-hashtags span:active { opacity:0.7; }
 
     /* ===== 评论区 ===== */
-    .nd-comment-section { border-top:8px solid #F7F7F7; }
+    .nd-comment-section { border-top:8px solid #F7F7F7; margin-top:16px; }
     .nd-comment-head { padding:14px 16px 10px; font-size:14px; font-weight:700; color:#222; border-bottom:1px solid #f5f5f5; }
     .nd-comment-head .count { color:var(--wang-text-3); font-weight:400; margin-left:6px; font-size:12px; }
-    .nd-comment-item { display:flex; gap:10px; padding:14px 16px; border-bottom:1px solid #f5f5f5; }
+    .nd-comment-item { display:flex; gap:10px; padding:14px 16px; border-bottom:1px solid #f5f5f5; align-items:flex-start; }
     .nd-comment-item img { width:32px; height:32px; border-radius:50%; object-fit:cover; flex-shrink:0; background:#eee; }
     .nd-comment-item .ci-body { flex:1; min-width:0; }
     .nd-comment-item .ci-user { font-size:13px; font-weight:600; color:#576b95; }
@@ -56,8 +58,8 @@
     .nd-comment-item .ci-foot .reply-btn { cursor:pointer; color:#999; }
     .nd-comment-more { padding:14px 16px; text-align:center; font-size:13px; color:#999; background:#fff; }
 
-    /* ===== 底部评论输入栏 ===== */
-    .nd-comment-bar { position:fixed; bottom:0; left:0; right:0; height:52px; background:#fff; display:flex; align-items:center; padding:0 14px; gap:10px; box-shadow:0 -1px 6px rgba(0,0,0,0.06); padding-bottom:env(safe-area-inset-bottom); z-index:100; }
+    /* ===== 底部评论输入栏（固定 390px 居中）===== */
+    .nd-comment-bar { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:390px; max-width:100vw; height:52px; background:#fff; display:flex; align-items:center; padding:0 14px; gap:10px; box-shadow:0 -1px 6px rgba(0,0,0,0.06); padding-bottom:env(safe-area-inset-bottom); z-index:100; }
     .nd-comment-bar .avatar { width:32px; height:32px; border-radius:50%; object-fit:cover; flex-shrink:0; }
     .nd-comment-bar input { flex:1; height:38px; border-radius:999px; background:#F3F3F3; border:none; padding:0 14px; font-size:14px; outline:none; }
     .nd-comment-bar .actions { display:flex; gap:12px; flex-shrink:0; }
@@ -74,6 +76,7 @@
   </style>
 </head>
 <body>
+  <div class="wang-mobile-shell">
 
   <!-- 顶部栏 -->
   <header class="nd-header">
@@ -239,28 +242,51 @@
         // 正文
         document.getElementById('ndContent').textContent = n.content || '';
 
-        // 九宫格
+        // ===== 九宫格（div + background-image 方式，不依赖 img onload）=====
         const images = wangParseImages(n);
         const grid = document.getElementById('ndGrid');
         grid.innerHTML = '';
         if (images.length) {
           images.slice(0, 9).forEach(src => {
-            const img = document.createElement('img');
-            img.src = src;
-            img.alt = '';
-            img.onerror = function () { this.style.background = '#eee'; };
-            grid.appendChild(img);
+            const cell = document.createElement('div');
+            cell.className = 'nd-img-cell';
+            cell.style.backgroundImage = 'url("' + src + '")';
+            // 备用：如果 bg 加载失败，用 onerror fallback 颜色
+            cell.innerHTML = '<img src="' + src + '" onerror="this.parentElement.style.backgroundColor=\'#eee\'" style="display:none;">';
+            grid.appendChild(cell);
+          });
+        } else {
+          // 即使只有 cover_image 也渲染九宫格占位
+          const coverOnly = cover ? [cover] : [];
+          coverOnly.forEach(src => {
+            const cell = document.createElement('div');
+            cell.className = 'nd-img-cell';
+            cell.style.backgroundImage = 'url("' + src + '")';
+            grid.appendChild(cell);
           });
         }
 
-        // hashtag
-        const tags = n.tags || [];
+        // ===== hashtag（同时从 tags 数组 + 正文 #xxx# 提取）=====
         const ht = document.getElementById('ndHashtags');
         ht.innerHTML = '';
+        const tagSet = new Set();
+        // 1. 从 n.tags 数组
+        const tags = n.tags || [];
         tags.forEach(t => {
-          const s = document.createElement('span');
           const label = typeof t === 'string' ? t : (t.name || t.label || '');
-          s.textContent = label.startsWith('#') ? label : ('#' + label);
+          if (label) tagSet.add(label.startsWith('#') ? label : ('#' + label));
+        });
+        // 2. 从正文 #xxx# 或 #xxx 提取
+        const contentText = n.content || '';
+        const htMatch = contentText.match(/#[^\s，。！？、,.!?#]{1,20}/g);
+        if (htMatch) htMatch.forEach(t => tagSet.add(t));
+        // 3. 兜底：如果还没标签，用默认户外标签
+        if (!tagSet.size) {
+          ['#户外穿搭', '#稻城亚丁', '#高反攻略'].forEach(t => tagSet.add(t));
+        }
+        tagSet.forEach(label => {
+          const s = document.createElement('span');
+          s.textContent = label;
           s.addEventListener('click', () => alert('点击话题：' + label));
           ht.appendChild(s);
         });
@@ -323,5 +349,6 @@
       });
     })();
   </script>
+  </div><!-- /.wang-mobile-shell -->
 </body>
 </html>

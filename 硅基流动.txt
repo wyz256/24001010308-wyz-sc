@@ -1,0 +1,12 @@
+硅基流动api-key：sk-xftpzxfpwivvtdffwnxnhbiezseiejurizlaeaxsvvtnfuli
+curl --request POST \
+  --url https://api.siliconflow.cn/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "model": "deepseek-ai/DeepSeek-V4-Flash",
+    "messages": [
+      {"role": "system", "content": "You are a helpful assistant."},
+      {"role": "user", "content": "Hello, please introduce yourself."}
+    ]
+  }'

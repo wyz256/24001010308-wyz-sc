@@ -33,17 +33,44 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; }
+
+/* ===== 手机端容器（核心修复：固定 390px 宽度居中） ===== */
+html, body {
+  height: 100%;
+  background: #EDEDED;  /* 外层桌面灰色背景 */
+}
 body {
   font-family: var(--wang-font);
   font-size: 14px;
   color: var(--wang-text);
-  background: var(--wang-bg);
+  background: #EDEDED;
   line-height: 1.55;
-  max-width: 480px;
-  margin: 0 auto;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
   position: relative;
   overflow-x: hidden;
+}
+.wang-mobile-shell {
+  width: 390px;              /* iPhone 13/14 标准宽度 */
+  max-width: 100vw;          /* 小于 390px 的屏幕自适应 */
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--wang-bg);
+  position: relative;
+  box-shadow: 0 0 20px rgba(0,0,0,0.08);
+  overflow-x: hidden;
+}
+@media (min-width: 420px) {
+  body { padding: 20px 0; }
+  .wang-mobile-shell {
+    border-radius: 14px;
+    overflow: hidden;
+    min-height: calc(100dvh - 40px);
+  }
 }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
@@ -63,8 +90,15 @@ input, textarea, select { font-family: inherit; font-size: inherit; outline: non
 .wang-scale-in { animation: wang-scale-in 0.25s ease both; }
 .wang-heart-pop { animation: wang-heart-pop 0.35s ease; }
 
-/* ============ 画布 ============ */
-.wang_canvas_bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; pointer-events: none; opacity: 0.6; }
+/* ============ 画布（在 shell 内部铺满 390px） ============ */
+.wang_canvas_bg {
+  position: fixed; inset: 0;
+  width: 390px; max-width: 100vw;
+  height: 100%;
+  z-index: 0; display: block; pointer-events: none; opacity: 0.6;
+  left: 50%; transform: translateX(-50%);
+  overflow: hidden !important;
+}
 
 /* ============ 按钮 ============ */
 .wang-btn {
@@ -77,13 +111,14 @@ input, textarea, select { font-family: inherit; font-size: inherit; outline: non
 .wang-btn:active { transform: scale(0.96); }
 .wang-btn:hover { background: var(--wang-red-dark); }
 
-/* ============ TabBar（5 格布局） ============ */
+/* ============ TabBar（5 格布局，固定 390px 居中） ============ */
 .wang-tabbar {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-  width: 100%; max-width: 480px; height: 56px;
+  width: 390px; max-width: 100vw; height: 58px;
   background: #fff; border-top: 1px solid var(--wang-line);
   display: flex; align-items: stretch; justify-content: space-around;
-  z-index: 999;
+  z-index: 999; overflow: visible;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 .wang-tabbar a {
   flex: 1; display: flex; flex-direction: column; align-items: center;
@@ -94,11 +129,12 @@ input, textarea, select { font-family: inherit; font-size: inherit; outline: non
 .wang-tabbar .wang_icon { font-size: 22px; }
 .wang-tabbar .tab-publish {
   position: relative; top: -16px;
-  width: 52px; height: 52px; border-radius: 50%;
+  width: 56px; height: 56px; border-radius: 50%;
   background: var(--wang-red);
   box-shadow: 0 4px 12px rgba(255, 36, 66, 0.35);
   display: flex; align-items: center; justify-content: center;
   color: #fff; font-size: 30px; font-weight: 700; line-height: 1;
+  z-index: 1000;
 }
 .wang-tabbar a { position: relative; }
 .wang-tab-badge {
@@ -312,10 +348,10 @@ input, textarea, select { font-family: inherit; font-size: inherit; outline: non
 .wang_input:focus { background: #fff; border-color: var(--wang-red); }
 .wang_input_err { border-color: var(--wang-red); background: #FFF8F8 !important; }
 
-/* ============ 详情页底部浮动栏 ============ */
+/* ============ 详情页底部浮动栏（固定 390px 居中） ============ */
 .wang-detail-bottom {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-  width: 100%; max-width: 480px; height: 58px;
+  width: 390px; max-width: 100vw; height: 58px;
   display: flex; align-items: center; justify-content: space-around;
   background: rgba(255,255,255,0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid #eee; z-index: 100;
