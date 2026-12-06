@@ -10,9 +10,9 @@
   var wangStyle = document.createElement('style');
   wangStyle.id = 'wangEnhanceStyle';
   wangStyle.textContent = [
-    /* 页面淡入 */
+    /* 页面淡入（仅用 opacity，避免 transform 使 fixed 定位元素相对容器定位） */
     '.wang-page-enter{animation:wangPageFade .3s ease both;}',
-    '@keyframes wangPageFade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}',
+    '@keyframes wangPageFade{from{opacity:0;}to{opacity:1;}}',
     /* 返回顶部 */
     '.wang-backtop{position:fixed;right:16px;bottom:80px;width:42px;height:42px;border-radius:50%;',
     'background:#fff;color:#FF2442;font-size:20px;line-height:42px;text-align:center;cursor:pointer;',
@@ -42,7 +42,12 @@
 
   /* ==================== 页面淡入 ==================== */
   var wangShell = document.querySelector('.wang-shell, .wang-mobile-shell');
-  if (wangShell) wangShell.classList.add('wang-page-enter');
+  if (wangShell) {
+    wangShell.classList.add('wang-page-enter');
+    wangShell.addEventListener('animationend', function () {
+      wangShell.classList.remove('wang-page-enter');
+    }, { once: true });
+  }
 
   /* ==================== 图片懒加载 ==================== */
   function wangMarkLazy(scope) {
