@@ -153,6 +153,24 @@
       .wang-shell { height: calc(100dvh - 40px); }
       .wang-tabbar { bottom: 20px; }
     }
+  /* ==================== 关注的人（横向头像条） ==================== */
+    .wang-follow-people {
+      display: flex; gap: 18px; padding: 14px 16px 12px;
+      background: #fff; border-bottom: 1px solid #f2f2f2;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .wang-follow-people::-webkit-scrollbar { width: 0; height: 0; display: none; }
+    .fp-item { flex: 0 0 auto; width: 58px; text-align: center; text-decoration: none; }
+    .fp-ava {
+      display: flex; align-items: center; justify-content: center;
+      width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 6px;
+      background: #FFF0F2; color: #FF2442;
+      font-size: 18px; font-weight: 700; font-style: normal;
+    }
+    .fp-name {
+      display: block; font-size: 11px; color: #666; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
   </style>
 </head>
 <body>
@@ -173,7 +191,8 @@
     </a>
   </div>
 
-  <!-- 瀑布流：关注的人发的笔记 -->
+  <!-- 关注的人：横向头像条 -->
+  <div class="wang-follow-people" id="wangFollowPeople" style="display:none;"></div>
   <main class="wang-follow-list" id="wangFollowList"></main>
 
   <!-- 空状态（当数据加载后替换）-->
@@ -285,6 +304,26 @@
       `;
     }).join('');
     $('wangFollowList').innerHTML = html;
+
+    /* 顶部「关注的人」：从笔记作者去重生成 */
+    const seen = {};
+    const people = [];
+    list.forEach(n => {
+      const a = n.author || {};
+      const key = a.id || a.nickname || '';
+      if (!key || seen[key]) return;
+      seen[key] = 1;
+      people.push(a.nickname || '小红书用户');
+    });
+    if (people.length) {
+      $('wangFollowPeople').innerHTML = people.slice(0, 12).map(name =>
+        '<a class="fp-item" href="javascript:;">' +
+          '<i class="fp-ava">' + name.charAt(0) + '</i>' +
+          '<span class="fp-name">' + name + '</span>' +
+        '</a>'
+      ).join('');
+      $('wangFollowPeople').style.display = 'flex';
+    }
   }).catch(e => {
     console.error(e);
     $('wangFollowList').style.display = 'none';

@@ -251,6 +251,28 @@
       .wang-mobile-shell { height: calc(100dvh - 40px); border-radius: 14px; }
       .wang-tabbar { bottom: 20px; }
     }
+  /* ==================== 发现页：推荐分类条 ==================== */
+    .wang-catbar {
+      position: sticky; top: 44px; z-index: 19;
+      display: flex; align-items: center;
+      height: 44px; padding: 0 16px;
+      background: #fff; border-bottom: 1px solid var(--wang-line);
+    }
+    .wang-cat-list {
+      flex: 1; display: flex; gap: 22px; align-items: center;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .wang-cat-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+    .wang-cat-item {
+      flex: 0 0 auto; font-size: 14px; color: var(--wang-text-2);
+      white-space: nowrap; cursor: pointer; transition: color .18s;
+    }
+    .wang-cat-item.active { color: var(--wang-text); font-weight: 700; }
+    .wang-cat-more { flex: 0 0 auto; margin-left: 10px; color: #999; font-size: 12px; }
+    .wang-cat-empty {
+      padding: 60px 24px; text-align: center;
+      color: #999; font-size: 13px; line-height: 1.8;
+    }
   </style>
 </head>
 <body>
@@ -272,6 +294,14 @@
     <img src="images/icons/search.svg" alt="搜索">
   </a>
 </header>
+
+<!-- ==================== 发现页：推荐分类条 ==================== -->
+<div class="wang-catbar" id="wangCatBar">
+  <div class="wang-cat-list" id="wangCatList">
+    <span class="wang-cat-item active" data-cat="推荐">推荐</span>
+  </div>
+  <span class="wang-cat-more">⌄</span>
+</div>
 
 <!-- ==================== 同城顶部：城市 + 子 Tab ==================== -->
 <div class="wang-local-head" id="wangLocalHead" style="display:none;">
@@ -341,6 +371,7 @@ function $(id) { return document.getElementById(id); }
 const $waterfall = $('wangWaterfall');
 const $localHead = $('wangLocalHead');
 const $subTabs = $('wangSubTabs');
+const $catBar = $('wangCatBar');
 
 /* ============ Mock 数据（旅游/穿搭/户外主题） ============ */
 const wangDiscoverMock = [
@@ -432,20 +463,36 @@ function wangRenderGrid(list, opts) {
 }
 
 /* ============ 发现 Tab（默认） ============ */
+let wangDiscoverAll = [];
+let wangCatCurrent = '推荐';
+
+function wangRenderDiscover() {
+  const list = wangDiscoverAll || [];
+  const filtered = wangCatCurrent === '推荐' ? list : list.filter(function(n) {
+    const name = (n.category && n.category.name) || n.category_name || n.category || '';
+    return name === wangCatCurrent;
+  });
+  $waterfall.innerHTML = '';
+  if (!filtered.length) {
+    $waterfall.innerHTML = '<div class="wang-cat-empty">「' + wangCatCurrent + '」分类暂无内容<br>换个分类看看吧～</div>';
+    return;
+  }
+  wangRenderGrid(filtered);
+}
+
 function wangShowDiscover() {
   $waterfall.innerHTML = '';
   $localHead.style.display = 'none';
+  $catBar.style.display = 'flex';
 
   wangFetch('/note/list?scope=discover&page=1&size=20').then(function(d) {
     const list = (d && d.data && (d.data.list || d.data.records)) || (d && d.data) || [];
-    if (Array.isArray(list) && list.length) {
-      wangRenderGrid(list);
-    } else {
-      wangRenderGrid(wangDiscoverMock);
-    }
+    wangDiscoverAll = (Array.isArray(list) && list.length) ? list : wangDiscoverMock;
+    wangRenderDiscover();
   }).catch(function(e) {
     console.warn('[wang] 发现接口失败，使用 mock', e);
-    wangRenderGrid(wangDiscoverMock);
+    wangDiscoverAll = wangDiscoverMock;
+    wangRenderDiscover();
   });
 }
 
@@ -584,6 +631,43 @@ document.querySelectorAll('.wang-topbar .top-tab').forEach(function(t) {
     requestAnimationFrame(tick);
   }
   tick();
+})();
+
+/* ============ 发现页分类条 ============ */
+(function wangInitCatBar() {
+  const $list = $('wangCatList');
+  if (!$list) return;
+
+  function wangPickCat(el, name) {
+    if (!el) return;
+    el.addEventListener('click', function() {
+      wangCatCurrent = name;
+      $list.querySelectorAll('.wang-cat-item').forEach(function(x) { x.classList.remove('active'); });
+      el.classList.add('active');
+      wangRenderDiscover();
+      const shell = document.querySelector('.wang-mobile-shell');
+      if (shell) shell.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  function wangAddCat(name) {
+    const el = document.createElement('span');
+    el.className = 'wang-cat-item';
+    el.textContent = name;
+    $list.appendChild(el);
+    wangPickCat(el, name);
+  }
+
+  wangPickCat($list.querySelector('.wang-cat-item'), '推荐');
+
+  wangFetch('/category/list').then(function(d) {
+    const cats = (d && d.data && (d.data.list || d.data)) || [];
+    const names = [];
+    if (Array.isArray(cats)) cats.forEach(function(c) { if (c && c.name) names.push(c.name); });
+    names.slice(0, 6).forEach(wangAddCat);
+  }).catch(function() {
+    ['穿搭', '美食', '旅行', '户外', '运动'].forEach(wangAddCat);
+  });
 })();
 
 /* ============ 初始化 ============ */
