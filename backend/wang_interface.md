@@ -492,3 +492,27 @@
 }
 ```
 - 修改时间：2026-12-06
+
+---
+### POST /api/admin/register （新增：管理员注册）
+- HTTP 方法：POST
+- 鉴权：需在请求头携带已登录管理员的 `Authorization: Bearer <token>`，且该账号 is_admin=1
+- 请求参数（body，JSON）：
+  - username：用户名，必填，示例 `"wang_admin02"`
+  - password：密码，必填，长度不少于 6 位，示例 `"abc123456"`
+  - nickname：昵称，可选，缺省同用户名，示例 `"运营管理员"`
+  - email：邮箱，可选，示例 `"ops@example.com"`
+- 请求示例：
+```json
+{ "username": "wang_admin02", "password": "abc123456", "nickname": "运营管理员", "email": "ops@example.com" }
+```
+- 响应格式（JSON）：
+```json
+{ "code": 0, "msg": "管理员创建成功", "data": { "id": 13 } }
+```
+- 失败示例：
+```json
+{ "code": 1, "msg": "用户名已存在", "data": null }
+```
+- 说明：创建的账号强制 is_admin=1，密码使用 bcryptjs 加密后存入 password_hash。
+- 修改时间：2026-12-06

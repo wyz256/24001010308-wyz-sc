@@ -42,9 +42,6 @@ function wangHtmlEscape(s) {
       document.getElementById('wangAdminInfo').textContent = '👤 ' + u.username;
     }
   } catch (e) { /* ignore */ }
-
-  // 默认进入笔记面板
-  switchPanel('note');
 })();
 
 /* ==================== 菜单切换 ==================== */
@@ -531,6 +528,66 @@ function renderRecentChart(list) {
   }, true);
 }
 
+/* ==================== 笔记导出 CSV ==================== */
+document.getElementById('noteExportBtn').addEventListener('click', function () {
+  var url = '/admin/note/list?page=1&size=9999';
+  if (noteState.keyword) url += '&keyword=' + encodeURIComponent(noteState.keyword);
+  wangFetch(url).then(function (d) {
+    var list = (d.data && (d.data.list || d.data.records)) || [];
+    if (!list.length) { alert('当前没有可导出的数据'); return; }
+    var rows = [['ID', '标题', '分类ID', '作者ID', '点赞', '收藏', '浏览', '创建时间'].join(',')];
+    list.forEach(function (n) {
+      rows.push([
+        n.id, wangCsvCell(n.title), n.category_id || '', n.author_id || '',
+        n.likes || 0, n.favorites || 0, n.views || 0, wangCsvCell(n.create_time)
+      ].join(','));
+    });
+    // 加 BOM 防止 Excel 中文乱码
+    var csv = '\uFEFF' + rows.join('\r\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'wang_notes_' + Date.now() + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+  }).catch(function () { alert('导出失败'); });
+});
+
+function wangCsvCell(v) {
+  if (v == null) return '';
+  var s = String(v).replace(/"/g, '""');
+  if (/[",\r\n]/.test(s)) s = '"' + s + '"';
+  return s;
+}
+
+/* ==================== 注册管理员 ==================== */
+document.getElementById('userAdminBtn').addEventListener('click', function () {
+  var html =
+    '<div class="form-row"><label>用户名</label><input id="f_admin_name"></div>' +
+    '<div class="form-row"><label>密码（至少 6 位）</label><input id="f_admin_pwd" type="password"></div>' +
+    '<div class="form-row"><label>昵称</label><input id="f_admin_nick"></div>' +
+    '<div class="form-row"><label>邮箱</label><input id="f_admin_email"></div>';
+
+  wangModal.show('注册管理员', html, '注册', function () {
+    var body = {
+      username: document.getElementById('f_admin_name').value.trim(),
+      password: document.getElementById('f_admin_pwd').value,
+      nickname: document.getElementById('f_admin_nick').value.trim(),
+      email: document.getElementById('f_admin_email').value.trim()
+    };
+    if (!body.username) { wangModal.msg('用户名不能为空'); return; }
+    if (!body.password || body.password.length < 6) { wangModal.msg('密码至少 6 位'); return; }
+    wangFetch('/admin/register', { method: 'POST', body: JSON.stringify(body) })
+      .then(function (d) {
+        if (d.code === 0) { wangModal.hide(); wangUserCache = null; loadUserList(); }
+        else wangModal.msg(d.msg || '注册失败');
+      })
+      .catch(function () { wangModal.msg('请求失败'); });
+  });
+});
+
 /* ==================== 通用分页渲染 ==================== */
 function renderPager(id, page, size, total, onPage) {
   var box = document.getElementById(id);
@@ -548,3 +605,6 @@ function renderPager(id, page, size, total, onPage) {
     };
   });
 }
+
+/* ==================== 启动默认面板（置于末尾，确保状态变量已初始化） ==================== */
+if (localStorage.getItem('wang_token')) switchPanel('note');

@@ -59,6 +59,9 @@ wangAdminRoute.post('/category/add', wangAdminController.categoryAdd);
 wangAdminRoute.put('/category/update', wangAdminController.categoryUpdate);
 wangAdminRoute.delete('/category/delete', wangAdminController.categoryDelete);
 
+// 管理员注册（仅已登录管理员可调用）
+wangAdminRoute.post('/register', wangAdminController.adminRegister);
+
 // 用户管理
 wangAdminRoute.get('/user/list', wangAdminController.userList);
 wangAdminRoute.post('/user/add', wangAdminController.userAdd);

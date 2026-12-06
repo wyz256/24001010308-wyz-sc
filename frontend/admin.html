@@ -68,6 +68,11 @@
       font-size: 14px; font-weight: 600; border: none; cursor: pointer; transition: background 0.18s;
     }
     .admin-btn-primary:hover { background: var(--wang-red-dark); }
+    .admin-btn-ghost {
+      height: 36px; padding: 0 16px; border-radius: 6px; background: #fff; color: #606266;
+      border: 1px solid #dcdfe6; font-size: 14px; cursor: pointer; transition: all 0.18s;
+    }
+    .admin-btn-ghost:hover { border-color: var(--wang-red); color: var(--wang-red); }
 
     /* ================= 表格 ================= */
     .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -197,6 +202,7 @@
           <input type="text" id="noteKeyword" placeholder="关键词搜索">
         </div>
         <button class="admin-btn-primary" id="noteAddBtn">+ 新增笔记</button>
+        <button class="admin-btn-ghost" id="noteExportBtn">导出 CSV</button>
       </div>
       <table class="admin-table">
         <thead>
@@ -248,6 +254,7 @@
           <input type="text" id="userKeyword" placeholder="关键词搜索">
         </div>
         <button class="admin-btn-primary" id="userAddBtn">+ 新增用户</button>
+        <button class="admin-btn-ghost" id="userAdminBtn">注册管理员</button>
       </div>
       <table class="admin-table">
         <thead>

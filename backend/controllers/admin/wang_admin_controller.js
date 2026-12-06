@@ -175,6 +175,24 @@ const wangAdminController = {
     } catch (e) { return wangRes.fail(res, e.message); }
   },
 
+  // ==================== 管理员注册（需已登录管理员） ====================
+  async adminRegister(req, res) {
+    try {
+      const { username, password, nickname, email } = req.body || {};
+      if (!username || !password) return wangRes.fail(res, '用户名和密码必填');
+      if (password.length < 6) return wangRes.fail(res, '密码长度不能少于 6 位');
+      const [exist] = await wangPool.query('SELECT id FROM wang_user WHERE username = ?', [username]);
+      if (exist.length) return wangRes.fail(res, '用户名已存在');
+      const hash = wangBcrypt.hash(password);
+      const [r] = await wangPool.query(
+        `INSERT INTO wang_user (username, password_hash, nickname, email, is_admin)
+         VALUES (?, ?, ?, ?, 1)`,
+        [username, hash, nickname || username, email || null]
+      );
+      return wangRes.ok(res, { id: r.insertId }, '管理员创建成功');
+    } catch (e) { return wangRes.fail(res, e.message); }
+  },
+
   // ==================== 仪表盘 ====================
   async statOverview(req, res) {
     try {
