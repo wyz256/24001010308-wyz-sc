@@ -113,7 +113,7 @@
       <a href="search.html" aria-label="搜索">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </a>
-      <a href="javascript:;" onclick="alert('发起聊天')" aria-label="加号">
+      <a href="javascript:;" onclick="wangAlert('发起聊天')" aria-label="加号">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </a>
     </div>
@@ -121,19 +121,19 @@
 
   <!-- 三大分类 -->
   <div class="wang-cats">
-    <div class="cat" onclick="alert('赞和收藏')">
+    <div class="cat" onclick="wangAlert('赞和收藏')">
       <div class="box pink">
         <svg viewBox="0 0 24 24" fill="#FF4D6A"><path d="M12 21s-7.5-4.7-10-9.3C.5 8.3 2.3 4.7 5.8 4.3c1.9-.2 3.6.9 4.2 2.2C10.6 5.2 12.3 4.1 14.2 4.3c3.5.4 5.3 4 3.8 7.4C19.5 16.3 12 21 12 21z"/></svg>
       </div>
       <div class="label">赞和收藏</div>
     </div>
-    <div class="cat" onclick="alert('新增关注')">
+    <div class="cat" onclick="wangAlert('新增关注')">
       <div class="box blue">
         <svg viewBox="0 0 24 24" fill="#2E7BFF"><circle cx="12" cy="8" r="4.2"/><path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6v1H4z"/></svg>
       </div>
       <div class="label">新增关注</div>
     </div>
-    <div class="cat" onclick="alert('评论和@')">
+    <div class="cat" onclick="wangAlert('评论和@')">
       <div class="box green">
         <svg viewBox="0 0 24 24" fill="#27C26A"><path d="M12 3C6.9 3 3 6.4 3 10.6c0 2.4 1.3 4.5 3.4 5.9L6 21l4.2-2.2c.6.1 1.2.2 1.8.2 5.1 0 9-3.4 9-7.7S17.1 3 12 3z"/></svg>
       </div>
@@ -143,7 +143,7 @@
 
   <!-- 消息列表 -->
   <div class="wang-msgs">
-    <div class="wang-msg" onclick="alert('活动消息')">
+    <div class="wang-msg" onclick="wangAlert('活动消息')">
       <div class="ico">
         <svg viewBox="0 0 24 24" fill="#fff"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H8l-4 4V5a1 1 0 0 1 1-1z"/></svg>
       </div>
@@ -153,7 +153,7 @@
       </div>
     </div>
 
-    <div class="wang-msg" onclick="alert('系统消息')">
+    <div class="wang-msg" onclick="wangAlert('系统消息')">
       <div class="ico">
         <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 16h15L18 12.5V9a6 6 0 0 0-6-6zm0 18a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 21z"/></svg>
       </div>
@@ -175,7 +175,7 @@
       <span>市集</span>
     </a>
     <div class="publish-wrap">
-      <a href="javascript:;" class="publish-btn" onclick="alert('发布笔记')">
+      <a href="javascript:;" class="publish-btn" onclick="wangAlert('发布笔记')">
         <img src="images/icons/tab-publish.svg" style="width:54px;height:54px;">
       </a>
     </div>
@@ -191,5 +191,6 @@
   </nav>
 
 </div>
+  <script src="js/wang_ui.js"></script>
 </body>
 </html>

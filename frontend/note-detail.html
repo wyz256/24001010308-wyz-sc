@@ -171,7 +171,7 @@
       //   if (history.length > 1) history.back();
       //   else location.href = 'index.html';
       // });
-      document.getElementById('ndShareBtn').addEventListener('click', () => alert('分享链接已复制'));
+      document.getElementById('ndShareBtn').addEventListener('click', () => wangAlert('分享链接已复制'));
 
       // ===== 解析图片 =====
       function wangParseImages(data) {
@@ -287,7 +287,7 @@
         tagSet.forEach(label => {
           const s = document.createElement('span');
           s.textContent = label;
-          s.addEventListener('click', () => alert('点击话题：' + label));
+          s.addEventListener('click', () => wangAlert('点击话题：' + label));
           ht.appendChild(s);
         });
 
@@ -350,5 +350,6 @@
     })();
   </script>
   </div><!-- /.wang-mobile-shell -->
+  <script src="js/wang_ui.js"></script>
 </body>
 </html>
