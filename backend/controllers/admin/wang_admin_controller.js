@@ -67,8 +67,20 @@ const wangAdminController = {
   // ==================== 分类 CRUD ====================
   async categoryList(req, res) {
     try {
-      const [list] = await wangPool.query('SELECT * FROM wang_category ORDER BY sort ASC, id ASC');
-      return wangRes.ok(res, { list });
+      let { page = 1, size = 10, keyword = '' } = req.query;
+      page = Math.max(1, parseInt(page, 10) || 1);
+      size = Math.min(1000, Math.max(1, parseInt(size, 10) || 10));
+      const offset = (page - 1) * size;
+      let where = '';
+      const params = [];
+      if (keyword) { where = ' WHERE name LIKE ? '; params.push('%' + keyword + '%'); }
+      const [cnt] = await wangPool.query('SELECT COUNT(*) AS total FROM wang_category' + where, params);
+      const total = cnt[0] ? cnt[0].total : 0;
+      const [list] = await wangPool.query(
+        'SELECT * FROM wang_category' + where + ' ORDER BY sort ASC, id ASC LIMIT ? OFFSET ?',
+        params.concat([size, offset])
+      );
+      return wangRes.ok(res, { list, total, page, size });
     } catch (e) { return wangRes.fail(res, e.message); }
   },
   async categoryAdd(req, res) {

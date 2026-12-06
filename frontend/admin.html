@@ -220,7 +220,9 @@
     <section class="admin-panel" id="panel-category">
       <div class="admin-panel-title"><i class="wang_icon wang_icon_sort"></i>分类管理</div>
       <div class="admin-toolbar">
-        <div></div>
+        <div class="admin-search">
+          <input type="text" id="catKeyword" placeholder="关键词搜索">
+        </div>
         <button class="admin-btn-primary" id="catAddBtn">+ 新增分类</button>
       </div>
       <table class="admin-table">
@@ -235,6 +237,7 @@
         </thead>
         <tbody id="catTbody"></tbody>
       </table>
+      <div class="admin-pager" id="catPager"></div>
     </section>
 
     <!-- 用户管理 -->

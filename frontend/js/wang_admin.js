@@ -258,12 +258,24 @@ function openNoteModal(id) {
 }
 
 /* ==================== 分类管理 ==================== */
+var catState = { page: 1, size: 10, keyword: '' };
+
 document.getElementById('catAddBtn').addEventListener('click', function () { openCategoryModal(); });
+document.getElementById('catKeyword').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { catState.keyword = e.target.value.trim(); catState.page = 1; loadCategoryList(); }
+});
 
 function loadCategoryList() {
-  wangFetch('/admin/category/list?size=999').then(function (d) {
-    var list = (d.data && (d.data.list || d.data.records || d.data)) || [];
+  var url = '/admin/category/list?page=' + catState.page + '&size=' + catState.size;
+  if (catState.keyword) url += '&keyword=' + encodeURIComponent(catState.keyword);
+  wangFetch(url).then(function (d) {
+    var data = d.data || {};
+    var list = data.list || data.records || [];
+    var total = data.total || 0;
     renderCategoryTable(list);
+    renderPager('catPager', catState.page, catState.size, total, function (p) {
+      catState.page = p; loadCategoryList();
+    });
   }).catch(function () { renderCategoryTable([]); });
 }
 
