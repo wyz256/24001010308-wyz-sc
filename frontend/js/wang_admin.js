@@ -49,6 +49,10 @@ document.getElementById('wangMenu').addEventListener('click', function (e) {
   var li = e.target.closest('li');
   if (!li) return;
   var name = li.getAttribute('data-panel');
+  if (name === 'front') {
+    location.href = 'index.html';
+    return;
+  }
   if (name === 'logout') {
     localStorage.removeItem('wang_token');
     localStorage.removeItem('wang_user');
