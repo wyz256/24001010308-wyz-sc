@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>小红书 · 关注</title>
+  <link rel="stylesheet" href="css/wang_common.css">
+  <link rel="stylesheet" href="css/wang_iconfont.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: #EDEDED;
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #222;
+    }
+    body { display: flex; justify-content: center; min-height: 100dvh; }
+
+    /* 手机容器 */
+    .wang-shell {
+      width: 390px; max-width: 100vw; min-height: 100dvh;
+      background: #fff; position: relative;
+      overflow-y: auto; overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 80px;
+    }
+    @media (min-width: 420px) {
+      body { padding: 20px 0; }
+      .wang-shell { border-radius: 14px; box-shadow: 0 0 20px rgba(0,0,0,0.08); min-height: calc(100dvh - 40px); overflow-y: auto; }
+    }
+
+    /* 顶部栏 */
+    .wang-top {
+      position: sticky; top: 0; z-index: 20; background: #fff;
+      display: flex; align-items: center; height: 48px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .wang-top .back {
+      width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #333;
+    }
+    .wang-top .tabs { flex: 1; display: flex; justify-content: center; gap: 24px; }
+    .wang-top .tab {
+      font-size: 15px; color: #666; font-weight: 500;
+      padding: 6px 2px; position: relative; cursor: pointer; text-decoration: none;
+    }
+    .wang-top .tab.active { color: #222; font-weight: 700; font-size: 16px; }
+    .wang-top .tab.active::after {
+      content: ''; position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
+      width: 22px; height: 3px; background: #FF2442; border-radius: 2px;
+    }
+    .wang-top .search {
+      width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #333; text-decoration: none;
+    }
+    .wang-top .search .wang_icon { width: 20px; height: 20px; }
+    .wang-top .back .wang_icon { width: 20px; height: 20px; }
+
+    /* 瀑布流 */
+    .wang-follow-list { column-count: 2; column-gap: 10px; padding: 10px; }
+    .wang-follow-item { break-inside: avoid; margin-bottom: 10px; }
+    .wang-follow-card {
+      background: #fff; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06); display: block;
+      cursor: pointer; text-decoration: none;
+      transition: transform 0.15s;
+    }
+    .wang-follow-card:active { transform: scale(0.98); }
+    .wang-follow-card .cover {
+      width: 100%; display: block; object-fit: cover; background: #f0f0f0;
+    }
+    .wang-follow-card .body { padding: 8px 10px 10px; }
+    .wang-follow-card .title {
+      font-size: 14px; font-weight: 600; color: #222; line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .wang-follow-card .foot {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 8px;
+    }
+    .wang-follow-card .author {
+      display: flex; align-items: center; gap: 4px; overflow: hidden;
+    }
+    .wang-follow-card .author img {
+      width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+    }
+    .wang-follow-card .author .name {
+      font-size: 12px; color: #888; max-width: 60px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .wang-follow-card .like {
+      display: flex; align-items: center; gap: 2px; font-size: 12px; color: #999; flex-shrink: 0;
+    }
+    .wang-follow-card .like .heart { width: 14px; height: 14px; }
+
+    /* 空状态 */
+    .wang-empty-follow {
+      text-align: center; padding: 80px 20px 40px; color: #aaa;
+    }
+    .wang-empty-follow .empty-ico {
+      width: 60px; height: 60px; margin: 0 auto 12px;
+      background: #f5f5f5; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wang-empty-follow p { font-size: 14px; }
+
+    /* 底部 TabBar */
+    .wang-tabbar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 390px; max-width: 100vw; height: 58px;
+      background: #fff; display: flex;
+      box-shadow: 0 -1px 6px rgba(0,0,0,0.06); z-index: 100;
+    }
+    .wang-tabbar > a {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 11px; color: #999; text-decoration: none; position: relative;
+    }
+    .wang-tabbar > a.active { color: #FF2442; }
+    .wang-tabbar .tab-icon { width: 22px; height: 22px; }
+    .wang-tabbar .publish-wrap { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+    .wang-tabbar .publish-btn {
+      position: absolute; top: -16px; width: 56px; height: 56px;
+    }
+    .wang-tabbar .badge {
+      position: absolute; top: -4px; right: calc(50% - 28px);
+      min-width: 16px; height: 16px; background: #FF2442; color: #fff;
+      font-size: 10px; border-radius: 8px; line-height: 16px; padding: 0 4px; text-align: center; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+<div class="wang-shell">
+
+  <!-- 顶部栏：关注/发现/同城 三 Tab -->
+  <div class="wang-top">
+    <a class="back" href="index.html">
+      <i class="wang_icon wang_icon_back"></i>
+    </a>
+    <div class="tabs">
+      <a class="tab active" href="follow.html">关注</a>
+      <a class="tab" href="index.html">发现</a>
+      <a class="tab" href="local.html">同城</a>
+    </div>
+    <a class="search" href="search.html">
+      <i class="wang_icon wang_icon_search"></i>
+    </a>
+  </div>
+
+  <!-- 瀑布流：关注的人发的笔记 -->
+  <main class="wang-follow-list" id="wangFollowList"></main>
+
+  <!-- 空状态（当数据加载后替换）-->
+  <div class="wang-empty-follow" id="wangEmptyFollow" style="display:none;">
+    <div class="empty-ico">👥</div>
+    <p>暂时没有关注的人发笔记<br>去发现页看看吧～</p>
+  </div>
+
+  <!-- 底部 TabBar -->
+  <nav class="wang-tabbar">
+    <a href="follow.html" class="active">
+      <img class="tab-icon" src="images/icons/tab-home-active.svg">
+      <span>首页</span>
+    </a>
+    <a href="market.html">
+      <img class="tab-icon" src="images/icons/tab-market.svg">
+      <span>市集</span>
+    </a>
+    <div class="publish-wrap">
+      <a href="javascript:;" class="publish-btn" onclick="alert('发布笔记功能')">
+        <img src="images/icons/tab-publish.svg">
+      </a>
+    </div>
+    <a href="message.html">
+      <img class="tab-icon" src="images/icons/tab-message.svg">
+      <span>消息</span>
+      <span class="badge">26</span>
+    </a>
+    <a href="profile.html">
+      <img class="tab-icon" src="images/icons/tab-me.svg">
+      <span>我</span>
+    </a>
+  </nav>
+
+</div><!-- /.wang-shell -->
+
+<script>
+/**
+ * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash
+ * 说明：follow.html - 关注页，瀑布流展示关注的人的笔记。
+ *       未登录时显示空状态提示去发现页；登录后展示笔记。
+ */
+(function () {
+  const wangBase = 'http://localhost:9308/api';
+  function wangFetch(url, opts) {
+    opts = opts || {};
+    const headers = { 'Content-Type': 'application/json' };
+    const t = localStorage.getItem('wang_token');
+    if (t) headers['Authorization'] = 'Bearer ' + t;
+    const body = (opts.body !== undefined && opts.body !== null && typeof opts.body === 'object')
+      ? JSON.stringify(opts.body) : opts.body;
+    return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers, method: opts.method || 'GET', body: body })
+      .then(r => r.json())
+      .then(d => { console.log('[wang]', url, d); return d; })
+      .catch(e => { console.error('[wang]', url, e); throw e; });
+  }
+
+  const $ = id => document.getElementById(id);
+
+  // 登录状态检测
+  const token = localStorage.getItem('wang_token');
+  if (!token) {
+    // 未登录 → 显示空状态
+    $('wangFollowList').style.display = 'none';
+    $('wangEmptyFollow').style.display = 'block';
+    $('wangEmptyFollow').innerHTML = `
+      <div class="empty-ico">🔒</div>
+      <p style="margin-bottom:14px;">登录后查看关注动态</p>
+      <a href="login.html" class="wang-btn" style="display:inline-block;padding:8px 28px;background:#FF2442;color:#fff;border-radius:999px;font-size:14px;text-decoration:none;">立即登录</a>
+    `;
+    return;
+  }
+
+  // 已登录 → scope=follow 返回高赞精选笔记（和发现/同城完全不同的数据源）
+  wangFetch('/note/list?scope=follow&page=1&size=20').then(d => {
+    if (!d || d.code !== 0 || !d.data || !d.data.list) {
+      $('wangFollowList').style.display = 'none';
+      $('wangEmptyFollow').style.display = 'block';
+      return;
+    }
+    const list = d.data.list;
+    if (list.length === 0) {
+      $('wangFollowList').style.display = 'none';
+      $('wangEmptyFollow').style.display = 'block';
+      return;
+    }
+    const html = list.map(n => {
+      const imgPath = (n.cover_image || '').trim();
+      return `
+        <div class="wang-follow-item">
+          <a class="wang-follow-card" href="note-detail.html?id=${n.id}">
+            <img class="cover" src="${imgPath}" alt="" loading="lazy"
+                 style="aspect-ratio:${ (n.id % 3 === 0 ? '4/5' : n.id % 2 === 0 ? '3/4' : '1/1') };"
+                 onerror="this.style.background='#eee'">
+            <div class="body">
+              <div class="title">${n.title || ''}</div>
+              <div class="foot">
+                <div class="author">
+                  <img src="images/icons/avatar_default.svg" onerror="this.style.display='none'">
+                  <span class="name">${(n.author && n.author.nickname) || '小红书用户'}</span>
+                </div>
+                <div class="like">
+                  <svg class="heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/></svg>
+                  <span>${n.likes || 0}</span>
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
+      `;
+    }).join('');
+    $('wangFollowList').innerHTML = html;
+  }).catch(e => {
+    console.error(e);
+    $('wangFollowList').style.display = 'none';
+    $('wangEmptyFollow').style.display = 'block';
+  });
+})();
+</script>
+</body>
+</html>

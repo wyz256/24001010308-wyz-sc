@@ -235,9 +235,9 @@
     <img src="images/icons/icon-menu.svg" alt="返回">
   </a>
   <div class="tab-group">
-    <div class="top-tab" data-top="follow">关注</div>
-    <div class="top-tab active" data-top="discover">发现</div>
-    <div class="top-tab" data-top="local">同城</div>
+    <a class="top-tab" href="follow.html">关注</a>
+    <a class="top-tab active" href="index.html">发现</a>
+    <a class="top-tab" href="local.html">同城</a>
   </div>
   <a class="top-right" href="search.html" title="搜索">
     <img src="images/icons/search.svg" alt="搜索">
@@ -260,11 +260,11 @@
 <!-- ==================== 底部 TabBar（5 格 + 大红圆居中 + 消息 badge） ==================== -->
 <nav class="wang-tabbar">
   <a href="index.html" class="active">
-    <img class="wang-tab-icon" src="images/icons/home-active.svg" alt="首页">
+    <img class="wang-tab-icon" src="images/icons/tab-home-active.svg" alt="首页">
     <span>首页</span>
   </a>
   <a href="market.html">
-    <img class="wang-tab-icon" src="images/icons/shopping-bag.svg" alt="市集">
+    <img class="wang-tab-icon" src="images/icons/tab-market.svg" alt="市集">
     <span>市集</span>
   </a>
   <div class="tab-publish-wrap">
@@ -273,12 +273,12 @@
     </a>
   </div>
   <a href="message.html">
-    <img class="wang-tab-icon" src="images/icons/message-circle.svg" alt="消息">
+    <img class="wang-tab-icon" src="images/icons/tab-message.svg" alt="消息">
     <span>消息</span>
     <span class="wang-tab-badge">26</span>
   </a>
   <a href="profile.html">
-    <img class="wang-tab-icon" src="images/icons/user.svg" alt="我">
+    <img class="wang-tab-icon" src="images/icons/tab-me.svg" alt="我">
     <span>我</span>
   </a>
 </nav>
@@ -411,7 +411,7 @@ function wangShowDiscover() {
   $waterfall.innerHTML = '';
   $localHead.style.display = 'none';
 
-  wangFetch('/note/list?page=1&size=20').then(function(d) {
+  wangFetch('/note/list?scope=discover&page=1&size=20').then(function(d) {
     const list = (d && d.data && (d.data.list || d.data.records)) || (d && d.data) || [];
     if (Array.isArray(list) && list.length) {
       wangRenderGrid(list);

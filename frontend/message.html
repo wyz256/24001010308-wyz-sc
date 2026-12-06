@@ -1,146 +1,195 @@
-<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash -->
 <!DOCTYPE html>
+<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <title>消息</title>
+  <title>小红书 · 消息</title>
   <link rel="stylesheet" href="css/wang_common.css">
   <link rel="stylesheet" href="css/wang_iconfont.css">
   <style>
-    /* ===== 通用 ===== */
-    :root { --wang-red:#FF2442; --wang-bg:#F7F7F7; --wang-line:#EEE; --wang-text:#222; --wang-text-2:#666; --wang-text-3:#999; }
-    .wang-mobile-shell { padding-bottom: 80px; }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { background: #EDEDED; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #222; }
+    body { display: flex; justify-content: center; min-height: 100vh; }
 
-    /* ===== 顶部标题栏 ===== */
-    .wang-msg-header { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; z-index:20; }
-    .wang-msg-header .back-btn { width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-size:20px; color:#222; cursor:pointer; }
-    .wang-msg-header h1 { font-size:17px; font-weight:600; margin:0; position:absolute; left:50%; transform:translateX(-50%); }
-    .wang-msg-header .actions { display:flex; gap:18px; align-items:center; }
-    .wang-msg-header .actions img { width:22px; height:22px; cursor:pointer; }
+    .wang-shell {
+      width: 390px; max-width: 100vw; min-height: 100vh;
+      background: #fff; position: relative; padding-bottom: 70px;
+    }
+    @media (min-width: 420px) {
+      body { padding: 20px 0; }
+      .wang-shell { border-radius: 16px; overflow: hidden; min-height: calc(100vh - 40px); }
+    }
 
-    /* ===== 三色圆入口 ===== */
-    .msg-top { display:flex; gap:28px; padding:22px 16px; background:#fff; border-bottom:1px solid #eee; justify-content:space-around; }
-    .msg-item { text-align:center; }
-    .msg-circle { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; margin:0 auto 8px; }
-    .msg-lbl { font-size:12px; color:#666; }
+    /* 顶部标题栏：居中"消息" + 右侧搜索/加号 */
+    .wang-topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: #fff; height: 48px; padding: 0 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .wang-topbar .side { width: 60px; display: flex; align-items: center; gap: 16px; }
+    .wang-topbar .side.right { justify-content: flex-end; }
+    .wang-topbar .title { font-size: 17px; font-weight: 700; color: #222; }
+    .wang-topbar .side a {
+      width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+      text-decoration: none; color: #333;
+    }
 
-    /* ===== 消息列表 ===== */
-    .msg-list { background:#fff; padding-top:6px; }
-    .msg-row { display:flex; gap:12px; padding:14px 16px; border-bottom:1px solid #f5f5f5; align-items:flex-start; }
-    .msg-row .msg-ico { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
-    .msg-body { flex:1; min-width:0; }
-    .msg-title { font-size:14px; font-weight:600; color:#222; }
-    .msg-desc { font-size:13px; color:#666; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .msg-right { text-align:right; flex-shrink:0; display:flex; flex-direction:column; align-items:flex-end; }
-    .msg-time { font-size:11px; color:#999; }
-    .msg-badge { display:inline-block; min-width:18px; height:18px; border-radius:9px; background:var(--wang-red); color:#fff; font-size:10px; line-height:18px; padding:0 5px; margin-top:6px; text-align:center; }
-    .msg-end { text-align:center; padding:30px 20px; font-size:13px; color:#ccc; }
+    /* 三大分类入口 */
+    .wang-cats {
+      display: flex; justify-content: space-around;
+      padding: 16px 20px 22px;
+    }
+    .wang-cats .cat {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      cursor: pointer; width: 72px;
+    }
+    .wang-cats .cat .box {
+      width: 54px; height: 54px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wang-cats .cat .box svg { width: 28px; height: 28px; }
+    .wang-cats .cat .box.pink { background: #FFEBEF; }
+    .wang-cats .cat .box.blue { background: #E7F0FF; }
+    .wang-cats .cat .box.green { background: #E5F8EC; }
+    .wang-cats .cat .label { font-size: 13px; color: #333; }
 
-    /* ===== TabBar 覆盖（5 格 flex 等分，固定 390px 居中）===== */
-    .wang-tabbar { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:390px; max-width:100vw; height:58px; background:#fff; display:flex; box-shadow:0 -1px 6px rgba(0,0,0,0.06); padding-bottom:env(safe-area-inset-bottom); z-index:100; overflow:visible; }
-    .wang-tabbar > a { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:11px; color:#999; position:relative; text-decoration:none; }
-    .wang-tabbar > a.active { color:var(--wang-red); }
-    .wang-tab-icon { width:22px; height:22px; display:block; object-fit:contain; }
-    /* ✅ 中间 publish 格也 flex:1，5 格精确等分 */
-    .wang-tabbar > .tab-publish-wrap { flex:1; position:relative; display:flex; align-items:center; justify-content:center; }
-    .wang-tabbar .tab-publish { position:absolute; top:-18px; left:50%; transform:translateX(-50%); width:56px; height:56px; z-index:101; }
-    .tab-publish img { width:56px; height:56px; display:block; }
-    .wang-tab-badge { position:absolute; top:-4px; right:calc(50% - 28px); min-width:16px; height:16px; background:var(--wang-red); color:#fff; font-size:10px; border-radius:8px; line-height:16px; padding:0 4px; text-align:center; }
+    /* 消息列表 */
+    .wang-msgs { padding: 4px 16px 0; }
+    .wang-msg {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 0; cursor: pointer;
+    }
+    .wang-msg .ico {
+      width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #4A9BFF, #2E7BFF);
+    }
+    .wang-msg .ico svg { width: 24px; height: 24px; }
+    .wang-msg .body { flex: 1; min-width: 0; }
+    .wang-msg .row1 { display: flex; align-items: baseline; justify-content: space-between; }
+    .wang-msg .row1 .name { font-size: 15px; font-weight: 600; color: #222; }
+    .wang-msg .row1 .time { font-size: 11px; color: #bbb; }
+    .wang-msg .row2 { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+    .wang-msg .row2 .desc {
+      font-size: 13px; color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-right: 8px;
+    }
+    .wang-msg .row2 .badge {
+      min-width: 18px; height: 18px; background: #FF2442; color: #fff;
+      font-size: 11px; border-radius: 9px; line-height: 18px; padding: 0 5px;
+      text-align: center; font-weight: 600; flex-shrink: 0;
+    }
+
+    /* 底部 TabBar */
+    .wang-tabbar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 390px; max-width: 100vw; height: 58px; background: #fff;
+      display: flex; align-items: center; box-shadow: 0 -1px 6px rgba(0,0,0,0.06); z-index: 100;
+    }
+    .wang-tabbar > a {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 11px; color: #888; text-decoration: none; position: relative;
+    }
+    .wang-tabbar > a.active { color: #222; font-weight: 700; }
+    .wang-tabbar .tab-icon { width: 22px; height: 22px; }
+    .wang-tabbar .publish-wrap { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+    .wang-tabbar .publish-btn { position: absolute; top: -16px; width: 54px; height: 54px; }
+    .wang-tabbar .badge {
+      position: absolute; top: -3px; right: calc(50% - 26px);
+      min-width: 15px; height: 15px; background: #FF2442; color: #fff;
+      font-size: 9px; border-radius: 8px; line-height: 15px; padding: 0 4px; text-align: center; font-weight: 600;
+    }
   </style>
 </head>
 <body>
-  <div class="wang-mobile-shell">
+<div class="wang-shell">
 
-  <!-- ◀ 返回 + 消息（居中） + 🔍 + ➕ -->
-  <header class="wang-msg-header">
-    <a class="back-btn" href="javascript:;" onclick="history.back()">◀</a>
-    <h1>消息</h1>
-    <div class="actions">
-      <img src="images/icons/search.svg" alt="搜索" id="searchBtn">
-      <img src="images/icons/icon-plus.svg" alt="添加" id="addBtn">
+  <!-- 顶部标题栏 -->
+  <div class="wang-topbar">
+    <div class="side"></div>
+    <div class="title">消息</div>
+    <div class="side right">
+      <a href="search.html" aria-label="搜索">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </a>
+      <a href="javascript:;" onclick="alert('发起聊天')" aria-label="加号">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </a>
     </div>
-  </header>
+  </div>
 
-  <!-- 三色圆入口 -->
-  <div class="msg-top">
-    <div class="msg-item">
-      <div class="msg-circle" style="background:#FFF0F3;color:#FF2442;">❤️</div>
-      <div class="msg-lbl">赞和收藏</div>
+  <!-- 三大分类 -->
+  <div class="wang-cats">
+    <div class="cat" onclick="alert('赞和收藏')">
+      <div class="box pink">
+        <svg viewBox="0 0 24 24" fill="#FF4D6A"><path d="M12 21s-7.5-4.7-10-9.3C.5 8.3 2.3 4.7 5.8 4.3c1.9-.2 3.6.9 4.2 2.2C10.6 5.2 12.3 4.1 14.2 4.3c3.5.4 5.3 4 3.8 7.4C19.5 16.3 12 21 12 21z"/></svg>
+      </div>
+      <div class="label">赞和收藏</div>
     </div>
-    <div class="msg-item">
-      <div class="msg-circle" style="background:#E8F4FF;color:#3B9EFF;">👤</div>
-      <div class="msg-lbl">新增关注</div>
+    <div class="cat" onclick="alert('新增关注')">
+      <div class="box blue">
+        <svg viewBox="0 0 24 24" fill="#2E7BFF"><circle cx="12" cy="8" r="4.2"/><path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6v1H4z"/></svg>
+      </div>
+      <div class="label">新增关注</div>
     </div>
-    <div class="msg-item">
-      <div class="msg-circle" style="background:#E8F8ED;color:#40B878;">💬</div>
-      <div class="msg-lbl">评论和@</div>
+    <div class="cat" onclick="alert('评论和@')">
+      <div class="box green">
+        <svg viewBox="0 0 24 24" fill="#27C26A"><path d="M12 3C6.9 3 3 6.4 3 10.6c0 2.4 1.3 4.5 3.4 5.9L6 21l4.2-2.2c.6.1 1.2.2 1.8.2 5.1 0 9-3.4 9-7.7S17.1 3 12 3z"/></svg>
+      </div>
+      <div class="label">评论和@</div>
     </div>
   </div>
 
   <!-- 消息列表 -->
-  <div class="msg-list">
-    <div class="msg-row wang-fade-up">
-      <div class="msg-ico" style="background:#E8F4FF;color:#3B9EFF;">🎉</div>
-      <div class="msg-body">
-        <div class="msg-title">国庆自驾活动</div>
-        <div class="msg-desc">318川藏线自驾招募中！赶紧报名，找到你的旅行搭子</div>
+  <div class="wang-msgs">
+    <div class="wang-msg" onclick="alert('活动消息')">
+      <div class="ico">
+        <svg viewBox="0 0 24 24" fill="#fff"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H8l-4 4V5a1 1 0 0 1 1-1z"/></svg>
       </div>
-      <div class="msg-right">
-        <div class="msg-time">10-01 05:22</div>
-        <div class="msg-badge">22</div>
+      <div class="body">
+        <div class="row1"><span class="name">活动消息</span><span class="time">10-28 10:05</span></div>
+        <div class="row2"><span class="desc">马路寻鸭启事开始，找到解锁隐藏惊喜！</span><span class="badge">22</span></div>
       </div>
     </div>
-    <div class="msg-row wang-fade-up" style="animation-delay:60ms;">
-      <div class="msg-ico" style="background:#FFF7E0;color:#F59E0B;">🔔</div>
-      <div class="msg-body">
-        <div class="msg-title">系统通知</div>
-        <div class="msg-desc">户外安全知识讲座开始报名，点击了解详情</div>
+
+    <div class="wang-msg" onclick="alert('系统消息')">
+      <div class="ico">
+        <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 16h15L18 12.5V9a6 6 0 0 0-6-6zm0 18a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 21z"/></svg>
       </div>
-      <div class="msg-right">
-        <div class="msg-time">09-28 20:36</div>
-        <div class="msg-badge">4</div>
+      <div class="body">
+        <div class="row1"><span class="name">系统消息</span><span class="time">05-19 20:36</span></div>
+        <div class="row2"><span class="desc">来和我们聊聊购物吧</span><span class="badge">4</span></div>
       </div>
     </div>
   </div>
-  <div class="msg-end">—— 没有更多消息了 ——</div>
 
-  <!-- 底部 TabBar（消息 active 红色） -->
+  <!-- 底部 TabBar -->
   <nav class="wang-tabbar">
-    <a href="index.html"><img class="wang-tab-icon" src="images/icons/home.svg"><span>首页</span></a>
-    <a href="market.html"><img class="wang-tab-icon" src="images/icons/shopping-bag.svg"><span>市集</span></a>
-    <div class="tab-publish-wrap"><a class="tab-publish" href="javascript:;"><img src="images/icons/tab-publish.svg"></a></div>
-    <a href="message.html" class="active"><img class="wang-tab-icon" src="images/icons/message-circle-active.svg"><span>消息</span><span class="wang-tab-badge">26</span></a>
-    <a href="profile.html"><img class="wang-tab-icon" src="images/icons/user.svg"><span>我</span></a>
+    <a href="index.html">
+      <img class="tab-icon" src="images/icons/tab-home.svg">
+      <span>首页</span>
+    </a>
+    <a href="market.html">
+      <img class="tab-icon" src="images/icons/tab-market.svg">
+      <span>市集</span>
+    </a>
+    <div class="publish-wrap">
+      <a href="javascript:;" class="publish-btn" onclick="alert('发布笔记')">
+        <img src="images/icons/tab-publish.svg" style="width:54px;height:54px;">
+      </a>
+    </div>
+    <a href="message.html" class="active">
+      <img class="tab-icon" src="images/icons/tab-message-active.svg">
+      <span>消息</span>
+      <span class="badge">26</span>
+    </a>
+    <a href="profile.html">
+      <img class="tab-icon" src="images/icons/tab-me.svg">
+      <span>我</span>
+    </a>
   </nav>
 
-  <script>
-    /**
-     * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash
-     */
-
-    const wangBase = 'http://localhost:9308/api';
-    function wangFetch(url, opts={}) {
-      opts = opts || {};
-      const headers = { 'Content-Type': 'application/json' };
-      const t = localStorage.getItem('wang_token');
-      if (t) headers['Authorization'] = 'Bearer ' + t;
-      const body = (opts.body !== undefined && opts.body !== null && typeof opts.body === 'object')
-        ? JSON.stringify(opts.body) : opts.body;
-      return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers: headers, method: opts.method || 'GET', body: body })
-        .then(function(r) { return r.json(); })
-        .then(function(d) { console.log('[wang]', url, d); return d; })
-        .catch(function(e) { console.error('[wang]', url, e); throw e; });
-    }
-
-    document.getElementById('searchBtn').addEventListener('click', function() {
-      console.log('[message] 点击搜索');
-    });
-    document.getElementById('addBtn').addEventListener('click', function() {
-      console.log('[message] 点击添加');
-    });
-  </script>
-
-  </div><!-- /.wang-mobile-shell -->
+</div>
 </body>
 </html>

@@ -86,7 +86,7 @@
 
   <!-- 顶部大 Tab：返回 + 关注/发现/同城 + 搜索图标 -->
   <header class="wang-topbar">
-    <a class="top-icon" href="javascript:;" onclick="history.back()"><i class="wang_icon wang_icon_back"></i></a>
+    <a class="top-icon" href="javascript:;" onclick="if(history.length>1){history.back()}else{location.href='index.html'}"><i class="wang_icon wang_icon_back"></i></a>
     <div class="tab-group">
       <div class="top-tab" data-top="follow">关注</div>
       <div class="top-tab active" data-top="discover">发现</div>

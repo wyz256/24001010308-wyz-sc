@@ -1,182 +1,252 @@
-<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash -->
 <!DOCTYPE html>
+<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <title>小红书市集</title>
+  <title>小红书 · 市集</title>
   <link rel="stylesheet" href="css/wang_common.css">
-  <link rel="stylesheet" href="css/wang_iconfont.css">
   <style>
-    /* ===== 通用 ===== */
-    :root { --wang-red:#FF2442; --wang-bg:#F7F7F7; --wang-line:#EEE; --wang-text:#222; --wang-text-2:#666; --wang-text-3:#999; }
-    .wang-mobile-shell { padding-bottom: 80px; }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { background: #EDEDED; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #222; }
+    body { display: flex; justify-content: center; min-height: 100vh; }
 
-    /* ===== 搜索栏 ===== */
-    .wang-search-bar { position:sticky; top:0; background:#fff; padding:10px 16px; display:flex; gap:8px; align-items:center; z-index:20; border-bottom:1px solid #eee; }
-    .wang-search-bar .search-box {
-      flex:1; height:38px; border-radius:999px; background:#F3F3F3; border:none;
-      padding:0 16px; font-size:14px; outline:none; display:flex; align-items:center; gap:8px; color:#999;
+    .wang-shell {
+      width: 390px; max-width: 100vw; min-height: 100vh;
+      background: #fff; position: relative; padding-bottom: 70px;
     }
-    .wang-search-bar .search-box .wang_icon { font-size:16px; }
-    .wang-search-bar input { flex:1; background:transparent; border:none; font-size:14px; color:#222; outline:none; }
-    .wang-search-btn { width:36px; height:36px; border-radius:50%; background:var(--wang-red); color:#fff; border:none; display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer; flex-shrink:0; }
+    @media (min-width: 420px) {
+      body { padding: 20px 0; }
+      .wang-shell { border-radius: 16px; overflow: hidden; min-height: calc(100vh - 40px); }
+    }
 
-    /* ===== 子Tab ===== */
-    .wang-sub-tabs { display:flex; overflow-x:auto; gap:24px; padding:12px 16px; background:#fff; border-bottom:1px solid #eee; white-space:nowrap; -webkit-overflow-scrolling:touch; }
-    .wang-sub-tabs::-webkit-scrollbar { display:none; }
-    .wang-sub-tabs .stab { font-size:14px; color:#666; padding:4px 0; cursor:pointer; position:relative; font-weight:500; flex-shrink:0; }
-    .wang-sub-tabs .stab.active { color:var(--wang-red); font-weight:700; }
-    .wang-sub-tabs .stab.active::after { content:''; position:absolute; bottom:-4px; left:50%; transform:translateX(-50%); width:18px; height:3px; background:var(--wang-red); border-radius:2px; }
-    .wang-sub-tabs .stab .arrow { font-size:10px; color:#999; margin-left:4px; }
+    /* 顶部搜索 */
+    .wang-search {
+      position: sticky; top: 0; z-index: 20; background: #fff;
+      display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+    }
+    .wang-search .box {
+      flex: 1; height: 36px; background: #F5F5F5; border-radius: 18px;
+      display: flex; align-items: center; padding: 0 12px; gap: 8px;
+    }
+    .wang-search .box input {
+      flex: 1; border: none; outline: none; background: transparent; font-size: 14px; color: #333;
+    }
+    .wang-search .box .cam { color: #888; flex-shrink: 0; }
+    .wang-search .go { font-size: 15px; color: #222; font-weight: 600; background: none; border: none; }
 
-    /* ===== 8 宫格（emoji + 彩色圆底） ===== */
-    .wang-market-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; padding:14px; background:#fff; border-bottom:1px solid #f5f5f5; }
-    .mgrid-item { text-align:center; }
-    .mgrid-ico { width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; margin:0 auto 6px; }
-    .mgrid-lbl { font-size:12px; color:#666; }
+    /* 分类 Tab */
+    .wang-cats {
+      display: flex; gap: 20px; overflow-x: auto; padding: 6px 14px 12px;
+      white-space: nowrap; scrollbar-width: none; border-bottom: 8px solid #F7F7F7;
+    }
+    .wang-cats::-webkit-scrollbar { display: none; }
+    .wang-cats span { flex-shrink: 0; font-size: 15px; color: #777; cursor: pointer; }
+    .wang-cats span.active { color: #222; font-weight: 700; font-size: 16px; }
 
-    /* ===== 商品瀑布流 ===== */
-    .shop-waterfall { column-count:2; column-gap:10px; padding:10px; background:#F7F7F7; padding-bottom:80px; }
-    .shop-item { break-inside:avoid; margin-bottom:10px; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.06); }
-    .shop-item .cover { width:100%; display:block; }
-    .shop-item .info { padding:10px 12px 12px; }
-    .shop-item .title { font-size:13px; line-height:1.4; color:#222; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-    .shop-item .price-row { display:flex; align-items:baseline; gap:6px; margin-top:6px; flex-wrap:wrap; }
-    .shop-item .price { font-size:16px; color:#FF2442; font-weight:700; }
-    .shop-item .coup { font-size:11px; color:#FF2442; background:#FFE8EC; padding:1px 5px; border-radius:3px; }
-    .shop-item .sold { font-size:11px; color:#999; margin-top:4px; }
+    /* 两排图标宫格 */
+    .wang-grid-icons {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 16px 4px; padding: 16px 10px;
+      border-bottom: 8px solid #F7F7F7;
+    }
+    .wang-grid-icons .cell {
+      display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer;
+    }
+    .wang-grid-icons .cell .b {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wang-grid-icons .cell .b svg { width: 25px; height: 25px; }
+    .wang-grid-icons .cell .t { font-size: 12px; color: #444; }
+    .wang-grid-icons .cell .tag {
+      position: absolute; transform: translate(15px, -16px);
+      background: #FF2442; color: #fff; font-size: 8px; padding: 1px 4px; border-radius: 6px;
+      font-weight: 600; white-space: nowrap;
+    }
 
-    /* ===== TabBar 覆盖（5 格 flex 等分，固定 390px 居中）===== */
-    .wang-tabbar { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:390px; max-width:100vw; height:58px; background:#fff; display:flex; box-shadow:0 -1px 6px rgba(0,0,0,0.06); padding-bottom:env(safe-area-inset-bottom); z-index:100; overflow:visible; }
-    .wang-tabbar > a { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:11px; color:#999; position:relative; text-decoration:none; }
-    .wang-tabbar > a.active { color:var(--wang-red); }
-    .wang-tab-icon { width:22px; height:22px; display:block; object-fit:contain; }
-    /* ✅ 中间 publish 格也 flex:1，5 格精确等分 */
-    .wang-tabbar > .tab-publish-wrap { flex:1; position:relative; display:flex; align-items:center; justify-content:center; }
-    .wang-tabbar .tab-publish { position:absolute; top:-18px; left:50%; transform:translateX(-50%); width:56px; height:56px; z-index:101; }
-    .tab-publish img { width:56px; height:56px; display:block; }
-    .wang-tab-badge { position:absolute; top:-4px; right:calc(50% - 28px); min-width:16px; height:16px; background:var(--wang-red); color:#fff; font-size:10px; border-radius:8px; line-height:16px; padding:0 4px; text-align:center; }
+    /* 商品瀑布流 */
+    .wang-shop { column-count: 2; column-gap: 8px; padding: 10px 8px; }
+    .wang-shop .card { break-inside: avoid; margin-bottom: 10px; background: #fff; border-radius: 8px; overflow: hidden; }
+    .wang-shop .card img { width: 100%; display: block; background: #f0f0f0; }
+    .wang-shop .card .info { padding: 7px 8px 10px; }
+    .wang-shop .card .name {
+      font-size: 13px; color: #222; line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .wang-shop .card .price { margin-top: 6px; font-size: 17px; color: #FF2442; font-weight: 700; }
+    .wang-shop .card .price::before { content: '¥'; font-size: 12px; }
+    .wang-shop .card .sold { font-size: 11px; color: #aaa; margin-top: 3px; }
+
+    /* 底部 TabBar */
+    .wang-tabbar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 390px; max-width: 100vw; height: 58px; background: #fff;
+      display: flex; align-items: center; box-shadow: 0 -1px 6px rgba(0,0,0,0.06); z-index: 100;
+    }
+    .wang-tabbar > a {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 11px; color: #888; text-decoration: none; position: relative;
+    }
+    .wang-tabbar > a.active { color: #222; font-weight: 700; }
+    .wang-tabbar .tab-icon { width: 22px; height: 22px; }
+    .wang-tabbar .publish-wrap { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+    .wang-tabbar .publish-btn { position: absolute; top: -16px; width: 54px; height: 54px; }
+    .wang-tabbar .badge {
+      position: absolute; top: -3px; right: calc(50% - 26px);
+      min-width: 15px; height: 15px; background: #FF2442; color: #fff;
+      font-size: 9px; border-radius: 8px; line-height: 15px; padding: 0 4px; text-align: center; font-weight: 600;
+    }
   </style>
 </head>
 <body>
-  <div class="wang-mobile-shell">
+<div class="wang-shell">
 
-  <!-- 🔍 搜索栏 -->
-  <header class="wang-search-bar">
-    <div class="search-box">
-      <i class="wang_icon wang_icon_search"></i>
-      <input type="text" placeholder="户外冲锋衣" id="searchInput">
+  <!-- 顶部搜索 -->
+  <div class="wang-search">
+    <div class="box">
+      <input placeholder="医用祛痘面膜">
+      <svg class="cam" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg>
     </div>
-    <button class="wang-search-btn" id="searchBtn">🔍</button>
-  </header>
+    <button class="go" onclick="alert('搜索')">搜索</button>
+  </div>
 
-  <!-- 子Tab：推荐 穿搭 运动 食饮 生鲜 潮玩 家居 ▼ -->
-  <nav class="wang-sub-tabs" id="wangSubTabs">
-    <div class="stab active">推荐</div>
-    <div class="stab">穿搭</div>
-    <div class="stab">运动</div>
-    <div class="stab">食饮</div>
-    <div class="stab">生鲜</div>
-    <div class="stab">潮玩</div>
-    <div class="stab">家居<span class="arrow">▼</span></div>
-  </nav>
+  <!-- 分类 -->
+  <div class="wang-cats" id="wangCats">
+    <span class="active">推荐</span>
+    <span>穿搭</span>
+    <span>运动</span>
+    <span>食饮</span>
+    <span>生鲜</span>
+    <span>潮玩</span>
+    <span>家居</span>
+  </div>
 
-  <!-- 8 宫格 -->
-  <div class="wang-market-grid">
-    <div class="mgrid-item"><div class="mgrid-ico" style="background:#FFE8EB;color:#FF2442;">📺</div><div class="mgrid-lbl">直播广场</div></div>
-    <div class="mgrid-item"><div class="mgrid-ico" style="background:#FFF7E0;color:#F59E0B;">⭐</div><div class="mgrid-lbl">星光夜市</div></div>
-    <div class="mgrid-item"><div class="mgrid-ico" style="background:#E8F4FF;color:#3B9EFF;">🎥</div><div class="mgrid-lbl">超级合拍</div></div>
-    <div class="mgrid-item"><div class="mgrid-ico" style="background:#E8F8ED;color:#40B878;">🛍️</div><div class="mgrid-lbl">好货市场</div></div>
-    <div class="mgrid-item"><div class="mgrid-ico" style="background:#FFF0F3;color:#FF2442;">💝</div><div class="mgrid-lbl">宠粉清单</div></div>
-    <div class="mgrid-item"><div class="mgrid-ico" style="background:#F0E8FF;color:#8B5CF6;">📦</div><div class="mgrid-lbl">我的订单</div></div>
-    <div class="mgrid-item"><div class="mgrid-ico" style="background:#FFEFD5;color:#F59E0B;">🛒</div><div class="mgrid-lbl">购物车</div></div>
-    <div class="mgrid-item"><div class="mgrid-ico" style="background:#E8F8ED;color:#10B981;">💬</div><div class="mgrid-lbl">客服消息</div></div>
-    <div class="mgrid-item"><div class="mgrid-ico" style="background:#FFE8EB;color:#FF2442;">📍</div><div class="mgrid-lbl">商品足迹</div></div>
+  <!-- 两排图标宫格 -->
+  <div class="wang-grid-icons">
+    <div class="cell" onclick="alert('直播广场')">
+      <div class="b" style="background:#FFEBEF;"><svg viewBox="0 0 24 24" fill="#FF2442"><path d="M4 5h16v11H4zM8 20h8v-2H8z"/></svg></div>
+      <div class="t">直播广场</div>
+    </div>
+    <div class="cell" onclick="alert('星光夜市')">
+      <div class="b" style="background:#FFF6E0;"><svg viewBox="0 0 24 24" fill="#FFB300"><path d="M12 2l2.4 6.6L21 9l-5 4 1.6 6.6L12 16l-5.6 3.6L8 13 3 9l6.6-.4z"/></svg></div>
+      <div class="t">星光夜市</div>
+    </div>
+    <div class="cell" onclick="alert('超级合拍')">
+      <div class="b" style="background:#FFF0E6;position:relative;">
+        <svg viewBox="0 0 24 24" fill="#FF7A00"><path d="M8 3h8v4H8zM6 7h12v10H6zM9 20h6v2H9z"/></svg>
+        <span class="tag">85折</span>
+      </div>
+      <div class="t">超级合拍</div>
+    </div>
+    <div class="cell" onclick="alert('好货市场')">
+      <div class="b" style="background:#FFF3E0;"><svg viewBox="0 0 24 24" fill="#E08A2B"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/></svg></div>
+      <div class="t">好货市场</div>
+    </div>
+    <div class="cell" onclick="alert('宠粉清单')">
+      <div class="b" style="background:#FFEBEF;position:relative;">
+        <svg viewBox="0 0 24 24" fill="#FF4D6A"><path d="M12 21s-7.5-4.7-10-9.3C.5 8.3 2.3 4.7 5.8 4.3c1.9-.2 3.6.9 4.2 2.2C10.6 5.2 12.3 4.1 14.2 4.3c3.5.4 5.3 4 3.8 7.4C19.5 16.3 12 21 12 21z"/></svg>
+        <span class="tag">2</span>
+      </div>
+      <div class="t">宠粉清单</div>
+    </div>
+
+    <div class="cell" onclick="alert('我的订单')">
+      <div class="b" style="background:#FFEAF0;"><svg viewBox="0 0 24 24" fill="#FF6B8A"><path d="M6 3h12v18H6zM8 7h8v2H8zM8 11h8v2H8zM8 15h5v2H8z"/></svg></div>
+      <div class="t">我的订单</div>
+    </div>
+    <div class="cell" onclick="alert('购物车')">
+      <div class="b" style="background:#FFF6E0;"><svg viewBox="0 0 24 24" fill="#F5A623"><path d="M3 4h2l2.5 11h10L20 7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></div>
+      <div class="t">购物车</div>
+    </div>
+    <div class="cell" onclick="alert('优惠券')">
+      <div class="b" style="background:#FFF0E6;"><svg viewBox="0 0 24 24" fill="#FF7A00"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/></svg></div>
+      <div class="t">优惠券</div>
+    </div>
+    <div class="cell" onclick="alert('客服消息')">
+      <div class="b" style="background:#E5F8EC;"><svg viewBox="0 0 24 24" fill="#27C26A"><path d="M12 3C6.9 3 3 6.4 3 10.6c0 2.4 1.3 4.5 3.4 5.9L6 21l4.2-2.2c.6.1 1.2.2 1.8.2 5.1 0 9-3.4 9-7.7S17.1 3 12 3z"/></svg></div>
+      <div class="t">客服消息</div>
+    </div>
+    <div class="cell" onclick="alert('商品足迹')">
+      <div class="b" style="background:#FFEBF2;"><svg viewBox="0 0 24 24" fill="#FF5C9E"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+      <div class="t">商品足迹</div>
+    </div>
   </div>
 
   <!-- 商品瀑布流 -->
-  <main class="shop-waterfall" id="shopWaterfall"></main>
+  <main class="wang-shop" id="wangShop"></main>
 
-  <!-- 底部 TabBar（市集 active 红色） -->
+  <!-- 底部 TabBar -->
   <nav class="wang-tabbar">
-    <a href="index.html"><img class="wang-tab-icon" src="images/icons/home.svg"><span>首页</span></a>
-    <a href="market.html" class="active"><img class="wang-tab-icon" src="images/icons/shopping-bag-active.svg"><span>市集</span></a>
-    <div class="tab-publish-wrap"><a class="tab-publish" href="javascript:;"><img src="images/icons/tab-publish.svg"></a></div>
-    <a href="message.html"><img class="wang-tab-icon" src="images/icons/message-circle.svg"><span>消息</span><span class="wang-tab-badge">26</span></a>
-    <a href="profile.html"><img class="wang-tab-icon" src="images/icons/user.svg"><span>我</span></a>
+    <a href="index.html">
+      <img class="tab-icon" src="images/icons/tab-home.svg">
+      <span>首页</span>
+    </a>
+    <a href="market.html" class="active">
+      <img class="tab-icon" src="images/icons/tab-market-active.svg">
+      <span>市集</span>
+    </a>
+    <div class="publish-wrap">
+      <a href="javascript:;" class="publish-btn" onclick="alert('发布商品')">
+        <img src="images/icons/tab-publish.svg" style="width:54px;height:54px;">
+      </a>
+    </div>
+    <a href="message.html">
+      <img class="tab-icon" src="images/icons/tab-message.svg">
+      <span>消息</span>
+      <span class="badge">26</span>
+    </a>
+    <a href="profile.html">
+      <img class="tab-icon" src="images/icons/tab-me.svg">
+      <span>我</span>
+    </a>
   </nav>
 
-  <script>
-    /**
-     * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash
-     */
+</div>
 
-    const wangBase = 'http://localhost:9308/api';
-    function wangFetch(url, opts={}) {
-      opts = opts || {};
-      const headers = { 'Content-Type': 'application/json' };
-      const t = localStorage.getItem('wang_token');
-      if (t) headers['Authorization'] = 'Bearer ' + t;
-      const body = (opts.body !== undefined && opts.body !== null && typeof opts.body === 'object')
-        ? JSON.stringify(opts.body) : opts.body;
-      return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers: headers, method: opts.method || 'GET', body: body })
-        .then(function(r) { return r.json(); })
-        .then(function(d) { console.log('[wang]', url, d); return d; })
-        .catch(function(e) { console.error('[wang]', url, e); throw e; });
-    }
+<script>
+/**
+ * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash
+ * 说明：市集 —— 搜索栏 + 分类 + 图标宫格 + 商品双列瀑布流
+ */
+(function () {
+  var items = [
+    { img: 'shop_1.jpg',  name: '12cm增高成男cos鞋实拍真皮切尔西靴', price: 118, sold: 209 },
+    { img: 'shop_2.jpg',  name: '持久锋利 防飞溅指甲刀 修甲护理7件套', price: 5.99, sold: 5102 },
+    { img: 'shop_3.jpg',  name: '凯乐石 Mont-X Pro 冲锋衣户外三合一', price: 899, sold: 1256 },
+    { img: 'shop_4.jpg',  name: '北面 ThermoBall 羽绒背心 男保暖马甲', price: 599, sold: 2345 },
+    { img: 'shop_5.jpg',  name: '牧高笛 冷山2 帐篷 双人三季户外露营', price: 459, sold: 892 },
+    { img: 'shop_6.jpg',  name: 'Osprey Talon 22 户外徒步双肩包轻量登山', price: 599, sold: 567 },
+    { img: 'shop_7.jpg',  name: '始祖鸟 RALLE 防风软壳 男款户外外套', price: 1299, sold: 324 },
+    { img: 'shop_8.jpg',  name: 'NatureHike 蛋卷折叠桌 户外露营便携', price: 159, sold: 3421 },
+    { img: 'shop_9.jpg',  name: 'Black Diamond 登山杖 碳纤维轻量外锁', price: 429, sold: 678 },
+    { img: 'shop_10.jpg', name: 'HOKA ONE ONE Speedgoat 5 越野跑鞋', price: 899, sold: 1456 }
+  ];
 
-    // ===== 子Tab 点击切换 =====
-    document.querySelectorAll('.wang-sub-tabs .stab').forEach(function(tab) {
-      tab.addEventListener('click', function() {
-        document.querySelectorAll('.wang-sub-tabs .stab').forEach(function(t) { t.classList.remove('active'); });
-        tab.classList.add('active');
-      });
+  var html = '';
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var ratio = (i % 2 === 0) ? '3/4' : '4/5';
+    html += '<a class="card" href="product-detail.html?id=' + (i + 1) + '" style="text-decoration:none;color:inherit;display:block;">' +
+      '<img src="images/shop/' + it.img + '" style="aspect-ratio:' + ratio + ';object-fit:cover;" onerror="this.style.background=\'#eee\'">' +
+      '<div class="info">' +
+        '<div class="name">' + it.name + '</div>' +
+        '<div class="price">' + it.price + '</div>' +
+        '<div class="sold">已售 ' + it.sold + '</div>' +
+      '</div>' +
+    '</a>';
+  }
+  document.getElementById('wangShop').innerHTML = html;
+
+  // 分类切换
+  var cats = document.querySelectorAll('#wangCats span');
+  cats.forEach(function (sp) {
+    sp.addEventListener('click', function () {
+      cats.forEach(function (x) { x.classList.remove('active'); });
+      sp.classList.add('active');
     });
-
-    // ===== 商品数据（旅游/穿搭/户外主题） =====
-    const shopList = [
-      { title:'凯乐石Mont-X Pro冲锋衣 户外三合一防风防水', price:899, coup:'券后¥799', sold:1256, cover:'images/shop/shop_4.jpg', tag:'冲锋衣' },
-      { title:'牧高笛冷山2帐篷 双人三季户外露营专业', price:459, coup:'券后¥399', sold:2089, cover:'images/shop/shop_10.jpg', tag:'帐篷' },
-      { title:'探路者登山杖 碳纤维轻量伸缩双杖套装', price:199, coup:'券后¥169', sold:3456, cover:'images/shop/shop_9.jpg', tag:'登山杖' },
-      { title:'Salomon Speedcross 5越野跑鞋 户外徒步', price:699, coup:'券后¥599', sold:892, cover:'images/shop/shop_1.jpg', tag:'越野跑鞋' },
-      { title:'挪客蛋卷桌 便携式折叠露营桌实木桌面', price:159, coup:'券后¥129', sold:5678, cover:'images/shop/shop_7.jpg', tag:'蛋卷桌' },
-      { title:'北面ThermoBall羽绒背心男保暖户外马甲', price:599, coup:'券后¥499', sold:2345, cover:'images/shop/shop_3.jpg', tag:'羽绒背心' },
-      { title:'Osprey Talon 22户外徒步双肩包轻量化登山', price:439, coup:'券后¥379', sold:1567, cover:'images/shop/shop_5.jpg', tag:'徒步包' },
-      { title:'Stanley户外保温水壶1.2L大容量便携', price:129, coup:'券后¥99', sold:7890, cover:'images/shop/shop_6.jpg', tag:'保温壶' },
-      { title:'迪卡侬滑雪服男款防水透气单板双板外套', price:499, coup:'券后¥429', sold:678, cover:'images/shop/shop_2.jpg', tag:'滑雪服' },
-      { title:'黑钻冰爪10齿登山冰爪防滑钉雪山装备', price:229, coup:'券后¥189', sold:456, cover:'images/shop/shop_8.jpg', tag:'冰爪' },
-    ];
-
-    // ===== 渲染瀑布流 =====
-    const waterfall = document.getElementById('shopWaterfall');
-    shopList.forEach(function(item, idx) {
-      const div = document.createElement('div');
-      div.className = 'shop-item wang-fade-up';
-      div.style.animationDelay = (idx * 40) + 'ms';
-      div.innerHTML =
-        '<img class="cover" src="' + item.cover + '" alt="" loading="lazy" onerror="this.style.background=\'#eee\';">' +
-        '<div class="info">' +
-          '<div class="title">' + item.title + '</div>' +
-          '<div class="price-row">' +
-            '<span class="price">¥' + item.price + '</span>' +
-            '<span class="coup">' + item.coup + '</span>' +
-          '</div>' +
-          '<div class="sold">全站已售' + item.sold + '</div>' +
-        '</div>';
-      waterfall.appendChild(div);
-    });
-
-    // ===== 搜索交互 =====
-    document.getElementById('searchBtn').addEventListener('click', function() {
-      var kw = document.getElementById('searchInput').value.trim();
-      console.log('[market] 搜索关键词:', kw || '(空)');
-    });
-    document.getElementById('searchInput').addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') document.getElementById('searchBtn').click();
-    });
-  </script>
-
-  </div><!-- /.wang-mobile-shell -->
+  });
+})();
+</script>
 </body>
 </html>

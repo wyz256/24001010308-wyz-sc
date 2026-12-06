@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>小红书 · 同城</title>
+  <link rel="stylesheet" href="css/wang_common.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { background: #EDEDED; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #222; }
+    body { display: flex; justify-content: center; min-height: 100vh; }
+
+    .wang-shell {
+      width: 390px; max-width: 100vw; min-height: 100vh;
+      background: #fff; position: relative; padding-bottom: 70px;
+    }
+    @media (min-width: 420px) {
+      body { padding: 20px 0; }
+      .wang-shell { border-radius: 16px; overflow: hidden; min-height: calc(100vh - 40px); }
+    }
+
+    /* 顶部栏：返回 + 关注/发现/同城 + 搜索 */
+    .wang-top {
+      position: sticky; top: 0; z-index: 20; background: #fff;
+      display: flex; align-items: center; height: 48px; padding: 0 8px;
+    }
+    .wang-top .back {
+      width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #333; text-decoration: none;
+    }
+    .wang-top .tabs { flex: 1; display: flex; justify-content: center; gap: 24px; }
+    .wang-top .tab {
+      font-size: 15px; color: #777; font-weight: 500;
+      padding: 6px 2px; position: relative; cursor: pointer; text-decoration: none;
+    }
+    .wang-top .tab.active { color: #222; font-weight: 700; font-size: 16px; }
+    .wang-top .tab.active::after {
+      content: ''; position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
+      width: 22px; height: 3px; background: #FF2442; border-radius: 2px;
+    }
+    .wang-top .search {
+      width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+      color: #333; text-decoration: none;
+    }
+
+    /* 二级筛选：全城 + 子分类 */
+    .wang-filter {
+      display: flex; align-items: center; gap: 16px; padding: 8px 14px 10px;
+      background: #fff; border-bottom: 1px solid #f2f2f2;
+      overflow-x: auto; white-space: nowrap; scrollbar-width: none;
+    }
+    .wang-filter::-webkit-scrollbar { display: none; }
+    .wang-filter .city {
+      flex-shrink: 0; font-size: 14px; color: #333; font-weight: 600;
+      display: flex; align-items: center; gap: 3px;
+    }
+    .wang-filter .city svg { width: 12px; height: 12px; }
+    .wang-filter span.f { flex-shrink: 0; font-size: 14px; color: #777; cursor: pointer; }
+    .wang-filter span.f.active { color: #222; font-weight: 700; }
+
+    /* 瀑布流 */
+    .wang-grid { column-count: 2; column-gap: 8px; padding: 8px; }
+    .wang-note { break-inside: avoid; margin-bottom: 10px; border-radius: 8px; overflow: hidden; background: #fff; cursor: pointer; }
+    .wang-note .coverwrap { position: relative; }
+    .wang-note .cover { width: 100%; display: block; background: #f0f0f0; }
+    .wang-note .loc {
+      position: absolute; left: 8px; bottom: 8px;
+      display: flex; align-items: center; gap: 3px;
+      font-size: 10px; color: #fff;
+      background: rgba(0,0,0,0.35); border-radius: 10px; padding: 2px 7px;
+      max-width: 85%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    }
+    .wang-note .info { padding: 8px 8px 10px; }
+    .wang-note .title {
+      font-size: 13px; color: #222; font-weight: 600; line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .wang-note .title .date { color: #999; font-weight: 400; font-size: 11px; }
+    .wang-note .row {
+      display: flex; align-items: center; justify-content: space-between; margin-top: 7px;
+    }
+    .wang-note .who { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #888; }
+    .wang-note .who .ava {
+      width: 16px; height: 16px; border-radius: 50%; background: #FFE0E6;
+      display: flex; align-items: center; justify-content: center; font-size: 9px; color: #FF2442;
+    }
+    .wang-note .like { font-size: 11px; color: #888; display: flex; align-items: center; gap: 2px; }
+    .wang-note .like .heart { color: #FF2442; }
+
+    /* 底部 TabBar */
+    .wang-tabbar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 390px; max-width: 100vw; height: 58px; background: #fff;
+      display: flex; align-items: center; box-shadow: 0 -1px 6px rgba(0,0,0,0.06); z-index: 100;
+    }
+    .wang-tabbar > a {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 11px; color: #888; text-decoration: none; position: relative;
+    }
+    .wang-tabbar > a.active { color: #222; font-weight: 700; }
+    .wang-tabbar .tab-icon { width: 22px; height: 22px; }
+    .wang-tabbar .publish-wrap { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+    .wang-tabbar .publish-btn { position: absolute; top: -16px; width: 54px; height: 54px; }
+    .wang-tabbar .badge {
+      position: absolute; top: -3px; right: calc(50% - 26px);
+      min-width: 15px; height: 15px; background: #FF2442; color: #fff;
+      font-size: 9px; border-radius: 8px; line-height: 15px; padding: 0 4px; text-align: center; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+<div class="wang-shell">
+
+  <!-- 顶部栏 -->
+  <div class="wang-top">
+    <a class="back" href="javascript:;" onclick="if(history.length>1){history.back()}else{location.href='index.html'}">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="tabs">
+      <a class="tab" href="follow.html">关注</a>
+      <a class="tab" href="index.html">发现</a>
+      <a class="tab active" href="local.html">同城</a>
+    </div>
+    <a class="search" href="search.html">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </a>
+  </div>
+
+  <!-- 二级筛选 -->
+  <div class="wang-filter">
+    <div class="city" onclick="alert('切换城市')">全城
+      <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <span class="f active">推荐</span>
+    <span class="f">美食</span>
+    <span class="f">新热打卡</span>
+    <span class="f">周末出行</span>
+    <span class="f">购物</span>
+  </div>
+
+  <!-- 同城瀑布流 -->
+  <main class="wang-grid" id="wangGrid"></main>
+
+  <!-- 底部 TabBar -->
+  <nav class="wang-tabbar">
+    <a href="index.html" class="active">
+      <img class="tab-icon" src="images/icons/tab-home-active.svg">
+      <span>首页</span>
+    </a>
+    <a href="market.html">
+      <img class="tab-icon" src="images/icons/tab-market.svg">
+      <span>市集</span>
+    </a>
+    <div class="publish-wrap">
+      <a href="javascript:;" class="publish-btn" onclick="alert('发布笔记')">
+        <img src="images/icons/tab-publish.svg" style="width:54px;height:54px;">
+      </a>
+    </div>
+    <a href="message.html">
+      <img class="tab-icon" src="images/icons/tab-message.svg">
+      <span>消息</span>
+      <span class="badge">26</span>
+    </a>
+    <a href="profile.html">
+      <img class="tab-icon" src="images/icons/tab-me.svg">
+      <span>我</span>
+    </a>
+  </nav>
+
+</div>
+
+<script>
+/**
+ * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash
+ * 说明：同城 —— 关注/发现/同城 + 全城筛选 + 带定位标签的笔记瀑布流
+ */
+(function () {
+  var places = ['大连东软信息学院 · 548m', '中山广场', '星海广场 · 2.1km', '老虎滩 · 3.5km', '西安路商圈 · 1.2km'];
+
+  function load() {
+    fetch('/api/note/list?scope=local&size=30').then(function (r) { return r.json(); }).then(function (res) {
+      if (res.code !== 0) { empty('加载失败'); return; }
+      render(res.data.list || []);
+    }).catch(function () { empty('网络错误'); });
+  }
+
+  function render(list) {
+    var $g = document.getElementById('wangGrid');
+    if (!list.length) { empty('这里还没有同城内容'); return; }
+    $g.innerHTML = list.map(function (n, i) {
+      var img = n.cover_image || '/images/avatar_default.jpg';
+      var name = (n.author && n.author.nickname) || '同城用户';
+      var loc = places[i % places.length];
+      var ratio = (n.id % 2 === 0) ? '3/4' : '4/5';
+      var hasDate = (n.id % 3 === 0);
+      return '<div class="wang-note" onclick="location.href=\'note-detail.html?id=' + n.id + '\'">' +
+        '<div class="coverwrap">' +
+          '<img class="cover" src="' + img + '" loading="lazy" style="aspect-ratio:' + ratio + ';object-fit:cover;" onerror="this.src=\'/images/avatar_default.jpg\'">' +
+          '<div class="loc">📍 ' + loc + '</div>' +
+        '</div>' +
+        '<div class="info">' +
+          '<div class="title">' + (n.title || '') + (hasDate ? ' <span class="date">明天 18:30</span>' : '') + '</div>' +
+          '<div class="row">' +
+            '<div class="who"><span class="ava">' + name.charAt(0) + '</span>' + name + '</div>' +
+            '<div class="like"><span class="heart">♥</span>' + (n.likes || 0) + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function empty(msg) {
+    document.getElementById('wangGrid').innerHTML =
+      '<div style="grid-column:1/-1;padding:60px 20px;text-align:center;color:#aaa;font-size:13px;">' + msg + '</div>';
+  }
+
+  // 子分类切换
+  var fs = document.querySelectorAll('.wang-filter span.f');
+  fs.forEach(function (sp) {
+    sp.addEventListener('click', function () {
+      fs.forEach(function (x) { x.classList.remove('active'); });
+      sp.classList.add('active');
+    });
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
