@@ -252,3 +252,7 @@ note-detail.html 实现 7 项内容（多图轮播 + 标题 + 作者卡 + 正文
 
 ## 2026-12-06 | DeepSeek-V4.1-Flash
 一直保持这个样子
+
+
+## 2026-12-06 | DeepSeek-V4.1-Flash
+加号为什么要乱动
