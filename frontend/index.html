@@ -202,13 +202,23 @@
     }
     .wang-tabbar .tab-publish {
       position: absolute;
-      top: -18px;           /* 大红圆露出 TabBar 上方 */
+      top: -18px;           /* 大红块露出 TabBar 上方 */
       left: 50%;
       transform: translateX(-50%);
       width: 56px; height: 56px;
+      border-radius: 16px;
+      background: var(--wang-red);
+      box-shadow: 0 4px 10px rgba(255,36,66,.25);
       z-index: 101;
     }
-    .tab-publish img { width: 56px; height: 56px; display:block; }
+    /* 白色加号用伪元素绘制 */
+    .wang-tabbar .tab-publish::before,
+    .wang-tabbar .tab-publish::after {
+      content: ''; position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%,-50%); background: #fff; border-radius: 3px;
+    }
+    .wang-tabbar .tab-publish::before { width: 25px; height: 5px; }
+    .wang-tabbar .tab-publish::after { width: 5px; height: 25px; }
     .wang-tab-badge {
       position: absolute; top: -4px; right: calc(50% - 28px);
       min-width: 16px; height: 16px;
@@ -286,9 +296,7 @@
     <span>市集</span>
   </a>
   <div class="tab-publish-wrap">
-    <a class="tab-publish" href="javascript:;" title="发布">
-      <img src="images/icons/tab-publish.svg" alt="发布">
-    </a>
+    <a class="tab-publish" href="javascript:;" title="发布" aria-label="发布"></a>
   </div>
   <a href="message.html">
     <img class="wang-tab-icon" src="images/icons/tab-message.svg" alt="消息">
