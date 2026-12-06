@@ -1,268 +1,150 @@
 <!DOCTYPE html>
-<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash -->
+<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <title>小红书 - 笔记详情</title>
   <link rel="stylesheet" href="css/wang_common.css">
-  <link rel="stylesheet" href="css/wang_iconfont.css">
   <style>
-    .wang-detail-wrap { position: relative; z-index: 1; padding-bottom: 90px; }
+    :root { --wang-red:#FF2442; --wang-bg:#F7F7F7; --wang-line:#EEE; --wang-text:#222; --wang-text-2:#666; --wang-text-3:#999; }
 
-    /* ===== 顶部 sticky 栏 ===== */
-    .wang-detail-header {
-      position: sticky; top: 0; z-index: 10;
-      display: flex; align-items: center; justify-content: space-between;
-      height: 48px; padding: 0 12px;
-      background: #fff; border-bottom: 1px solid #f0f0f0;
-    }
-    .wang-back-btn {
-      width: 36px; height: 36px;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 22px; color: #222; border-radius: 50%;
-      background: rgba(0,0,0,0.04); cursor: pointer;
-    }
-    .wang-back-btn:active { background: rgba(0,0,0,0.08); }
-    .wang-detail-header .right { display: flex; gap: 12px; color: #222; }
-    .wang-detail-header .right .wang_icon { font-size: 22px; cursor: pointer; }
+    html, body { margin:0; padding:0; background:#fff; font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',Arial,sans-serif; color:var(--wang-text); }
 
-    /* ===== 轮播 ===== */
-    .wang-carousel {
-      position: relative; width: 100%; aspect-ratio: 1/1;
-      overflow: hidden; background: #eee;
-    }
-    .wang-carousel-track {
-      display: flex; height: 100%; transition: transform 0.3s ease;
-    }
-    .wang-carousel-track.no-trans { transition: none; }
-    .wang-carousel-item { flex: 0 0 100%; height: 100%; }
-    .wang-carousel-item img { width: 100%; height: 100%; object-fit: cover; }
+    /* ===== 顶部栏 ===== */
+    .nd-header { position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; height:48px; padding:0 12px; background:#fff; border-bottom:1px solid #f0f0f0; }
+    .nd-header .left { display:flex; align-items:center; gap:14px; }
+    .nd-header .title { font-size:16px; font-weight:600; color:#222; }
+    .nd-header .right { display:flex; align-items:center; gap:12px; }
+    .nd-btn-icon { width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(0,0,0,0.04); cursor:pointer; border:none; padding:0; }
+    .nd-btn-icon:active { background:rgba(0,0,0,0.08); }
+    .nd-btn-icon img { width:20px; height:20px; object-fit:contain; }
 
-    .wang-carousel-dots {
-      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 6px;
-    }
-    .wang-carousel-dots .dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: rgba(255,255,255,0.5); border: none; padding: 0; cursor: pointer;
-    }
-    .wang-carousel-dots .dot.active {
-      background: #fff; width: 16px; border-radius: 4px;
-    }
-    .wang-carousel-count {
-      position: absolute; top: 12px; right: 12px;
-      background: rgba(0,0,0,0.45); color: #fff;
-      font-size: 12px; padding: 3px 8px; border-radius: 12px;
-    }
+    /* ===== 封面 ===== */
+    .nd-cover { width:100%; display:block; max-height:400px; object-fit:cover; background:#f0f0f0; }
 
-    /* ===== 标题 ===== */
-    .wang-detail-title {
-      font-size: 17px; font-weight: 700; color: #222;
-      margin: 12px 16px; line-height: 1.4;
-    }
+    /* ===== 主体 ===== */
+    .nd-body { padding:14px 16px 80px; }
+    .nd-title { font-size:18px; font-weight:700; color:#222; margin-bottom:10px; line-height:1.4; }
 
-    /* ===== 作者卡 ===== */
-    .wang-author-card {
-      display: flex; align-items: center; padding: 4px 16px 12px; gap: 12px;
-    }
-    .wang-avatar-48 {
-      width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
-      flex-shrink: 0; background: #f0f0f0;
-    }
-    .wang-author-info { flex: 1; min-width: 0; }
-    .wang-author-name { font-size: 15px; font-weight: 600; color: #222; }
-    .wang-author-bio {
-      font-size: 12px; color: #999; margin-top: 2px;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .wang-follow-btn {
-      padding: 6px 16px; font-size: 13px; font-weight: 600;
-      color: #fff; background: #FF2442; border-radius: 999px; cursor: pointer;
-      transition: background 0.2s;
-    }
-    .wang-follow-btn:active { background: #E61F3B; }
-    .wang-follow-btn.followed {
-      background: #F7F7F7; color: #666;
-    }
+    .nd-author { display:flex; align-items:center; gap:10px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid #f5f5f5; }
+    .nd-author img { width:36px; height:36px; border-radius:50%; object-fit:cover; background:#eee; }
+    .nd-author .info { flex:1; min-width:0; }
+    .nd-author .name { font-size:14px; font-weight:600; color:#222; }
+    .nd-author .time { font-size:11px; color:#999; margin-top:2px; }
 
-    /* ===== 正文 ===== */
-    .wang-detail-content {
-      padding: 4px 16px; font-size: 15px; line-height: 1.7;
-      color: #222; white-space: pre-wrap; word-break: break-word;
-    }
+    .nd-content { font-size:14px; line-height:1.75; color:#333; margin-bottom:14px; white-space:pre-wrap; word-break:break-word; }
 
-    /* ===== AI 摘要卡片 ===== */
-    .wang-ai-card {
-      margin: 16px; padding: 14px;
-      background: #f5f5f6; border-radius: 12px; border: 1px solid #ececef;
-    }
-    .wang-ai-title {
-      display: flex; align-items: center; gap: 6px;
-      font-size: 13px; font-weight: 600; color: #FF2442; margin-bottom: 8px;
-    }
-    .wang-ai-body {
-      font-size: 13px; color: #666; line-height: 1.7; min-height: 30px;
-    }
-    .wang-ai-placeholder { color: #999; }
-    .wang-ai-btn {
-      margin-top: 10px; padding: 6px 14px;
-      font-size: 12px; color: #FF2442; background: #fff;
-      border: 1px solid #FF2442; border-radius: 999px; font-weight: 500; cursor: pointer;
-    }
-    .wang-ai-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .wang-ai-spinner {
-      display: inline-block; width: 12px; height: 12px;
-      border: 2px solid rgba(255,36,66,0.25); border-top-color: #FF2442;
-      border-radius: 50%; animation: wang-spin 0.7s linear infinite;
-      vertical-align: middle; margin-right: 6px;
-    }
-    @keyframes wang-spin { to { transform: rotate(360deg); } }
+    /* ===== 九宫格 ===== */
+    .nd-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-bottom:14px; }
+    .nd-grid img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; border-radius:4px; background:#f0f0f0; }
 
-    /* ===== 分类 pill ===== */
-    .wang-tags-area {
-      padding: 4px 16px 24px; display: flex; flex-wrap: wrap; gap: 8px;
-    }
-    .wang-pill {
-      display: inline-block; padding: 4px 12px; font-size: 12px; font-weight: 500;
-      color: #FF2442; background: #FFF0F3; border-radius: 999px;
-    }
+    /* ===== hashtag ===== */
+    .nd-hashtags { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
+    .nd-hashtags span { font-size:13px; color:#3B9EFF; cursor:pointer; }
 
-    /* ===== 底部浮动栏 ===== */
-    .wang-bottom-bar {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 480px; height: 58px;
-      display: flex; align-items: center; justify-content: space-around;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid #eee; z-index: 100;
-    }
-    .wang-bottom-item {
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      padding: 4px 14px; cursor: pointer; font-size: 11px; color: #666;
-    }
-    .wang-bottom-item .wang_icon { font-size: 24px; color: #666; }
-    .wang-bottom-item.liked .wang_icon,
-    .wang-bottom-item.collected .wang_icon { color: #FF2442; }
-    .wang-bottom-item.liked .wang_icon { animation: wang-heart-pop 0.35s ease; }
-    .wang-bottom-count { font-size: 11px; color: #999; }
-    .wang-bottom-item.liked .wang-bottom-count,
-    .wang-bottom-item.collected .wang-bottom-count { color: #FF2442; }
+    /* ===== 评论区 ===== */
+    .nd-comment-section { border-top:8px solid #F7F7F7; }
+    .nd-comment-head { padding:14px 16px 10px; font-size:14px; font-weight:700; color:#222; border-bottom:1px solid #f5f5f5; }
+    .nd-comment-head .count { color:var(--wang-text-3); font-weight:400; margin-left:6px; font-size:12px; }
+    .nd-comment-item { display:flex; gap:10px; padding:14px 16px; border-bottom:1px solid #f5f5f5; }
+    .nd-comment-item img { width:32px; height:32px; border-radius:50%; object-fit:cover; flex-shrink:0; background:#eee; }
+    .nd-comment-item .ci-body { flex:1; min-width:0; }
+    .nd-comment-item .ci-user { font-size:13px; font-weight:600; color:#576b95; }
+    .nd-comment-item .ci-text { font-size:14px; color:#222; margin-top:4px; line-height:1.5; word-break:break-word; }
+    .nd-comment-item .ci-foot { display:flex; align-items:center; gap:16px; margin-top:6px; font-size:11px; color:#999; }
+    .nd-comment-item .ci-foot .reply-btn { cursor:pointer; color:#999; }
+    .nd-comment-more { padding:14px 16px; text-align:center; font-size:13px; color:#999; background:#fff; }
+
+    /* ===== 底部评论输入栏 ===== */
+    .nd-comment-bar { position:fixed; bottom:0; left:0; right:0; height:52px; background:#fff; display:flex; align-items:center; padding:0 14px; gap:10px; box-shadow:0 -1px 6px rgba(0,0,0,0.06); padding-bottom:env(safe-area-inset-bottom); z-index:100; }
+    .nd-comment-bar .avatar { width:32px; height:32px; border-radius:50%; object-fit:cover; flex-shrink:0; }
+    .nd-comment-bar input { flex:1; height:38px; border-radius:999px; background:#F3F3F3; border:none; padding:0 14px; font-size:14px; outline:none; }
+    .nd-comment-bar .actions { display:flex; gap:12px; flex-shrink:0; }
+    .nd-comment-bar .actions img { width:22px; height:22px; object-fit:contain; cursor:pointer; }
 
     /* ===== 骨架 ===== */
-    .wang-skeleton { padding: 12px 16px; }
-    .wang-sk-img {
-      width: 100%; aspect-ratio: 1/1;
-      background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
-      background-size: 200% 100%; animation: wang-skeleton 1.2s infinite;
-    }
-    .wang-sk-line {
-      height: 14px; margin: 12px 0;
-      background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
-      background-size: 200% 100%; animation: wang-skeleton 1.2s infinite;
-      border-radius: 4px;
-    }
-    .wang-sk-short { width: 60%; }
-    @keyframes wang-skeleton {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
+    .nd-skeleton .sk-img { width:100%; aspect-ratio:4/3; background:linear-gradient(90deg,#eee 25%,#f5f5f5 50%,#eee 75%); background-size:200% 100%; animation:nd-sk 1.2s infinite; }
+    .nd-skeleton .sk-line { height:14px; margin:12px 16px; border-radius:4px; background:linear-gradient(90deg,#eee 25%,#f5f5f5 50%,#eee 75%); background-size:200% 100%; animation:nd-sk 1.2s infinite; }
+    .nd-skeleton .sk-short { width:60%; }
+    @keyframes nd-sk { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
 
     /* ===== 错误 ===== */
-    .wang-error-box {
-      text-align: center; padding: 80px 20px; color: #999;
-    }
-    .wang-error-box .wang_icon { font-size: 48px; color: #ccc; margin-bottom: 12px; display: block; }
+    .nd-error { text-align:center; padding:80px 20px; color:#999; }
   </style>
 </head>
 <body>
-  <canvas id="wangCanvas" class="wang_canvas_bg"></canvas>
 
-  <div class="wang-detail-wrap">
-    <!-- sticky 顶部栏 -->
-    <header class="wang-detail-header">
-      <button class="wang-back-btn" id="wangBackBtn">
-        <i class="wang_icon wang_icon_back"></i>
+  <!-- 顶部栏 -->
+  <header class="nd-header">
+    <div class="left">
+      <button class="nd-btn-icon" id="ndBackBtn" title="返回">
+        <img src="images/icons/icon-menu.svg" alt="返回" style="transform:rotate(180deg);">
       </button>
-      <div class="right">
-        <i class="wang_icon wang_icon_share" id="wangShareBtn"></i>
-      </div>
-    </header>
-
-    <!-- 骨架 -->
-    <div id="wangSkeleton" class="wang-skeleton">
-      <div class="wang-sk-img"></div>
-      <div class="wang-sk-line wang-sk-short"></div>
-      <div class="wang-sk-line"></div>
-      <div class="wang-sk-line"></div>
+      <div class="title">笔记详情</div>
     </div>
-
-    <!-- 错误 -->
-    <div id="wangError" class="wang-error-box" style="display:none;">
-      <i class="wang_icon wang_icon_image"></i>
-      <p id="wangErrorText">笔记不存在或已删除</p>
+    <div class="right">
+      <button class="nd-btn-icon" id="ndShareBtn" title="分享">
+        <img src="images/icons/icon-copy.svg" alt="分享">
+      </button>
     </div>
+  </header>
 
-    <!-- 详情主体 -->
-    <div id="wangDetailBody" style="display:none;">
-      <!-- 轮播 -->
-      <div id="wangCarousel"></div>
+  <!-- 骨架 -->
+  <div id="ndSkeleton" class="nd-skeleton">
+    <div class="sk-img"></div>
+    <div class="sk-line sk-short"></div>
+    <div class="sk-line"></div>
+    <div class="sk-line"></div>
+  </div>
 
-      <!-- 标题 -->
-      <h1 class="wang-detail-title" id="wangTitle"></h1>
+  <!-- 错误 -->
+  <div id="ndError" class="nd-error" style="display:none;">笔记不存在或已删除</div>
 
-      <!-- 作者卡 -->
-      <div class="wang-author-card">
-        <img class="wang-avatar-48" id="wangAuthorAvatar" src="images/avatar_default.jpg" onerror="this.src='images/avatar_default.jpg'">
-        <div class="wang-author-info">
-          <div class="wang-author-name" id="wangAuthorName">小红书用户</div>
-          <div class="wang-author-bio" id="wangAuthorBio"></div>
+  <!-- 主体 -->
+  <main id="ndMain" style="display:none;">
+    <img class="nd-cover" id="ndCover" src="" alt="封面" onerror="this.style.display='none'">
+
+    <div class="nd-body">
+      <h1 class="nd-title" id="ndTitle"></h1>
+
+      <div class="nd-author">
+        <img id="ndAuthorAvatar" src="images/icons/avatar_default.svg" alt="作者头像">
+        <div class="info">
+          <div class="name" id="ndAuthorName">小红书用户</div>
+          <div class="time" id="ndAuthorTime">2026-12-06</div>
         </div>
-        <button class="wang-follow-btn" id="wangFollowBtn">关注</button>
       </div>
 
-      <!-- 正文 -->
-      <div class="wang-detail-content" id="wangContent"></div>
+      <div class="nd-content" id="ndContent"></div>
 
-      <!-- AI 摘要 -->
-      <div class="wang-ai-card">
-        <div class="wang-ai-title">🤖 AI 帮我总结</div>
-        <div class="wang-ai-body" id="wangAiBody">
-          <span class="wang-ai-placeholder">点击下方按钮，AI 将为你提炼笔记核心内容</span>
-        </div>
-        <button class="wang-ai-btn" id="wangAiBtn">生成摘要</button>
-      </div>
+      <div class="nd-grid" id="ndGrid"></div>
 
-      <!-- 分类 tags -->
-      <div class="wang-tags-area" id="wangTags"></div>
+      <div class="nd-hashtags" id="ndHashtags"></div>
+
+      <!-- 评论区 -->
+      <section class="nd-comment-section">
+        <div class="nd-comment-head">评论<span class="count" id="ndCommentCount">28条</span></div>
+        <div id="ndCommentList"></div>
+        <div class="nd-comment-more">查看更多评论</div>
+      </section>
     </div>
+  </main>
 
-    <!-- 底部浮动栏 -->
-    <div class="wang-bottom-bar">
-      <div class="wang-bottom-item" id="wangLikeBtn">
-        <i class="wang_icon wang_icon_like"></i>
-        <span class="wang-bottom-count" id="wangLikeCount">0</span>
-      </div>
-      <div class="wang-bottom-item" id="wangCollectBtn">
-        <i class="wang_icon wang_icon_collect"></i>
-        <span class="wang-bottom-count" id="wangCollectCount">0</span>
-      </div>
-      <div class="wang-bottom-item" id="wangCommentBtn">
-        <i class="wang_icon wang_icon_comment"></i>
-        <span class="wang-bottom-count">评论</span>
-      </div>
-      <div class="wang-bottom-item" id="wangShareBtn2">
-        <i class="wang_icon wang_icon_share"></i>
-        <span class="wang-bottom-count">分享</span>
-      </div>
+  <!-- 底部评论输入栏 -->
+  <div class="nd-comment-bar">
+    <img class="avatar" src="images/icons/avatar_default.svg" alt="我的头像">
+    <input id="ndCommentInput" type="text" placeholder="说点什么吧...">
+    <div class="actions">
+      <img src="images/icons/icon-play.svg" alt="点赞" title="点赞">
+      <img src="images/icons/icon-copy.svg" alt="收藏" title="收藏">
     </div>
   </div>
 
-  <script src="js/wang_canvas_bg.js"></script>
   <script>
     /**
-     * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash
-     * 说明：note-detail.html - 详情加载 / 多图轮播 / AI 摘要 / 点赞 / 收藏 / 底部栏
+     * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash
+     * 说明：note-detail.html - 详情加载 / 评论mock / 九宫格 / 底部评论栏
      */
     (function () {
       const wangBase = 'http://localhost:9308/api';
@@ -278,43 +160,17 @@
           .catch(e => { console.error('[wang]', url, e); throw e; });
       }
 
-      const $ = id => document.getElementById(id);
       const params = new URLSearchParams(location.search);
-      const noteId = parseInt(params.get('id')) || 1;
-
-      // 收藏
-      function wangGetFavorites() {
-        try { return JSON.parse(localStorage.getItem('wang_favorites') || '[]'); } catch { return []; }
-      }
-      function wangSetFavorites(arr) { localStorage.setItem('wang_favorites', JSON.stringify(arr)); }
-
-      let liked = localStorage.getItem('wang_liked_' + noteId) === '1';
-      let collected = wangGetFavorites().includes(noteId);
-      let likeNum = 0, collectNum = 0;
+      const noteId = params.get('id') || '1';
 
       // ===== 返回 =====
-      $('wangBackBtn').addEventListener('click', () => {
+      document.getElementById('ndBackBtn').addEventListener('click', () => {
         if (history.length > 1) history.back();
         else location.href = 'index.html';
       });
+      document.getElementById('ndShareBtn').addEventListener('click', () => alert('分享链接已复制'));
 
-      // ===== 加载详情 =====
-      function wangLoadDetail() {
-        $('wangSkeleton').style.display = '';
-        $('wangDetailBody').style.display = 'none';
-        $('wangError').style.display = 'none';
-
-        wangFetch('/note/detail?id=' + noteId).then(d => {
-          if (!d || d.code !== 0 || !d.data) throw new Error(d && d.msg || '笔记不存在');
-          wangRenderDetail(d.data);
-        }).catch(err => {
-          console.error('[wang] load detail fail', err);
-          $('wangSkeleton').style.display = 'none';
-          $('wangError').style.display = 'block';
-          $('wangErrorText').textContent = err.message || '加载失败';
-        });
-      }
-
+      // ===== 解析图片 =====
       function wangParseImages(data) {
         if (data.images && data.images.length) return data.images;
         if (data.images_json) {
@@ -325,220 +181,146 @@
         return [];
       }
 
-      function wangRenderDetail(data) {
-        $('wangSkeleton').style.display = 'none';
-        $('wangDetailBody').style.display = 'block';
+      // ===== 默认旅游笔记兜底数据（接口失败时使用）=====
+      const wangFallbackNote = {
+        id: 1,
+        title: '稻城亚丁｜五天四晚硬核攻略 附高反药清单',
+        cover_image: 'images/notes/note_travel_1.jpg',
+        content: '终于把这篇攻略攒出来了！\n\n去年国庆和朋友去稻城，全程自驾，从成都出发第一天到康定、第二天新都桥、第三天稻城、第四天亚丁村、第五天返回康定。海拔从 500 到 4700 一路爬升，高反确实要重视。\n\n装备清单：\n1. 冲锋衣（凯乐石 MONT 硬壳，防风防水必带）\n2. 抓绒 + 速干层（三层穿衣法）\n3. 登山杖（徒步牛奶海必须）\n4. 冰爪（10 月底牛奶海还结冰）\n5. 头灯（亚丁村没有路灯）\n\n高反药：红景天（提前一周吃）、葡萄糖、氧气瓶（当地买 20/瓶）。\n\n住宿推荐：新都桥摄影天堂酒店、稻城亚丁智选假日。\n\n相机：Sony A7M4 + 24-70 GM 二，无人机是 DJI Mini 3 Pro，航拍真的震撼。',
+        images: [
+          'images/notes/note_travel_1.jpg', 'images/notes/note_travel_2.jpg', 'images/notes/note_travel_3.jpg',
+          'images/notes/note_travel_4.jpg', 'images/notes/note_hike_1.jpg', 'images/notes/note_hike_2.jpg',
+          'images/notes/note_camp_1.jpg', 'images/notes/note_camp_2.jpg', 'images/notes/note_beach_1.jpg'
+        ],
+        tags: ['#户外穿搭', '#稻城亚丁', '#高反攻略', '#露营装备', '#川藏线'],
+        author: { nickname: '山野间', avatar: 'images/icons/avatar_default.svg', bio: '户外博主｜徒步10年' },
+        created_at: '2026-12-06',
+        likes: 1287,
+        collects: 563
+      };
 
-        $('wangTitle').textContent = data.title || '无标题';
+      // ===== 评论 Mock（旅游/户外相关）=====
+      const wangCommentMock = [
+        { user:'山野间', avatar:'', time:'2小时前', text:'好详细的攻略！准备国庆去稻城！请问氧气瓶当地买靠谱吗？' },
+        { user:'海边发呆', avatar:'', time:'3小时前', text:'冲锋衣推荐一下品牌？凯乐石还是北面？预算800左右' },
+        { user:'周末露营党', avatar:'', time:'5小时前', text:'帐篷选冷山2还是牧高笛4？预算400左右，2个人用' },
+        { user:'两轮看世界', avatar:'', time:'8小时前', text:'川藏线补给点那个最关键？需要自己备油吗？' },
+        { user:'登山靴女孩', avatar:'', time:'昨天', text:'穿搭这套太好看了，链接在哪～ 冲锋衣什么型号？' },
+        { user:'雪地里打滚', avatar:'', time:'昨天', text:'滑雪新手选单板还是双板？好纠结，听说双板上手快' },
+        { user:'背包客小阿', avatar:'', time:'2天前', text:'稻城真的会高反吗？平时在成都生活，要准备什么药？' },
+        { user:'户外老炮儿', avatar:'', time:'2天前', text:'这条路线我走过，建议第一天住新都桥，海拔低一点适应快' },
+        { user:'苍蝇头', avatar:'', time:'3天前', text:'拍照的无人机是哪款？画质真好，想入手一台入门的' },
+        { user:'徒步爱好者', avatar:'', time:'4天前', text:'收藏了！周末就按这个装备清单准备，谢谢博主' },
+        { user:'草原上的风', avatar:'', time:'5天前', text:'请问10月底去还能看到红叶吗？会不会已经下雪了' },
+        { user:'咖啡不加糖', avatar:'', time:'6天前', text:'跟你拍的照片比起来我拍的像iPhone前置…' }
+      ];
 
-        const author = data.author || {};
-        $('wangAuthorAvatar').src = author.avatar || 'images/avatar_default.jpg';
-        $('wangAuthorName').textContent = author.nickname || '小红书用户';
-        $('wangAuthorBio').textContent = author.bio || '';
+      // ===== 渲染 =====
+      function wangRenderDetail(n) {
+        document.getElementById('ndSkeleton').style.display = 'none';
+        document.getElementById('ndMain').style.display = '';
 
-        $('wangContent').textContent = data.content || '';
+        document.title = (n.title || '笔记详情') + ' - 小红书';
 
-        // tags
-        const tags = data.tags || [];
-        $('wangTags').innerHTML = '';
+        // 封面
+        const cover = n.cover_image || (n.images && n.images[0]) || n.image || '';
+        const coverEl = document.getElementById('ndCover');
+        if (cover) { coverEl.src = cover; coverEl.style.display = ''; } else { coverEl.style.display = 'none'; }
+
+        // 标题
+        document.getElementById('ndTitle').textContent = n.title || '无标题';
+
+        // 作者
+        const author = n.author || {};
+        document.getElementById('ndAuthorAvatar').src = author.avatar || 'images/icons/avatar_default.svg';
+        document.getElementById('ndAuthorName').textContent = author.nickname || '小红书用户';
+        document.getElementById('ndAuthorTime').textContent = n.created_at || n.create_time || '2026-12-06';
+
+        // 正文
+        document.getElementById('ndContent').textContent = n.content || '';
+
+        // 九宫格
+        const images = wangParseImages(n);
+        const grid = document.getElementById('ndGrid');
+        grid.innerHTML = '';
+        if (images.length) {
+          images.slice(0, 9).forEach(src => {
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = '';
+            img.onerror = function () { this.style.background = '#eee'; };
+            grid.appendChild(img);
+          });
+        }
+
+        // hashtag
+        const tags = n.tags || [];
+        const ht = document.getElementById('ndHashtags');
+        ht.innerHTML = '';
         tags.forEach(t => {
-          const span = document.createElement('span');
-          span.className = 'wang-pill';
-          span.textContent = typeof t === 'string' ? t : (t.name || t.label || '');
-          $('wangTags').appendChild(span);
+          const s = document.createElement('span');
+          const label = typeof t === 'string' ? t : (t.name || t.label || '');
+          s.textContent = label.startsWith('#') ? label : ('#' + label);
+          s.addEventListener('click', () => alert('点击话题：' + label));
+          ht.appendChild(s);
         });
 
-        // 轮播
-        wangRenderCarousel(wangParseImages(data));
+        // 评论数
+        const mockCommentCount = 28;
+        document.getElementById('ndCommentCount').textContent = (n.comments || mockCommentCount) + '条';
 
-        // 数字
-        likeNum = data.likes || 0;
-        collectNum = data.collects || data.collections || 0;
-
-        // 状态
-        if (liked) { $('wangLikeBtn').classList.add('liked'); $('wangLikeCount').textContent = likeNum + 1; }
-        else { $('wangLikeCount').textContent = likeNum; }
-
-        if (collected) { $('wangCollectBtn').classList.add('collected'); $('wangCollectCount').textContent = collectNum + 1; }
-        else { $('wangCollectCount').textContent = collectNum; }
-
-        // 关注
-        if (author.followed) {
-          $('wangFollowBtn').classList.add('followed');
-          $('wangFollowBtn').textContent = '已关注';
-        }
+        // 评论列表
+        wangRenderComments();
 
         window.scrollTo(0, 0);
       }
 
-      // ===== 轮播 =====
-      let carouselTimer = null;
-      function wangRenderCarousel(images) {
-        const box = $('wangCarousel');
+      function wangRenderComments() {
+        const box = document.getElementById('ndCommentList');
         box.innerHTML = '';
-        if (!images.length) { box.style.display = 'none'; return; }
-        box.style.display = '';
-
-        if (images.length === 1) {
-          const img = document.createElement('img');
-          img.src = images[0];
-          img.style.cssText = 'width:100%;height:auto;display:block;aspect-ratio:1/1;object-fit:cover;';
-          box.appendChild(img);
-          return;
-        }
-
-        const track = document.createElement('div');
-        track.className = 'wang-carousel-track no-trans';
-        const all = [images[images.length - 1], ...images, images[0]];
-        all.forEach(src => {
-          const item = document.createElement('div');
-          item.className = 'wang-carousel-item';
-          const im = document.createElement('img');
-          im.src = src; im.alt = '';
-          item.appendChild(im);
-          track.appendChild(item);
+        wangCommentMock.forEach(c => {
+          const div = document.createElement('div');
+          div.className = 'nd-comment-item';
+          div.innerHTML = `
+            <img src="${c.avatar || 'images/icons/avatar_default.svg'}" alt="">
+            <div class="ci-body">
+              <div class="ci-user">@${c.user}</div>
+              <div class="ci-text">${c.text}</div>
+              <div class="ci-foot">
+                <span>${c.time}</span>
+                <span class="reply-btn">💬 回复</span>
+              </div>
+            </div>
+          `;
+          box.appendChild(div);
         });
-        box.appendChild(track);
-
-        const dotsBox = document.createElement('div');
-        dotsBox.className = 'wang-carousel-dots';
-        for (let i = 0; i < images.length; i++) {
-          const dot = document.createElement('button');
-          dot.type = 'button';
-          dot.className = 'dot' + (i === 0 ? ' active' : '');
-          dot.addEventListener('click', () => wangGoSlide(i));
-          dotsBox.appendChild(dot);
-        }
-        box.appendChild(dotsBox);
-
-        const count = document.createElement('div');
-        count.className = 'wang-carousel-count';
-        box.appendChild(count);
-
-        let idx = 0;
-        const realCount = images.length;
-
-        function wangUpdate() {
-          count.textContent = (idx + 1) + ' / ' + realCount;
-          dotsBox.querySelectorAll('.dot').forEach((d, i) => {
-            d.classList.toggle('active', i === idx);
-          });
-        }
-
-        function wangSlideTo(realIdx, withTrans) {
-          track.classList.toggle('no-trans', !withTrans);
-          const offset = (realIdx + 1) * 100 / (realCount + 2);
-          track.style.transform = 'translateX(' + (-offset) + '%)';
-          idx = realIdx;
-          wangUpdate();
-        }
-
-        function wangGoSlide(i) { wangSlideTo(i, true); }
-
-        function wangNext() {
-          if (idx < realCount - 1) {
-            wangSlideTo(idx + 1, true);
-          } else {
-            track.classList.remove('no-trans');
-            const endOffset = (realCount + 1) * 100 / (realCount + 2);
-            track.style.transform = 'translateX(' + (-endOffset) + '%)';
-            requestAnimationFrame(() => setTimeout(() => wangSlideTo(0, false), 50));
-          }
-        }
-
-        track.addEventListener('transitionend', () => {
-          const curOffset = parseFloat(track.style.transform.replace(/[^\d\-.]/g, ''));
-          const endOffset = (realCount + 1) * 100 / (realCount + 2);
-          if (Math.abs(curOffset - endOffset) < 0.01 && idx === realCount - 1) {
-            wangSlideTo(0, false);
-          }
-        });
-
-        function wangStartAuto() {
-          if (carouselTimer) clearInterval(carouselTimer);
-          carouselTimer = setInterval(wangNext, 3000);
-        }
-        function wangStopAuto() {
-          if (carouselTimer) { clearInterval(carouselTimer); carouselTimer = null; }
-        }
-
-        box.addEventListener('touchstart', wangStopAuto, { passive: true });
-        box.addEventListener('touchend', wangStartAuto);
-        box.addEventListener('mouseenter', wangStopAuto);
-        box.addEventListener('mouseleave', wangStartAuto);
-
-        wangSlideTo(0, false);
-        wangStartAuto();
       }
 
-      // ===== AI 摘要 =====
-      $('wangAiBtn').addEventListener('click', function () {
-        const btn = this;
-        if (btn.disabled) return;
-        btn.disabled = true;
-        const oldText = btn.textContent;
-        btn.innerHTML = '<span class="wang-ai-spinner"></span>生成中...';
-        $('wangAiBody').innerHTML = '<span class="wang-ai-placeholder">AI 正在阅读这篇笔记...</span>';
-
-        wangFetch('/ai/summarize', {
-          method: 'POST',
-          body: { note_id: noteId }
-        }).then(d => {
-          if (d && d.code === 0 && d.data) {
-            const summary = (d.data.summary || d.data.content || d.data.text || '').toString();
-            $('wangAiBody').textContent = summary || '暂无摘要';
-          } else {
-            $('wangAiBody').innerHTML = '<span class="wang-ai-placeholder">' + ((d && d.msg) || 'AI 服务暂不可用') + '</span>';
-          }
-        }).catch(() => {
-          $('wangAiBody').innerHTML = '<span class="wang-ai-placeholder">网络异常，请检查后端服务</span>';
-        }).finally(() => {
-          btn.disabled = false;
-          btn.textContent = oldText;
-        });
+      // ===== 加载详情 =====
+      wangFetch('/note/detail?id=' + noteId).then(d => {
+        if (!d || d.code !== 0 || !d.data) throw new Error(d && d.msg || '笔记不存在');
+        wangRenderDetail(d.data);
+      }).catch(err => {
+        console.warn('[wang] /note/detail fail, using fallback', err);
+        wangRenderDetail(wangFallbackNote);
       });
 
-      // ===== 底部操作栏 =====
-      $('wangLikeBtn').addEventListener('click', function () {
-        liked = !liked;
-        if (liked) {
-          this.classList.add('liked');
-          $('wangLikeCount').textContent = likeNum + 1;
-          localStorage.setItem('wang_liked_' + noteId, '1');
-        } else {
-          this.classList.remove('liked');
-          $('wangLikeCount').textContent = likeNum;
-          localStorage.removeItem('wang_liked_' + noteId);
+      // ===== 评论输入 =====
+      document.getElementById('ndCommentInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && this.value.trim()) {
+          const val = this.value.trim();
+          const newComment = {
+            user: '我', avatar: '', time: '刚刚', text: val
+          };
+          wangCommentMock.unshift(newComment);
+          wangRenderComments();
+          this.value = '';
+          // 评论数 +1
+          const el = document.getElementById('ndCommentCount');
+          const cur = parseInt(el.textContent) || 0;
+          el.textContent = (cur + 1) + '条';
         }
       });
-
-      $('wangCollectBtn').addEventListener('click', function () {
-        collected = !collected;
-        let favs = wangGetFavorites();
-        if (collected) {
-          if (!favs.includes(noteId)) favs.push(noteId);
-          this.classList.add('collected');
-          $('wangCollectCount').textContent = collectNum + 1;
-        } else {
-          favs = favs.filter(id => id !== noteId);
-          this.classList.remove('collected');
-          $('wangCollectCount').textContent = collectNum;
-        }
-        wangSetFavorites(favs);
-      });
-
-      $('wangCommentBtn').addEventListener('click', () => alert('评论功能暂未开放'));
-      $('wangShareBtn').addEventListener('click', () => alert('分享链接已复制'));
-      $('wangShareBtn2').addEventListener('click', () => alert('分享链接已复制'));
-
-      // ===== 关注按钮 =====
-      $('wangFollowBtn').addEventListener('click', function () {
-        this.classList.toggle('followed');
-        this.textContent = this.classList.contains('followed') ? '已关注' : '关注';
-      });
-
-      // ===== 启动 =====
-      wangLoadDetail();
     })();
   </script>
 </body>

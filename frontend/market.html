@@ -1,237 +1,175 @@
+<!-- 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <!--
-    姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash
-    说明：小红书市集页（日间白底 + 品牌红 #FF2442）。
-  -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <title>小红书市集</title>
   <link rel="stylesheet" href="css/wang_common.css">
   <link rel="stylesheet" href="css/wang_iconfont.css">
   <style>
-    /* ===== 搜索栏：固定 top ===== */
-    .m-header {
-      position: sticky; top: 0; z-index: 20;
-      background: #fff; padding: 10px 14px 8px;
-    }
-    .m-header .m-search {
-      display: flex; align-items: center; gap: 8px;
-    }
-    .m-header .m-search .s-box {
-      flex: 1; height: 36px; background: #F5F5F5; border-radius: 999px;
-      display: flex; align-items: center; padding: 0 14px; gap: 6px;
-      color: var(--wang-text-3); font-size: 13px;
-    }
-    .m-header .m-search .s-box svg { width: 14px; height: 14px; fill: var(--wang-text-3); flex-shrink: 0; }
-    .m-header .m-search .s-box input {
-      flex: 1; background: transparent; border: none; font-size: 13px; color: var(--wang-text);
-    }
-    .m-header .m-search .s-btn {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: var(--wang-red);
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
-    .m-header .m-search .s-btn svg { width: 16px; height: 16px; fill: #fff; }
+    /* ===== 通用 ===== */
+    :root { --wang-red:#FF2442; --wang-bg:#F7F7F7; --wang-line:#EEE; --wang-text:#222; --wang-text-2:#666; --wang-text-3:#999; }
+    body { padding-bottom: 80px; }
 
-    /* ===== 子Tab 红下划线 ===== */
-    .wang-market-tabs {
-      background: #fff; border-bottom: 1px solid var(--wang-line);
-      display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    /* ===== 搜索栏 ===== */
+    .wang-search-bar { position:sticky; top:0; background:#fff; padding:10px 16px; display:flex; gap:8px; align-items:center; z-index:20; border-bottom:1px solid #eee; }
+    .wang-search-bar .search-box {
+      flex:1; height:38px; border-radius:999px; background:#F3F3F3; border:none;
+      padding:0 16px; font-size:14px; outline:none; display:flex; align-items:center; gap:8px; color:#999;
     }
-    .wang-market-tabs::-webkit-scrollbar { display: none; }
-    .wang-sub-tab {
-      flex-shrink: 0; padding: 12px 14px; font-size: 14px;
-      color: var(--wang-text-2); font-weight: 500; position: relative; cursor: pointer;
-      white-space: nowrap;
-    }
-    .wang-sub-tab.active { color: var(--wang-text); font-weight: 700; font-size: 15px; }
-    .wang-sub-tab.active::after {
-      content: ''; position: absolute; left: 50%; bottom: 4px;
-      transform: translateX(-50%); width: 18px; height: 3px;
-      background: var(--wang-red); border-radius: 2px;
-    }
-    .wang-sub-tab .arrow { font-size: 10px; color: var(--wang-text-3); margin-left: 2px; }
+    .wang-search-bar .search-box .wang_icon { font-size:16px; }
+    .wang-search-bar input { flex:1; background:transparent; border:none; font-size:14px; color:#222; outline:none; }
+    .wang-search-btn { width:36px; height:36px; border-radius:50%; background:var(--wang-red); color:#fff; border:none; display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer; flex-shrink:0; }
 
-    /* ===== 8 宫格 ===== */
-    .wang-market-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 6px; padding: 14px 10px 16px; background: #fff;
-      border-bottom: 1px solid var(--wang-line);
-    }
-    .mgrid-item { text-align: center; }
-    .mgrid-icon {
-      width: 44px; height: 44px; border-radius: 50%;
-      margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;
-      font-size: 22px;
-    }
-    .mgrid-label { font-size: 12px; color: var(--wang-text-2); }
+    /* ===== 子Tab ===== */
+    .wang-sub-tabs { display:flex; overflow-x:auto; gap:24px; padding:12px 16px; background:#fff; border-bottom:1px solid #eee; white-space:nowrap; -webkit-overflow-scrolling:touch; }
+    .wang-sub-tabs::-webkit-scrollbar { display:none; }
+    .wang-sub-tabs .stab { font-size:14px; color:#666; padding:4px 0; cursor:pointer; position:relative; font-weight:500; flex-shrink:0; }
+    .wang-sub-tabs .stab.active { color:var(--wang-red); font-weight:700; }
+    .wang-sub-tabs .stab.active::after { content:''; position:absolute; bottom:-4px; left:50%; transform:translateX(-50%); width:18px; height:3px; background:var(--wang-red); border-radius:2px; }
+    .wang-sub-tabs .stab .arrow { font-size:10px; color:#999; margin-left:4px; }
 
-    /* ===== TabBar 红点 badge ===== */
-    .wang-tabbar .tab-link { position: relative; }
-    .wang-tabbar .tab-link .badge {
-      position: absolute; top: -2px; right: calc(50% - 18px);
-      min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
-      background: var(--wang-red); color: #fff; font-size: 10px;
-      line-height: 16px; text-align: center; font-weight: 600;
-    }
-    .wang-tabbar .tab-link .badge-dot {
-      position: absolute; top: -2px; right: calc(50% - 14px);
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--wang-red);
-    }
+    /* ===== 8 宫格（emoji + 彩色圆底） ===== */
+    .wang-market-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; padding:14px; background:#fff; border-bottom:1px solid #f5f5f5; }
+    .mgrid-item { text-align:center; }
+    .mgrid-ico { width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; margin:0 auto 6px; }
+    .mgrid-lbl { font-size:12px; color:#666; }
 
-    /* ===== Canvas 遮 ===== */
-    body { padding-bottom: 56px; }
+    /* ===== 商品瀑布流 ===== */
+    .shop-waterfall { column-count:2; column-gap:10px; padding:10px; background:#F7F7F7; padding-bottom:80px; }
+    .shop-item { break-inside:avoid; margin-bottom:10px; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.06); }
+    .shop-item .cover { width:100%; display:block; }
+    .shop-item .info { padding:10px 12px 12px; }
+    .shop-item .title { font-size:13px; line-height:1.4; color:#222; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .shop-item .price-row { display:flex; align-items:baseline; gap:6px; margin-top:6px; flex-wrap:wrap; }
+    .shop-item .price { font-size:16px; color:#FF2442; font-weight:700; }
+    .shop-item .coup { font-size:11px; color:#FF2442; background:#FFE8EC; padding:1px 5px; border-radius:3px; }
+    .shop-item .sold { font-size:11px; color:#999; margin-top:4px; }
+
+    /* ===== TabBar 覆盖（用 lucide SVG） ===== */
+    .wang-tabbar { position:fixed; bottom:0; left:0; right:0; height:58px; background:#fff; display:flex; box-shadow:0 -1px 6px rgba(0,0,0,0.06); padding-bottom:env(safe-area-inset-bottom); z-index:100; max-width:480px; margin:0 auto; transform:none; }
+    .wang-tabbar a { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:11px; color:#999; position:relative; text-decoration:none; }
+    .wang-tabbar a.active { color:var(--wang-red); }
+    .wang-tab-icon { width:22px; height:22px; display:block; object-fit:contain; }
+    .tab-publish { position:absolute; top:-12px; left:50%; transform:translateX(-50%); width:48px; height:48px; flex:none; }
+    .tab-publish img { width:48px; height:48px; display:block; }
+    .wang-tab-badge { position:absolute; top:-4px; right:calc(50% - 28px); min-width:16px; height:16px; background:var(--wang-red); color:#fff; font-size:10px; border-radius:8px; line-height:16px; padding:0 4px; text-align:center; }
   </style>
 </head>
 <body>
 
-  <!-- 顶部搜索栏（sticky top） -->
-  <header class="m-header">
-    <div class="m-search">
-      <div class="s-box">
-        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-        <input type="text" placeholder="可口可乐200ml" id="searchInput">
-      </div>
-      <button class="s-btn" id="searchBtn">
-        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-      </button>
+  <!-- 🔍 搜索栏 -->
+  <header class="wang-search-bar">
+    <div class="search-box">
+      <i class="wang_icon wang_icon_search"></i>
+      <input type="text" placeholder="户外冲锋衣" id="searchInput">
     </div>
+    <button class="wang-search-btn" id="searchBtn">🔍</button>
   </header>
 
-  <!-- 子 Tab（从 category/list 动态渲染） -->
-  <nav class="wang-market-tabs" id="wangSubTabs"></nav>
+  <!-- 子Tab：推荐 穿搭 运动 食饮 生鲜 潮玩 家居 ▼ -->
+  <nav class="wang-sub-tabs" id="wangSubTabs">
+    <div class="stab active">推荐</div>
+    <div class="stab">穿搭</div>
+    <div class="stab">运动</div>
+    <div class="stab">食饮</div>
+    <div class="stab">生鲜</div>
+    <div class="stab">潮玩</div>
+    <div class="stab">家居<span class="arrow">▼</span></div>
+  </nav>
 
   <!-- 8 宫格 -->
-  <div class="wang-market-grid" id="wangMarketGrid"></div>
+  <div class="wang-market-grid">
+    <div class="mgrid-item"><div class="mgrid-ico" style="background:#FFE8EB;color:#FF2442;">📺</div><div class="mgrid-lbl">直播广场</div></div>
+    <div class="mgrid-item"><div class="mgrid-ico" style="background:#FFF7E0;color:#F59E0B;">⭐</div><div class="mgrid-lbl">星光夜市</div></div>
+    <div class="mgrid-item"><div class="mgrid-ico" style="background:#E8F4FF;color:#3B9EFF;">🎥</div><div class="mgrid-lbl">超级合拍</div></div>
+    <div class="mgrid-item"><div class="mgrid-ico" style="background:#E8F8ED;color:#40B878;">🛍️</div><div class="mgrid-lbl">好货市场</div></div>
+    <div class="mgrid-item"><div class="mgrid-ico" style="background:#FFF0F3;color:#FF2442;">💝</div><div class="mgrid-lbl">宠粉清单</div></div>
+    <div class="mgrid-item"><div class="mgrid-ico" style="background:#F0E8FF;color:#8B5CF6;">📦</div><div class="mgrid-lbl">我的订单</div></div>
+    <div class="mgrid-item"><div class="mgrid-ico" style="background:#FFEFD5;color:#F59E0B;">🛒</div><div class="mgrid-lbl">购物车</div></div>
+    <div class="mgrid-item"><div class="mgrid-ico" style="background:#E8F8ED;color:#10B981;">💬</div><div class="mgrid-lbl">客服消息</div></div>
+    <div class="mgrid-item"><div class="mgrid-ico" style="background:#FFE8EB;color:#FF2442;">📍</div><div class="mgrid-lbl">商品足迹</div></div>
+  </div>
 
-  <!-- 商品双列瀑布流 -->
-  <main class="wang-shop-waterfall" id="wangShopWaterfall"></main>
+  <!-- 商品瀑布流 -->
+  <main class="shop-waterfall" id="shopWaterfall"></main>
 
-  <!-- 底部固定 TabBar -->
+  <!-- 底部 TabBar（市集 active 红色） -->
   <nav class="wang-tabbar">
-    <a href="index.html" class="tab-link" data-tab="home">
-      <i class="wang_icon wang_icon_home"></i><span>首页</span>
-    </a>
-    <a href="market.html" class="tab-link active" data-tab="market">
-      <i class="wang_icon wang_icon_market"></i><span>市集</span>
-    </a>
-    <a class="tab-publish" href="javascript:;"><span>+</span></a>
-    <a href="message.html" class="tab-link" data-tab="message">
-      <i class="wang_icon wang_icon_message"></i><span>消息</span>
-      <span class="wang-tab-badge">26</span>
-    </a>
-    <a href="profile.html" class="tab-link" data-tab="profile">
-      <i class="wang_icon wang_icon_user"></i><span>我</span>
-    </a>
+    <a href="index.html"><img class="wang-tab-icon" src="images/icons/home.svg"><span>首页</span></a>
+    <a href="market.html" class="active"><img class="wang-tab-icon" src="images/icons/shopping-bag-active.svg"><span>市集</span></a>
+    <a class="tab-publish" href="javascript:;"><img src="images/icons/tab-publish.svg"></a>
+    <a href="message.html"><img class="wang-tab-icon" src="images/icons/message-circle.svg"><span>消息</span><span class="wang-tab-badge">26</span></a>
+    <a href="profile.html"><img class="wang-tab-icon" src="images/icons/user.svg"><span>我</span></a>
   </nav>
 
   <script>
     /**
-     * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-04 | 大模型：DeepSeek-V4.1-Flash
-     * 工具：wangFetch（Mock 后端，真实开发会换成 fetch('/api/...')）
+     * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash
      */
-    function wangFetch(path) {
-      return new Promise(resolve => {
-        const map = {
-          '/category/list': {
-            code: 0, msg: 'ok',
-            data: [
-              { id: 1, name: '穿搭' },
-              { id: 2, name: '运动' },
-              { id: 3, name: '食饮' },
-              { id: 4, name: '生鲜' },
-              { id: 5, name: '潮玩' },
-            ]
-          }
-        };
-        setTimeout(() => resolve(map[path] || { code: 0, msg: 'ok', data: null }), 60);
-      });
+
+    const wangBase = 'http://localhost:9308/api';
+    function wangFetch(url, opts={}) {
+      opts = opts || {};
+      const headers = { 'Content-Type': 'application/json' };
+      const t = localStorage.getItem('wang_token');
+      if (t) headers['Authorization'] = 'Bearer ' + t;
+      const body = (opts.body !== undefined && opts.body !== null && typeof opts.body === 'object')
+        ? JSON.stringify(opts.body) : opts.body;
+      return fetch((url.startsWith('http') ? '' : wangBase) + url, { headers: headers, method: opts.method || 'GET', body: body })
+        .then(function(r) { return r.json(); })
+        .then(function(d) { console.log('[wang]', url, d); return d; })
+        .catch(function(e) { console.error('[wang]', url, e); throw e; });
     }
 
-    // ===== 1) 子 Tab 动态渲染 =====
-    const wangSubTabs = document.getElementById('wangSubTabs');
-    function renderTabs(categories) {
-      const tabs = ['推荐', ...categories.map(c => c.name), '家居'];
-      tabs.forEach((t, i) => {
-        const el = document.createElement('div');
-        el.className = 'wang-sub-tab' + (i === 0 ? ' active' : '');
-        el.innerHTML = t + (t === '家居' ? '<span class="arrow">▼</span>' : '');
-        el.onclick = () => {
-          document.querySelectorAll('.wang-sub-tab').forEach(n => n.classList.remove('active'));
-          el.classList.add('active');
-          // 切换瀑布流（这里只演示 active 切换）
-        };
-        wangSubTabs.appendChild(el);
+    // ===== 子Tab 点击切换 =====
+    document.querySelectorAll('.wang-sub-tabs .stab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.wang-sub-tabs .stab').forEach(function(t) { t.classList.remove('active'); });
+        tab.classList.add('active');
       });
-    }
-    wangFetch('/category/list').then(d => {
-      if (d.code === 0 && d.data) renderTabs(d.data);
-      else renderTabs([]);
     });
 
-    // ===== 2) 8 宫格（emoji + 彩色圆） =====
-    const gridData = [
-      { emoji: '📺', label: '直播广场', bg: '#FFE8EB' },
-      { emoji: '⭐', label: '星光夜市', bg: '#FFF3D6' },
-      { emoji: '🎥', label: '超级合拍', bg: '#E8F4FF' },
-      { emoji: '🛍️', label: '好货市场', bg: '#E8F8ED' },
-      { emoji: '💝', label: '宠粉清单', bg: '#FFF0F3' },
-      { emoji: '📦', label: '我的订单', bg: '#F0EEFF' },
-      { emoji: '🛒', label: '购物车',   bg: '#E0F2FF' },
-      { emoji: '💬', label: '客服消息', bg: '#E8F8ED' },
-      { emoji: '📍', label: '商品足迹', bg: '#FFF3D6' },
-    ];
-    const wangMarketGrid = document.getElementById('wangMarketGrid');
-    gridData.forEach(g => {
-      const item = document.createElement('div');
-      item.className = 'mgrid-item';
-      item.innerHTML = `
-        <div class="mgrid-icon" style="background:${g.bg};">${g.emoji}</div>
-        <div class="mgrid-label">${g.label}</div>
-      `;
-      wangMarketGrid.appendChild(item);
-    });
-
-    // ===== 3) 商品瀑布流（本地图片，相对路径） =====
+    // ===== 商品数据（旅游/穿搭/户外主题） =====
     const shopList = [
-      { title: '12cm增高男cos鞋实拍 厚底英伦风马丁靴', price: 118, coup: '券后¥99', sold: 188, cover: 'images/shop/shop_1.jpg' },
-      { title: '娃哈哈AD钙奶 220g×20瓶 经典怀旧整箱',   price: 59.9, coup: '券后¥9.22', sold: 500, cover: 'images/shop/shop_2.jpg' },
-      { title: 'MCT Chocolate Cake 低碳水生酮友好零食', price: 68,  coup: '',             sold: 120, cover: 'images/shop/shop_3.jpg' },
-      { title: '复古卡其色工装夹克 男款宽松棒球服外套', price: 159, coup: '券后¥129',   sold: 320, cover: 'images/shop/shop_4.jpg' },
-      { title: 'AURORA 户外防水背包 30L 徒步登山',      price: 239, coup: '券后¥199',   sold: 89,  cover: 'images/shop/shop_5.jpg' },
-      { title: '运动健身手套 防滑透气 男女士通用款',     price: 39,  coup: '',             sold: 800, cover: 'images/shop/shop_6.jpg' },
-      { title: '不锈钢保温杯 500ml 大容量户外便携',      price: 89,  coup: '券后¥69',     sold: 210, cover: 'images/shop/shop_7.jpg' },
-      { title: '迷彩户外冲锋裤 防水防风 钓鱼骑行裤',     price: 169, coup: '',             sold: 56,  cover: 'images/shop/shop_8.jpg' },
-      { title: '徒步登山杖 碳纤维折叠超轻 双杖套装',     price: 128, coup: '券后¥99',     sold: 145, cover: 'images/shop/shop_9.jpg' },
-      { title: '露营野餐垫 加厚防潮 200×200cm 公园',     price: 79,  coup: '',             sold: 233, cover: 'images/shop/shop_10.jpg' },
+      { title:'凯乐石Mont-X Pro冲锋衣 户外三合一防风防水', price:899, coup:'券后¥799', sold:1256, cover:'images/shop/shop_4.jpg', tag:'冲锋衣' },
+      { title:'牧高笛冷山2帐篷 双人三季户外露营专业', price:459, coup:'券后¥399', sold:2089, cover:'images/shop/shop_10.jpg', tag:'帐篷' },
+      { title:'探路者登山杖 碳纤维轻量伸缩双杖套装', price:199, coup:'券后¥169', sold:3456, cover:'images/shop/shop_9.jpg', tag:'登山杖' },
+      { title:'Salomon Speedcross 5越野跑鞋 户外徒步', price:699, coup:'券后¥599', sold:892, cover:'images/shop/shop_1.jpg', tag:'越野跑鞋' },
+      { title:'挪客蛋卷桌 便携式折叠露营桌实木桌面', price:159, coup:'券后¥129', sold:5678, cover:'images/shop/shop_7.jpg', tag:'蛋卷桌' },
+      { title:'北面ThermoBall羽绒背心男保暖户外马甲', price:599, coup:'券后¥499', sold:2345, cover:'images/shop/shop_3.jpg', tag:'羽绒背心' },
+      { title:'Osprey Talon 22户外徒步双肩包轻量化登山', price:439, coup:'券后¥379', sold:1567, cover:'images/shop/shop_5.jpg', tag:'徒步包' },
+      { title:'Stanley户外保温水壶1.2L大容量便携', price:129, coup:'券后¥99', sold:7890, cover:'images/shop/shop_6.jpg', tag:'保温壶' },
+      { title:'迪卡侬滑雪服男款防水透气单板双板外套', price:499, coup:'券后¥429', sold:678, cover:'images/shop/shop_2.jpg', tag:'滑雪服' },
+      { title:'黑钻冰爪10齿登山冰爪防滑钉雪山装备', price:229, coup:'券后¥189', sold:456, cover:'images/shop/shop_8.jpg', tag:'冰爪' },
     ];
 
-    const waterfall = document.getElementById('wangShopWaterfall');
-    const html = shopList.map((item, idx) => `
-      <div class="wang-fade-up shop-card" style="animation-delay:${idx * 40}ms;">
-        <img class="cover" src="${item.cover}" alt="" loading="lazy" onerror="this.style.background='#eee';">
-        <div class="info">
-          <div class="title wang-clamp-2">${item.title}</div>
-          <div class="price-row">
-            <span class="price">¥${item.price}</span>
-            ${item.coup ? `<span class="coup">${item.coup}</span>` : ''}
-            <span class="sold">已售${item.sold}</span>
-          </div>
-        </div>
-      </div>
-    `).join('');
-    waterfall.innerHTML = html;
+    // ===== 渲染瀑布流 =====
+    const waterfall = document.getElementById('shopWaterfall');
+    shopList.forEach(function(item, idx) {
+      const div = document.createElement('div');
+      div.className = 'shop-item wang-fade-up';
+      div.style.animationDelay = (idx * 40) + 'ms';
+      div.innerHTML =
+        '<img class="cover" src="' + item.cover + '" alt="" loading="lazy" onerror="this.style.background=\'#eee\';">' +
+        '<div class="info">' +
+          '<div class="title">' + item.title + '</div>' +
+          '<div class="price-row">' +
+            '<span class="price">¥' + item.price + '</span>' +
+            '<span class="coup">' + item.coup + '</span>' +
+          '</div>' +
+          '<div class="sold">全站已售' + item.sold + '</div>' +
+        '</div>';
+      waterfall.appendChild(div);
+    });
 
-    // ===== 4) 搜索交互 =====
-    document.getElementById('searchBtn').addEventListener('click', () => {
-      const kw = document.getElementById('searchInput').value.trim();
+    // ===== 搜索交互 =====
+    document.getElementById('searchBtn').addEventListener('click', function() {
+      var kw = document.getElementById('searchInput').value.trim();
       console.log('[market] 搜索关键词:', kw || '(空)');
     });
-    document.getElementById('searchInput').addEventListener('keydown', e => {
+    document.getElementById('searchInput').addEventListener('keydown', function(e) {
       if (e.key === 'Enter') document.getElementById('searchBtn').click();
     });
   </script>
