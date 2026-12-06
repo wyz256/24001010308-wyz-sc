@@ -195,7 +195,8 @@
     /* ✅ 中间 publish 格也 flex:1，5 格精确等分 */
     .wang-tabbar > .tab-publish-wrap {
       flex: 1;
-      position: relative;
+      /* 不加 position:relative，发布按钮以 TabBar 为定位基准，保证各页高度一致 */
+      position: static;
       display: flex;
       align-items: center;
       justify-content: center;
