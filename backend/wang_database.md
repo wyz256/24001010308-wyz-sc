@@ -165,3 +165,21 @@ INSERT INTO wang_note (title, content, cover_image, images_json, category_id, au
 8. 热可可：可可粉 + 牛奶 + 糖 + 棉花糖
 
 冬天就是要喝热的才舒服！保存配方慢慢做～', '/images/notes/note_coffee_01.jpg', '["/images/notes/note_coffee_01.jpg"]', 3, 3, 448, 260, 1536);
+
+
+---
+
+## 2026-12-07 图片路径规范化（修复 GitHub Pages 下图片 404）
+
+问题：原 INSERT 中封面、图集、头像使用以 `/` 开头的绝对路径（如 `/images/notes/x.jpg`）。
+在 GitHub Pages 的仓库子路径（`/24001010308-wyz-sc/frontend/`）下访问时，`/images/...`
+会被解析到域名根目录，导致图片 404。统一改为相对路径后，本地 `http://localhost:9308/`
+与 Pages 子目录下均可正常加载。
+
+```sql
+UPDATE wang_note SET cover_image = SUBSTRING(cover_image, 2) WHERE cover_image LIKE '/%';
+UPDATE wang_note SET images_json = REPLACE(images_json, '"/images/', '"images/') WHERE images_json LIKE '%"/images/%';
+UPDATE wang_user SET avatar = SUBSTRING(avatar, 2) WHERE avatar LIKE '/%';
+```
+
+执行结果：wang_note 封面 21 行、图集 21 行、wang_user 头像 11 行更新完成。

@@ -219,14 +219,14 @@
     var $g = document.getElementById('wangGrid');
     if (!list.length) { empty('这里还没有同城内容'); return; }
     $g.innerHTML = list.map(function (n, i) {
-      var img = n.cover_image || '/images/avatar_default.jpg';
+      var img = n.cover_image || 'images/avatar_default.jpg';
       var name = (n.author && n.author.nickname) || '同城用户';
       var loc = places[i % places.length];
       var ratio = (n.id % 2 === 0) ? '3/4' : '4/5';
       var hasDate = (n.id % 3 === 0);
       return '<div class="wang-note" onclick="location.href=\'note-detail.html?id=' + n.id + '\'">' +
         '<div class="coverwrap">' +
-          '<img class="cover" src="' + img + '" loading="lazy" style="aspect-ratio:' + ratio + ';object-fit:cover;" onerror="this.src=\'/images/avatar_default.jpg\'">' +
+          '<img class="cover" src="' + img + '" loading="lazy" style="aspect-ratio:' + ratio + ';object-fit:cover;" onerror="this.src=\'images/avatar_default.jpg\'">' +
           '<div class="loc">📍 ' + loc + '</div>' +
         '</div>' +
         '<div class="info">' +
