@@ -276,3 +276,20 @@ note-detail.html 实现 7 项内容（多图轮播 + 标题 + 作者卡 + 正文
 
 ## 2026-12-06 | DeepSeek-V4.1-Flash
 左上角的聊天图标一点，进入ai聊天页面
+
+
+## 2026-12-06 | DeepSeek-V4.1-Flash
+根据项目内容填写项目报告，使用已有格式，不确定的地方标红，截图自己截
+
+
+## 2026-12-07 | DeepSeek-V4.1-Flash
+我授权你处理标红部分
+
+## 2026-12-07 | DeepSeek-V4.1-Flash
+修复发现页和商品详情页在 390px 下的横向溢出（补 .wang-shell 容器、图集容器加 overflow:hidden），修复笔记详情页时间显示为原始 ISO 字符串的问题（新增 wangFormatDate），并把上传的小红书首页原图插入报告
+
+## 2026-12-07 | DeepSeek-V4.1-Flash
+网页三级apikey：sk-xft****（已写入 backend/.env 的 SILICONFLOW_API_KEY，并重启后端验证）
+
+## 2026-12-07 | DeepSeek-V4.1-Flash
+好的，执行吧（按评分标准整改：移出无关文件、补 discover/search 文件头注释、修复后台 /api/user/list 404、报告新增 2.1.7 JS效果与动画说明表）
