@@ -584,6 +584,8 @@
     if (token && userStr) {
       var u = {};
       try { u = JSON.parse(userStr) || {}; } catch (e) {}
+      // 兼容本地缓存中的绝对图片路径（/images/x.jpg → images/x.jpg），避免子目录部署时 404
+      if (u.avatar && u.avatar.charAt(0) === '/') u.avatar = u.avatar.slice(1);
       var nick = u.nickname || u.username || '小红书用户';
       // 头部按钮变成"编辑主页"
       authBtn.href = 'javascript:;';

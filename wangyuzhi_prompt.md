@@ -293,3 +293,6 @@ note-detail.html 实现 7 项内容（多图轮播 + 标题 + 作者卡 + 正文
 
 ## 2026-12-07 | DeepSeek-V4.1-Flash
 好的，执行吧（按评分标准整改：移出无关文件、补 discover/search 文件头注释、修复后台 /api/user/list 404、报告新增 2.1.7 JS效果与动画说明表）
+
+## 2026-12-07 | DeepSeek-V4.1-Flash
+同城显示网络错误，我的头像也没显示
