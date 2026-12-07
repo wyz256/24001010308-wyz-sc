@@ -219,6 +219,15 @@
         { user:'咖啡不加糖', avatar:'', time:'6天前', text:'跟你拍的照片比起来我拍的像iPhone前置…' }
       ];
 
+      // ===== 时间格式化：接口返回 ISO 字符串，展示为 yyyy-MM-dd =====
+      function wangFormatDate(v) {
+        if (!v) return '2026-12-06';
+        const d = new Date(v);
+        if (isNaN(d.getTime())) return String(v);
+        const p = n => (n < 10 ? '0' + n : '' + n);
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+      }
+
       // ===== 渲染 =====
       function wangRenderDetail(n) {
         document.getElementById('ndSkeleton').style.display = 'none';
@@ -238,7 +247,7 @@
         const author = n.author || {};
         document.getElementById('ndAuthorAvatar').src = author.avatar || 'images/icons/avatar_default.svg';
         document.getElementById('ndAuthorName').textContent = author.nickname || '小红书用户';
-        document.getElementById('ndAuthorTime').textContent = n.created_at || n.create_time || '2026-12-06';
+        document.getElementById('ndAuthorTime').textContent = wangFormatDate(n.created_at || n.create_time);
 
         // 正文
         document.getElementById('ndContent').textContent = n.content || '';

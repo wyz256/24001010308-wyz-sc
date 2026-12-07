@@ -126,7 +126,7 @@ function wangGetCategories() {
 }
 function wangGetUsers() {
   if (wangUserCache) return Promise.resolve(wangUserCache);
-  return wangFetch('/user/list?size=999').then(function (d) {
+  return wangFetch('/admin/user/list?page=1&size=999').then(function (d) {
     wangUserCache = d.data && (d.data.list || d.data) || [];
     return wangUserCache;
   }).catch(function () { return []; });
