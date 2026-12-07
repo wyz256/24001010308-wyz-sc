@@ -170,16 +170,16 @@
 (function () {
   // 与 market.html 序号一致的商品数据
   var goods = [
-    { img: 'shop_1.jpg',  name: '12cm增高成男cos鞋实拍真皮切尔西靴', price: 118,  old: 259, sold: 209,  desc: '真皮切尔西靴，12cm 隐形增高设计，走秀/漫展 cos 必备。鞋面采用头层牛皮，内里加绒保暖，橡胶大底防滑耐磨，久穿不累脚。' },
-    { img: 'shop_2.jpg',  name: '持久锋利 防飞溅指甲刀 修甲护理7件套', price: 5.99, old: 25,  sold: 5102, desc: '便携修甲护理 7 件套，高碳钢刀口持久锋利，防飞溅设计更卫生。含指甲刀、死皮叉、耳勺、指甲锉等，旅行出差随身携带。' },
-    { img: 'shop_3.jpg',  name: '凯乐石 Mont-X Pro 冲锋衣户外三合一', price: 899,  old: 1299, sold: 1256, desc: '凯乐石专业级三合一冲锋衣，外层防水透气面料，内层可拆卸抓绒内胆，防风防水抗寒，登山徒步滑雪全能应对。' },
-    { img: 'shop_4.jpg',  name: '北面 ThermoBall 羽绒背心 男保暖马甲', price: 599,  old: 899, sold: 2345, desc: 'TheNorthFace ThermoBall 仿生羽绒背心，潮湿环境依旧保暖，轻量可压缩，内搭外穿皆宜，秋冬户外出行必备。' },
-    { img: 'shop_5.jpg',  name: '牧高笛 冷山2 帐篷 双人三季户外露营', price: 459,  old: 699, sold: 892,  desc: '牧高笛冷山 2 双人三季帐篷，铝合金帐杆轻量稳固，双层设计防雨防结露，快速搭建，适合露营、徒步、自驾。' },
-    { img: 'shop_6.jpg',  name: 'Osprey Talon 22 户外徒步双肩包轻量登山', price: 599,  old: 799, sold: 567,  desc: 'Osprey Talon 22 轻量徒步背包，透气背板系统，贴合背负，22L 容量满足单日徒步与通勤，附带防雨罩。' },
-    { img: 'shop_7.jpg',  name: '始祖鸟 RALLE 防风软壳 男款户外外套', price: 1299, old: 1599, sold: 324, desc: 'Arc\u2019teryx RALLE 防风软壳夹克，四面弹力面料，防风耐磨透气，适合攀岩、徒步等技术户外场景。' },
-    { img: 'shop_8.jpg',  name: 'NatureHike 蛋卷折叠桌 户外露营便携', price: 159,  old: 229, sold: 3421, desc: 'NatureHike 蛋卷折叠桌，铝合金桌面轻量耐用，卷起收纳仅占极小空间，露营野餐自驾随车携带。' },
-    { img: 'shop_9.jpg',  name: 'Black Diamond 登山杖 碳纤维轻量外锁', price: 429,  old: 599, sold: 678,  desc: 'BlackDiamond 碳纤维登山杖，外锁快调系统稳固耐用，轻量减震，三节折叠收纳，登山徒步首选。' },
-    { img: 'shop_10.jpg', name: 'HOKA ONE ONE Speedgoat 5 越野跑鞋', price: 899,  old: 1199, sold: 1456, desc: 'HOKA Speedgoat 5 越野跑鞋，Vibram 大底强抓地，厚底缓震，鞋面透气耐磨，山野越野长距离跑动稳定舒适。' }
+    { img: 'shop_1.jpg',  name: '轻量缓震跑鞋 男款透气网面运动鞋', price: 118,  old: 259, sold: 209,  desc: '网面透气鞋面，单只约 240g，EVA 中底回弹缓震，橡胶大底耐磨防滑。日常通勤、5km 慢跑都合适，红色配色上脚更显轻快。' },
+    { img: 'shop_2.jpg',  name: '夏日微醺 果味预调鸡尾酒 275ml×4', price: 69, old: 99,  sold: 5102, desc: '4 种口味组合装，果汁含量高，酒精度 5%vol。加冰、加薄荷叶更好喝，露营野餐摆拍氛围感直接拉满。' },
+    { img: 'shop_3.jpg',  name: '手工黑巧布朗尼蛋糕 6寸', price: 89,  old: 129, sold: 1256, desc: '70% 黑巧克力制作，表面淋巧克力酱并撒可可脆珠，口感扎实不腻。冷藏后风味更浓，适合生日、下午茶。' },
+    { img: 'shop_4.jpg',  name: '复古机车皮衣 男款修身夹克', price: 599,  old: 899, sold: 2345, desc: '仿羊皮手感面料，立领拉链设计，内里加厚里布，秋冬内搭卫衣即可。版型挺括不塌肩，肩线刚好落在肩峰更显瘦。' },
+    { img: 'shop_5.jpg',  name: '轻量通勤双肩包 15.6寸电脑仓', price: 159,  old: 229, sold: 892,  desc: '防泼水面料，独立 15.6 寸电脑仓与多个隔层，背部透气减压。轻量设计，通勤与短途出行都够用。' },
+    { img: 'shop_6.jpg',  name: '家用可调哑铃套装 20kg', price: 259,  old: 359, sold: 567,  desc: '快速调节重量，六角防滚设计，包胶不伤地板。一套覆盖胸、背、腿基础训练，居家健身首选。' },
+    { img: 'shop_7.jpg',  name: '316不锈钢保温杯 500ml', price: 79,  old: 119, sold: 324, desc: '316 医用级不锈钢内胆，24 小时保温保冷。磨砂外壳防滑不烫手，杯口宽好清洗，通勤随身带。' },
+    { img: 'shop_8.jpg',  name: '直筒工装裤 男款四季百搭', price: 169,  old: 249, sold: 3421, desc: '弹力斜纹面料，直筒版型不挑腿型，多口袋实用。配白鞋与牛仔外套就是标准街头穿搭。' },
+    { img: 'shop_9.jpg',  name: '徒步双肩背包 50L 大容量', price: 359,  old: 499, sold: 678,  desc: '背负系统可调，腰封分担重量，侧袋可放水壶。50L 容量适合 2-3 天轻装徒步与露营。' },
+    { img: 'shop_10.jpg', name: '双人自动速开帐篷 户外露营', price: 459,  old: 699, sold: 1456, desc: '液压速开，3 秒成型，双层防雨结构。附带地钉与收纳袋，适合公园露营、自驾出游。' }
   ];
 
   function getParam(k) {

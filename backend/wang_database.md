@@ -183,3 +183,86 @@ UPDATE wang_user SET avatar = SUBSTRING(avatar, 2) WHERE avatar LIKE '/%';
 ```
 
 执行结果：wang_note 封面 21 行、图集 21 行、wang_user 头像 11 行更新完成。
+
+
+---
+
+## 2026-12-07 笔记图文一致性修正
+
+问题：部分笔记封面图与标题内容不符（如“白衬衫穿搭”配皮衣图、“京都红叶”配舷窗图）。
+处理：有合适图片的更换封面与图集；无对应图片的改写标题与正文，使其与图片内容一致。
+
+```sql
+UPDATE wang_note SET title = '夏日穿搭指南｜一件白衬衫的10种穿法',
+  content = '夏天白衬衫真的是万能单品，一件顶十件。\n1. 经典叠穿 2. 下衣失踪 3. 复古法式 4. 运动风 5. 街头风\n6. 约会风 7. 职场风 8. 度假风 9. 闺蜜风 10. 内搭风\n面料选棉麻混纺，不透又有挺度，洗后挂晾别拧干。',
+  cover_image = 'images/notes/note_outfit_3.jpg',
+  images_json = '["images/notes/note_outfit_3.jpg","images/notes/note_outfit_01.jpg"]'
+WHERE id = 2;
+
+UPDATE wang_note SET title = '复古皮衣穿搭｜男生街头感造型',
+  content = '一件黑色机车皮衣，秋冬怎么穿都不出错。\n1. 内搭白T，下装直筒黑裤，露一点腰线更利落\n2. 皮衣+卫衣+棒球帽，街头感直接拉满\n3. 鞋子选厚底老爹鞋，整体比例更挺\n4. 皮衣别选太紧，肩线刚好落在肩峰最显瘦\n保养：穿完挂通风处，别用塑料袋闷着。',
+  cover_image = 'images/notes/note_outfit_4.jpg',
+  images_json = '["images/notes/note_outfit_4.jpg","images/notes/note_fashion_01.jpg"]'
+WHERE id = 4;
+
+UPDATE wang_note SET title = '在家做一杯拿铁｜奶泡打发的3个技巧',
+  content = '不用咖啡机也能做出绵密奶泡。\n1. 全脂牛奶冷藏后更好打发，脂肪含量3.6%以上\n2. 奶泡壶上下抽动20下，别打太久会分层\n3. 倒入时抬高杯子，先倒奶再铺泡，拉花更好看\n配一块曲奇，就是周末的下午茶。',
+  cover_image = 'images/notes/note_coffee_01.jpg',
+  images_json = '["images/notes/note_coffee_01.jpg"]'
+WHERE id = 8;
+
+UPDATE wang_note SET title = '巴厘岛7天5晚｜人均5k攻略',
+  content = '努沙杜瓦的白沙滩+椰林，是我这趟最喜欢的一段。\nDay1-3：努沙杜瓦，人少沙细，适合浮潜\nDay4-5：乌布，稻田和猴子森林\nDay6-7：水明漾看日落，最后一天留半天购物\n机票提前2个月订3k出头，酒店人均150/晚。',
+  cover_image = 'images/notes/note_beach_2.jpg',
+  images_json = '["images/notes/note_beach_2.jpg","images/notes/note_beach_1.jpg"]'
+WHERE id = 9;
+
+UPDATE wang_note SET title = '旅行随手拍｜飞机舷窗外的日落',
+  content = '起飞后40分钟，云层被夕阳染成橘粉色。\n选座技巧：\n1. 下午向西飞，选右侧靠窗（A/F 靠窗位）\n2. 值机时选前排，机翼不会挡视线\n3. 镜头贴紧玻璃，关掉闪光灯，避免反光\n这次坐的是经济舱第一排，视野意外地好。',
+  cover_image = 'images/notes/note_travel_2.jpg',
+  images_json = '["images/notes/note_travel_2.jpg","images/notes/note_travel_01.jpg"]'
+WHERE id = 10;
+
+UPDATE wang_note SET title = '北海道6天｜雪国浪漫之旅',
+  content = '从新千岁落地，一路向北看雪。\nDay1-2：札幌，大通公园雪祭会场\nDay3-4：小樽运河+朝里，人少雪厚\nDay5-6：登别温泉，泡汤看雪\n教训：雪地靴一定要防滑，普通运动鞋在结冰路面寸步难行。',
+  cover_image = 'images/notes/note_travel_1.jpg',
+  images_json = '["images/notes/note_travel_1.jpg","images/notes/note_travel_01.jpg"]'
+WHERE id = 11;
+
+UPDATE wang_note SET title = '多洛米蒂｜布拉耶斯湖划船一日',
+  content = '意大利多洛米蒂的布拉耶斯湖，湖水是奶绿色的。\n1. 从 Dobbiaco 坐442路公交，20分钟直达湖边\n2. 划船 8 欧/30分钟，早上9点前几乎没人\n3. 环湖步道3.5km，木栈道拍照最好看\n4. 湖边只有一家餐厅，建议自带水和面包\n10月湖水已经有点凉，记得带外套。',
+  cover_image = 'images/notes/note_travel_4.jpg',
+  images_json = '["images/notes/note_travel_4.jpg","images/notes/note_travel_3.jpg"]'
+WHERE id = 12;
+
+UPDATE wang_note SET title = '秦岭徒步3日｜装备清单和路线攻略',
+  content = '三天两夜的重装徒步，装备清单整理好了。\nDay1：东岔—药王庙营地，爬升900m\nDay2：药王庙—大爷海，全程最有挑战的一段\nDay3：下撤，注意保护膝盖\n装备：65L背包、登山杖、冲锋衣、睡袋（舒适温标-5℃）、头灯、3天路餐。',
+  cover_image = 'images/notes/note_hike_1.jpg',
+  images_json = '["images/notes/note_hike_1.jpg","images/notes/note_hike_4.jpg"]'
+WHERE id = 14;
+
+UPDATE wang_note SET title = '周末骑行｜环湖公路200km路线',
+  content = '两天一夜的环湖骑行，路线和装备都整理好了。\nDay1：市区—东岸观景台，85km，爬升600m\nDay2：西岸环线—返程，115km，多为缓坡\n装备：头盔、骑行裤、备胎2条、补胎片、能量胶\n提醒：下午3点后逆风明显，尽量上午赶路。',
+  cover_image = 'images/notes/note_hike_2.jpg',
+  images_json = '["images/notes/note_hike_2.jpg"]'
+WHERE id = 15;
+
+UPDATE wang_note SET title = '山谷轻徒步｜新手友好的5km路线',
+  content = '全程5km，爬升不到200m，穿运动鞋就能走。\n路线：游客中心—溪谷木栈道—观景平台—原路返回\n耗时：2小时（含拍照）\n看点：溪水、苔藓森林、山谷全景\n建议：上午10点前进山，光线最好人也少。',
+  cover_image = 'images/notes/note_hike_3.jpg',
+  images_json = '["images/notes/note_hike_3.jpg","images/notes/note_hike_4.jpg"]'
+WHERE id = 16;
+
+UPDATE wang_note SET title = '雪山脚下的森林湖泊｜一日徒步',
+  content = '从停车场走1小时，就能看到这片湖。\n1. 前半段是森林土路，坡度缓，适合热身\n2. 湖边风大，带一件防风外套\n3. 雪山倒影在上午10点最清晰\n4. 返程走另一条环线，可以看到整片山谷\n全程8km，累计爬升350m，中等强度。',
+  cover_image = 'images/notes/note_hike_4.jpg',
+  images_json = '["images/notes/note_hike_4.jpg","images/notes/note_hike_3.jpg"]'
+WHERE id = 17;
+
+UPDATE wang_note SET title = '长白山3天｜雪国风光与温泉',
+  content = '12月的长白山，雪厚到膝盖。\nDay1：二道白河镇入住，晚上泡温泉\nDay2：北坡天池，雪地车上山，山顶-25℃\nDay3：魔界漂流+雪岭，返程\n提醒：羽绒服、雪地靴、暖宝宝必备，手机要贴暖贴。',
+  cover_image = 'images/notes/note_travel_01.jpg',
+  images_json = '["images/notes/note_travel_01.jpg"]'
+WHERE id = 19;
+
+```
