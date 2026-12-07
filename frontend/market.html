@@ -83,6 +83,7 @@
     }
     .wang-shop .card .sold { font-size: 11px; color: #aaa; margin-top: 3px; }
     .wang-shop-empty { column-span: all; padding: 70px 0; text-align: center; color: #aaa; font-size: 13px; }
+    .wang-shop-load, .wang-shop-end { text-align: center; font-size: 12px; color: #aaa; padding: 12px 0 20px; }
 
     /* 底部 TabBar */
     .wang-tabbar {
@@ -203,6 +204,9 @@
 
   <!-- 商品瀑布流 -->
   <main class="wang-shop" id="wangShop"></main>
+  <div class="wang-shop-load" id="wangShopLoading" style="display:none;">加载中...</div>
+  <div class="wang-shop-end" id="wangShopEnd" style="display:none;">—— 没有更多了 ——</div>
+  <div id="wangShopSentinel"></div>
 
   <!-- 底部 TabBar -->
   <nav class="wang-tabbar">
@@ -246,10 +250,26 @@
     { img: 'shop_7.jpg',  name: '316不锈钢保温杯 500ml', price: 79, sold: 324, ship: true, cat: '家居' },
     { img: 'shop_8.jpg',  name: '直筒工装裤 男款四季百搭', price: 169, sold: 3421, ship: true, cat: '穿搭' },
     { img: 'shop_9.jpg',  name: '徒步双肩背包 50L 大容量', price: 359, sold: 678, ship: true, cat: '户外' },
-    { img: 'shop_10.jpg', name: '双人自动速开帐篷 户外露营', price: 459, sold: 1456, ship: true, cat: '露营装备' }
+    { img: 'shop_10.jpg', name: '双人自动速开帐篷 户外露营', price: 459, sold: 1456, ship: true, cat: '露营装备' },
+    { img: 'shop_1.jpg',  name: '专业竞速跑鞋 全掌碳板回弹', price: 399, sold: 412, ship: true, cat: '运动' },
+    { img: 'shop_2.jpg',  name: '夏日派对鸡尾酒套餐 3杯装', price: 129, sold: 786, ship: true, cat: '美食' },
+    { img: 'shop_3.jpg',  name: '巧克力坚果生日蛋糕 8寸', price: 139, sold: 640, ship: true, cat: '美食' },
+    { img: 'shop_4.jpg',  name: '黑色机车皮夹克 女士短款', price: 659, sold: 1320, ship: true, cat: '穿搭' },
+    { img: 'shop_5.jpg',  name: '商务电脑双肩包 防泼水大容量', price: 219, sold: 2456, ship: true, cat: '户外' },
+    { img: 'shop_6.jpg',  name: '六角包胶哑铃 一对 10kg', price: 189, sold: 934, ship: true, cat: '运动' },
+    { img: 'shop_7.jpg',  name: '运动保温水壶 750ml 墨绿', price: 99, sold: 1520, ship: true, cat: '家居' },
+    { img: 'shop_8.jpg',  name: '卡其直筒休闲裤 男款', price: 149, sold: 2109, ship: true, cat: '穿搭' },
+    { img: 'shop_9.jpg',  name: '户外登山背包 40L 轻量化', price: 429, sold: 587, ship: true, cat: '户外' },
+    { img: 'shop_10.jpg', name: '公园野餐帐篷 3-4人 防晒', price: 399, sold: 1876, ship: true, cat: '露营装备' }
   ];
 
-  function wangRenderShop(cat, kw) {
+  // 分页渲染：每次加载 8 件，下滑到底部自动加载下一批
+  var SHOP_PAGE = 8;
+  var wangRows = [];      // 当前筛选（分类 + 关键词）后的全部商品
+  var wangShown = 0;      // 已渲染数量
+  var wangLoadingMore = false;
+
+  function wangCollectShop(cat, kw) {
     kw = (kw || '').trim();
     var key = kw.toLowerCase();
     var list = [];
@@ -258,26 +278,55 @@
       if (key && it.name.toLowerCase().indexOf(key) === -1) return;
       list.push({ d: it, i: idx });
     });
+    return list;
+  }
 
+  function wangShopCard(row, k) {
+    var it = row.d;
+    var ratio = (k % 2 === 0) ? '3/4' : '4/5';
+    return '<a class="card" href="product-detail.html?id=' + (row.i + 1) + '" style="text-decoration:none;color:inherit;display:block;">' +
+      '<img src="images/shop/' + it.img + '" loading="lazy" style="aspect-ratio:' + ratio + ';object-fit:cover;" onerror="this.style.background=\'#eee\'">' +
+      '<div class="info">' +
+        '<div class="name">' + it.name + '</div>' +
+        '<div class="price">' + it.price + (it.ship ? '<span class="ship">包邮</span>' : '') + '</div>' +
+        '<div class="sold">已售 ' + it.sold + '</div>' +
+      '</div>' +
+    '</a>';
+  }
+
+  function wangRenderShop(cat, kw, append) {
     var box = document.getElementById('wangShop');
-    if (!list.length) {
-      box.innerHTML = '<div class="wang-shop-empty">' + (kw ? '没有找到「' + kw + '」相关商品' : '该分类下暂时还没有商品') + '</div>';
-      return;
+    var endEl = document.getElementById('wangShopEnd');
+    if (!append) {
+      wangRows = wangCollectShop(cat, kw);
+      wangShown = 0;
+      box.innerHTML = '';
+      endEl.style.display = 'none';
+      if (!wangRows.length) {
+        var k = (kw || '').trim();
+        box.innerHTML = '<div class="wang-shop-empty">' + (k ? '没有找到「' + k + '」相关商品' : '该分类下暂时还没有商品') + '</div>';
+        return;
+      }
     }
+    var next = wangRows.slice(wangShown, wangShown + SHOP_PAGE);
     var html = '';
-    list.forEach(function (row, k) {
-      var it = row.d;
-      var ratio = (k % 2 === 0) ? '3/4' : '4/5';
-      html += '<a class="card" href="product-detail.html?id=' + (row.i + 1) + '" style="text-decoration:none;color:inherit;display:block;">' +
-        '<img src="images/shop/' + it.img + '" loading="lazy" style="aspect-ratio:' + ratio + ';object-fit:cover;" onerror="this.style.background=\'#eee\'">' +
-        '<div class="info">' +
-          '<div class="name">' + it.name + '</div>' +
-          '<div class="price">' + it.price + (it.ship ? '<span class="ship">包邮</span>' : '') + '</div>' +
-          '<div class="sold">已售 ' + it.sold + '</div>' +
-        '</div>' +
-      '</a>';
-    });
-    box.innerHTML = html;
+    next.forEach(function (row, k) { html += wangShopCard(row, wangShown + k); });
+    box.insertAdjacentHTML('beforeend', html);
+    wangShown += next.length;
+    if (wangShown >= wangRows.length) endEl.style.display = 'block';
+  }
+
+  // 下滑加载：底部哨兵进入视野时追加下一批
+  function wangLoadMoreShop() {
+    if (wangLoadingMore || wangShown >= wangRows.length) return;
+    wangLoadingMore = true;
+    var loadEl = document.getElementById('wangShopLoading');
+    loadEl.style.display = 'block';
+    setTimeout(function () {
+      wangRenderShop(null, null, true);
+      loadEl.style.display = 'none';
+      wangLoadingMore = false;
+    }, 200);
   }
 
   wangRenderShop('推荐');
@@ -311,6 +360,12 @@
   wangShopKw.addEventListener('input', function () {
     if (!this.value.trim() && wangKw) { wangKw = ''; wangRenderShop(wangActiveCat(), ''); }
   });
+
+  // 下滑到底部自动加载更多商品
+  var wangShopIO = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) wangLoadMoreShop(); });
+  }, { rootMargin: '150px' });
+  wangShopIO.observe(document.getElementById('wangShopSentinel'));
 })();
 </script>
   <script src="js/wang_ui.js"></script>
