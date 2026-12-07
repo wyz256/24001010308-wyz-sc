@@ -170,17 +170,17 @@ node app.js      # http://localhost:9308
 
 ## Git 提交记录
 
-共 **43 次** 提交，按阶段推进（`git log --oneline` 查看全部）。最近 10 次提交：
+共 **49 次** 提交，按阶段推进（`git log --oneline` 查看全部）。最近 10 次提交：
 
 ```
+docs: 同步 README 中的提交记录
+fix(frontend): 同城页接口改为绝对地址，个人头像兼容缓存中的绝对路径
+fix(frontend): 图片路径改为相对路径，修复 GitHub Pages 子目录下图片 404
+docs: 更新 README 项目说明与提示词记录
+fix(frontend): 修复 390px 下横向溢出与详情页时间格式，修复后台作者下拉 404，补充文件头注释
+chore: 移除 IDE 规格目录跟踪，保持项目目录整洁
 feat(frontend): 新增点点 AI 聊天页，左上角图标改为入口
 style(frontend): 发布按钮缩小为 40px 并居中于导航栏内
 feat(frontend): 发现页新增分类筛选条，关注页新增关注的人头像条
 fix(frontend): 发布按钮改以 TabBar 为定位基准，统一各页加号高度
-style(frontend): 发布按钮改为红色圆角方块 + CSS 白色加号
-fix(frontend): 发布按钮显式居中，消除各页加号位置偏移
-docs: 追加提示词记录
-fix(frontend): 底部导航栏固定贴底（容器内部滚动，淡入动画改为纯透明度）
-style(frontend): 统一各页底部导航栏（隐藏滚动条、对齐间距与发布按钮/角标尺寸）
-feat(admin): 后台左侧菜单新增返回前台入口
 ```
