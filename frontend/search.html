@@ -9,42 +9,65 @@
   <link rel="stylesheet" href="css/wang_iconfont.css">
   <link rel="stylesheet" href="libs/animate.min.css">
   <link rel="stylesheet" href="css/wang_mobile.css">
+  <style>
+    /* 搜索页：返回 + 圆角搜索框 + 搜索按钮 / 猜你想搜 / 按住提问 */
+    .wang_s_wrap { width: 390px; max-width: 100vw; min-height: 100vh; min-height: 100dvh; background: #fff; position: relative; }
+    @media (min-width: 420px) {
+      .wang_s_wrap { min-height: calc(100dvh - 40px); border-radius: 14px; overflow: hidden; box-shadow: 0 0 20px rgba(0, 0, 0, .08); }
+    }
+    .wang_s_head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #fff; position: sticky; top: 0; z-index: 20; }
+    .wang_s_back { flex: none; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
+    .wang_s_back svg { width: 20px; height: 20px; }
+    .wang_s_box { flex: 1; height: 34px; background: #f4f4f5; border-radius: 17px; display: flex; align-items: center; gap: 6px; padding: 0 12px; }
+    .wang_s_box input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 14px; color: #222; }
+    .wang_s_box input::placeholder { color: #b9b9b9; }
+    .wang_s_cam { flex: none; width: 18px; height: 18px; color: #9a9a9a; }
+    .wang_s_clr { flex: none; display: none; width: 16px; height: 16px; border-radius: 50%; background: #cfcfcf; color: #fff; font-size: 12px; line-height: 15px; text-align: center; font-style: normal; }
+    .wang_s_go { flex: none; border: 0; background: none; font-size: 15px; color: #333; padding: 0 2px; }
+    .wang_s_guess { padding: 18px 16px 190px; }
+    .wang_s_gtit { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; color: #222; margin-bottom: 14px; }
+    .wang_s_dots { color: #c2c2c2; font-weight: 400; letter-spacing: 1px; }
+    .wang_s_grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; }
+    .wang_s_item { font-size: 14px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wang_s_ask { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 430px; height: 168px; background: #f7f7f7; text-align: center; overflow: hidden; }
+    .wang_s_ask::before { content: ''; position: absolute; left: 50%; bottom: -118px; transform: translateX(-50%); width: 150%; height: 210px; background: #fff; border-radius: 50%; }
+    .wang_s_tip { position: relative; z-index: 1; font-size: 13px; color: #7a7a7a; padding-top: 14px; }
+    .wang_s_voice { position: relative; z-index: 1; margin: 16px auto 0; width: 64px; height: 40px; border-radius: 20px; background: #fff; border: 1px solid #efefef; box-shadow: 0 3px 10px rgba(0, 0, 0, .06); display: flex; align-items: center; justify-content: center; }
+    .wang_s_voice svg { width: 20px; height: 20px; stroke: #FF2442; }
+  </style>
 </head>
 <body>
   <canvas id="wangCanvas" class="wang_canvas_bg"></canvas>
 
-  <!-- 顶部搜索框 -->
-  <header class="wang_header wang_header_search">
-    <a href="javascript:;" class="wang_back_btn" onclick="if(history.length>1){history.back()}else{location.href='index.html'}">
-      <i class="wang_icon wang_icon_back"></i>
+  <div class="wang_s_wrap">
+  <!-- 顶部：返回 + 搜索框 + 搜索 -->
+  <header class="wang_s_head">
+    <a href="javascript:;" class="wang_s_back" onclick="if(history.length>1){history.back()}else{location.href='index.html'}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
     </a>
-    <div class="wang_search_bar wang_search_bar_focus">
-      <i class="wang_icon wang_icon_search wang_search_icon"></i>
-      <input type="text" class="wang_search_input" id="wangSearchInput" placeholder="搜索笔记" autofocus>
-      <i class="wang_icon wang_icon_sort wang_search_clear" id="wangSearchClear" style="display:none;"></i>
+    <div class="wang_s_box">
+      <input type="text" id="wangSearchInput" placeholder="搜索笔记" autofocus>
+      <svg class="wang_s_cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l1.5-2h9L18 8h3v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg>
+      <i class="wang_s_clr" id="wangSearchClear">×</i>
     </div>
-    <button class="wang_search_submit" id="wangSearchSubmit">搜索</button>
+    <button class="wang_s_go" id="wangSearchSubmit">搜索</button>
   </header>
 
-  <!-- 没 kw：历史 + 热门 -->
-  <section id="wangSearchEmpty" class="wang_search_empty">
-    <div class="wang_section_block">
-      <div class="wang_section_header">
-        <span class="wang_section_title_small">搜索历史</span>
-        <button class="wang_clear_btn" id="wangClearHistory">
-          <i class="wang_icon wang_icon_setting"></i> 清空
-        </button>
-      </div>
-      <div class="wang_tag_row" id="wangHistoryList"></div>
+  <!-- 没 kw：猜你想搜 + 按住提问 -->
+  <section id="wangSearchEmpty" class="wang_s_guess">
+    <div class="wang_s_gtit">
+      <span>猜你想搜</span>
+      <span class="wang_s_dots">···</span>
     </div>
-
-    <div class="wang_section_block">
-      <div class="wang_section_header">
-        <span class="wang_section_title_small">热门搜索</span>
-      </div>
-      <div class="wang_tag_row" id="wangHotList"></div>
-    </div>
+    <div class="wang_s_grid" id="wangGuessList"></div>
   </section>
+
+  <div class="wang_s_ask" id="wangAsk" onclick="wangAlert('语音提问暂未开放')">
+    <div class="wang_s_tip">按住提问 有问必答 ✨</div>
+    <div class="wang_s_voice">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </div>
+  </div>
 
   <!-- 有 kw：结果列表 -->
   <section id="wangSearchResult" class="wang_search_result" style="display:none;">
@@ -53,8 +76,10 @@
     <div class="wang_loading" id="wangLoading" style="display:none;">加载中...</div>
     <div class="wang_loading_end" id="wangLoadingEnd" style="display:none;">—— 没有更多了 ——</div>
   </section>
+  </div>
 
   <script src="js/wang_canvas_bg.js"></script>
+  <script src="js/wang_ui.js"></script>
   <script src="js/wang_search.js"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 (function () {
   var API_BASE = 'http://localhost:9308/api';
   var HISTORY_KEY = 'wang_search_history';
-  var HOT_KEYWORDS = ['咖啡', '穿搭', '旅行', '甜点', '健身'];
+  var HOT_KEYWORDS = ['白衬衫穿搭', '巴厘岛攻略', '周末骑行', '露营装备', '手冲咖啡', '多洛米蒂'];
 
   function wangFetch(url, opts) {
     opts = opts || {};
@@ -22,11 +22,10 @@
   var wangSearchInput = document.getElementById('wangSearchInput');
   var wangSearchSubmit = document.getElementById('wangSearchSubmit');
   var wangSearchClear = document.getElementById('wangSearchClear');
-  var wangClearHistory = document.getElementById('wangClearHistory');
-  var wangHistoryList = document.getElementById('wangHistoryList');
-  var wangHotList = document.getElementById('wangHotList');
+  var wangGuessList = document.getElementById('wangGuessList');
   var wangSearchEmpty = document.getElementById('wangSearchEmpty');
   var wangSearchResult = document.getElementById('wangSearchResult');
+  var wangAsk = document.getElementById('wangAsk');
 
   var wangFeed = document.getElementById('wangFeed');
   var wangSentinel = document.getElementById('wangSentinel');
@@ -51,37 +50,21 @@
     list = list.filter(function (k) { return k !== kw; });
     list.unshift(kw);
     wangSaveHistory(list);
-    wangRenderHistory();
-  }
-  function wangClearAllHistory() {
-    localStorage.removeItem(HISTORY_KEY);
-    wangRenderHistory();
+    wangRenderGuess();
   }
 
-  function wangRenderHistory() {
-    var list = wangGetHistory();
-    wangHistoryList.innerHTML = '';
-    if (!list.length) {
-      wangHistoryList.innerHTML = '<span style="font-size:12px;color:var(--wang-text-3);padding:4px 0;">暂无搜索历史</span>';
-      return;
-    }
+  // 猜你想搜：优先展示搜索历史，不足 6 条用推荐词补齐
+  function wangRenderGuess() {
+    var list = wangGetHistory().slice();
+    HOT_KEYWORDS.forEach(function (kw) { if (list.indexOf(kw) === -1) list.push(kw); });
+    list = list.slice(0, 6);
+    wangGuessList.innerHTML = '';
     list.forEach(function (kw) {
-      var tag = document.createElement('span');
-      tag.className = 'wang_history_tag';
-      tag.textContent = kw;
-      tag.onclick = function () { wangDoSearch(kw); };
-      wangHistoryList.appendChild(tag);
-    });
-  }
-
-  function wangRenderHot() {
-    wangHotList.innerHTML = '';
-    HOT_KEYWORDS.forEach(function (kw) {
-      var tag = document.createElement('span');
-      tag.className = 'wang_hot_tag';
-      tag.textContent = kw;
-      tag.onclick = function () { wangDoSearch(kw); };
-      wangHotList.appendChild(tag);
+      var item = document.createElement('span');
+      item.className = 'wang_s_item';
+      item.textContent = kw;
+      item.onclick = function () { wangDoSearch(kw); };
+      wangGuessList.appendChild(item);
     });
   }
 
@@ -103,6 +86,7 @@
     wangSearchEmpty.style.display = 'none';
     wangSearchResult.style.display = 'block';
     wangSearchClear.style.display = 'inline-block';
+    if (wangAsk) wangAsk.style.display = 'none';
 
     wangResetFeed();
   }
@@ -121,10 +105,12 @@
     wangLoading = true;
     wangLoadingEl.style.display = 'block';
 
-    var url = '/api/note/search?kw=' + encodeURIComponent(wangKw) + '&page=' + wangPage + '&size=' + wangPageSize;
+    // wangFetch 会自动拼接 API_BASE（http://localhost:9308/api），此处只写接口路径
+    var url = '/note/search?kw=' + encodeURIComponent(wangKw) + '&page=' + wangPage + '&size=' + wangPageSize;
     wangFetch(url).then(function (d) {
       var list = (d && d.data && d.data.list) || (d && d.data) || null;
       if (!list || !Array.isArray(list)) list = wangBuildMockSearch(wangPage, wangPageSize);
+      else list = wangNormalize(list);
       wangRenderCards(list);
       var total = (d && d.data && d.data.total) || 0;
       if (total && wangPage * wangPageSize >= total) wangHasMore = false;
@@ -164,6 +150,21 @@
       });
     }
     return list;
+  }
+
+  // 把接口返回的笔记结构转成卡片渲染需要的字段
+  function wangNormalize(list) {
+    return list.map(function (n) {
+      var a = n.author || {};
+      return {
+        id: n.id,
+        cover: n.cover || n.cover_image || wangImgPool[0],
+        title: n.title || '无题',
+        author: a.nickname || a.username || '小红书用户',
+        avatar: a.avatar || 'images/avatar_default.jpg',
+        likes: n.likes != null ? n.likes : 0
+      };
+    });
   }
 
   function wangRenderCards(list) {
@@ -242,9 +243,8 @@
     wangSearchInput.focus();
     wangSearchEmpty.style.display = 'block';
     wangSearchResult.style.display = 'none';
+    if (wangAsk) wangAsk.style.display = 'block';
   });
-  wangClearHistory.addEventListener('click', function () { wangClearAllHistory(); });
-
   // ===== 无限加载 =====
   var wangIO = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
@@ -254,7 +254,6 @@
   wangIO.observe(wangSentinel);
 
   // ===== 初始化 =====
-  wangRenderHistory();
-  wangRenderHot();
+  wangRenderGuess();
   wangSearchInput.focus();
 })();

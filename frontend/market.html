@@ -133,10 +133,10 @@
   <!-- 顶部搜索 -->
   <div class="wang-search">
     <div class="box">
-      <input placeholder="跑鞋 双肩包">
+      <input id="wangShopKw" placeholder="跑鞋 双肩包">
       <svg class="cam" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="3.5"/><path d="M17 7h.01"/></svg>
     </div>
-    <button class="go" onclick="wangAlert('搜索')">搜索</button>
+    <button class="go" id="wangShopGo">搜索</button>
   </div>
 
   <!-- 分类 -->
@@ -249,13 +249,19 @@
     { img: 'shop_10.jpg', name: '双人自动速开帐篷 户外露营', price: 459, sold: 1456, ship: true, cat: '露营装备' }
   ];
 
-  function wangRenderShop(cat) {
+  function wangRenderShop(cat, kw) {
+    kw = (kw || '').trim();
+    var key = kw.toLowerCase();
     var list = [];
-    items.forEach(function (it, idx) { if (!cat || cat === '推荐' || it.cat === cat) list.push({ d: it, i: idx }); });
+    items.forEach(function (it, idx) {
+      if (cat && cat !== '推荐' && it.cat !== cat) return;
+      if (key && it.name.toLowerCase().indexOf(key) === -1) return;
+      list.push({ d: it, i: idx });
+    });
 
     var box = document.getElementById('wangShop');
     if (!list.length) {
-      box.innerHTML = '<div class="wang-shop-empty">该分类下暂时还没有商品</div>';
+      box.innerHTML = '<div class="wang-shop-empty">' + (kw ? '没有找到「' + kw + '」相关商品' : '该分类下暂时还没有商品') + '</div>';
       return;
     }
     var html = '';
@@ -276,14 +282,34 @@
 
   wangRenderShop('推荐');
 
-  // 分类切换（真实筛选商品）
+  // 分类切换（真实筛选商品），保留当前搜索词
+  var wangKw = '';
   var cats = document.querySelectorAll('#wangCats span');
   cats.forEach(function (sp) {
     sp.addEventListener('click', function () {
       cats.forEach(function (x) { x.classList.remove('active'); });
       sp.classList.add('active');
-      wangRenderShop(sp.textContent.trim());
+      wangRenderShop(sp.textContent.trim(), wangKw);
     });
+  });
+
+  // 搜索：按商品名过滤
+  function wangActiveCat() {
+    var a = document.querySelector('#wangCats span.active');
+    return a ? a.textContent.trim() : '推荐';
+  }
+  function wangSearchShop() {
+    wangKw = wangShopKw.value.trim();
+    wangRenderShop(wangActiveCat(), wangKw);
+  }
+  var wangShopKw = document.getElementById('wangShopKw');
+  var wangShopGo = document.getElementById('wangShopGo');
+  wangShopGo.addEventListener('click', wangSearchShop);
+  wangShopKw.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { wangSearchShop(); this.blur(); }
+  });
+  wangShopKw.addEventListener('input', function () {
+    if (!this.value.trim() && wangKw) { wangKw = ''; wangRenderShop(wangActiveCat(), ''); }
   });
 })();
 </script>
