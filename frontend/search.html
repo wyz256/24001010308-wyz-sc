@@ -29,7 +29,10 @@
     .wang_s_dots { color: #c2c2c2; font-weight: 400; letter-spacing: 1px; }
     .wang_s_grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; }
     .wang_s_item { font-size: 14px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .wang_s_ask { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 430px; height: 168px; background: #f7f7f7; text-align: center; overflow: hidden; }
+    .wang_s_ask { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 390px; height: 168px; background: #f7f7f7; text-align: center; overflow: hidden; }
+    @media (min-width: 420px) {
+      .wang_s_ask { bottom: 20px; border-radius: 0 0 14px 14px; }
+    }
     .wang_s_ask::before { content: ''; position: absolute; left: 50%; bottom: -118px; transform: translateX(-50%); width: 150%; height: 210px; background: #fff; border-radius: 50%; }
     .wang_s_tip { position: relative; z-index: 1; font-size: 13px; color: #7a7a7a; padding-top: 14px; }
     .wang_s_voice { position: relative; z-index: 1; margin: 16px auto 0; width: 64px; height: 40px; border-radius: 20px; background: #fff; border: 1px solid #efefef; box-shadow: 0 3px 10px rgba(0, 0, 0, .06); display: flex; align-items: center; justify-content: center; }
