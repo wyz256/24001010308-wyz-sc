@@ -356,9 +356,10 @@
         const contentText = n.content || '';
         const htMatch = contentText.match(/#[^\s，。！？、,.!?#]{1,20}/g);
         if (htMatch) htMatch.forEach(t => tagSet.add(t));
-        // 3. 兜底：如果还没标签，用默认户外标签
+        // 3. 兜底：没有话题时按笔记分类生成，保证与图文一致
         if (!tagSet.size) {
-          ['#户外穿搭', '#稻城亚丁', '#高反攻略'].forEach(t => tagSet.add(t));
+          const catName = (n.category && n.category.name) ? n.category.name : '生活';
+          ['#' + catName, '#好物分享', '#日常记录'].forEach(t => tagSet.add(t));
         }
         tagSet.forEach(label => {
           const s = document.createElement('span');
