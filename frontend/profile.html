@@ -145,13 +145,19 @@
     /* 子 Tab */
     .wang-stabs {
       display: flex; gap: 26px;
-      padding: 14px 16px; border-bottom: 1px solid #F0F0F0;
+      padding: 14px 16px 10px; border-bottom: 1px solid #F0F0F0;
     }
     .wang-stabs span {
+      position: relative; padding-bottom: 6px; line-height: 1;
       font-size: 14px; color: #777; cursor: pointer;
       display: flex; align-items: center; gap: 4px;
     }
     .wang-stabs span.active { color: #222; font-weight: 600; }
+    .wang-stabs span.active .lock { stroke: #222; }
+    .wang-stabs span.active::after {
+      content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+      width: 24px; height: 3px; border-radius: 2px; background: #FF2442;
+    }
     .wang-stabs span .lock { width: 13px; height: 13px; }
 
     /* ============ 空状态 ============ */
@@ -371,7 +377,7 @@
 
     <!-- 子 Tab（仅笔记 Tab 显示） -->
     <div class="wang-stabs" id="wangSubTabs">
-      <span class="active">公开 6</span>
+      <span class="active">公开</span>
       <span>
         <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
         私密
@@ -488,6 +494,7 @@
     '<circle cx="38" cy="34" r="5" fill="#D9D9D9" stroke="none"/>' +
     '<path d="M30 58l12-16 9 12 4-5 9 9"/>' +
     '<path d="M74 24l0 8M70 28l8 0" stroke-width="2"/>' +
+    '<path d="M32 82h32" stroke-width="2"/>' +
     '</svg>';
 
   // ======== 抽屉 ========
@@ -527,13 +534,22 @@
   };
 
   // ======== Tab 切换 ========
+  // ======== 子 Tab（公开 / 私密 / 合集）内容 ========
+  var wangSubIndex = 0;
+
+  function renderSubTab() {
+    if (wangSubIndex === 0) { renderNotes(); return; }
+    if (wangSubIndex === 1) { renderEmpty('没有任何私密笔记'); return; }
+    renderEmpty('创建你的第一个合集', '去创建');
+  }
+
   window.wangSwitchTab = function (el, type) {
     document.querySelectorAll('.wang-mtabs a').forEach(function (a) { a.classList.remove('active'); });
     el.classList.add('active');
     var sub = document.getElementById('wangSubTabs');
     if (type === 'note') {
       sub.style.display = 'flex';
-      renderNotes();
+      renderSubTab();
     } else if (type === 'fav') {
       sub.style.display = 'none';
       renderEmpty('还没有收藏任何内容', '去逛逛');
@@ -544,11 +560,12 @@
   };
 
   function renderEmpty(txt, btnText) {
-    document.getElementById('wangContent').innerHTML =
-      '<div class="wang-empty">' + docIcon +
-      '<div class="txt">' + txt + '</div>' +
-      '<a class="btn" href="javascript:;" onclick="wangAlert(\'' + btnText + '\')">' + btnText + '</a>' +
-      '</div>';
+    var html = '<div class="wang-empty">' + docIcon +
+      '<div class="txt">' + txt + '</div>';
+    if (btnText) {
+      html += '<a class="btn" href="javascript:;" onclick="wangAlert(\'' + btnText + '\')">' + btnText + '</a>';
+    }
+    document.getElementById('wangContent').innerHTML = html + '</div>';
   }
 
   // ======== 笔记列表（演示数据写死在本地，不请求后端） ========
@@ -618,10 +635,12 @@
   }
 
   // 子 Tab 切换
-  document.querySelectorAll('#wangSubTabs span').forEach(function (sp) {
+  document.querySelectorAll('#wangSubTabs span').forEach(function (sp, idx) {
     sp.addEventListener('click', function () {
       document.querySelectorAll('#wangSubTabs span').forEach(function (x) { x.classList.remove('active'); });
       sp.classList.add('active');
+      wangSubIndex = idx;
+      renderSubTab();
     });
   });
 
