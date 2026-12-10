@@ -171,17 +171,18 @@ node app.js      # http://localhost:9308
 
 ## Git 提交记录
 
-共 **56 次** 提交，按阶段推进（`git log --oneline` 查看全部）。最近 10 次提交：
+按 feat / fix / docs 分阶段推进，完整记录见 `git log --oneline`。最近 10 次提交：
 
 ```
+
+docs: 追加提示词记录
+fix(frontend): 笔记详情页话题兜底改为按分类生成，避免图文不符
+docs: 同步提示词记录与 README 数据说明
+feat: 页面全宽自适应与内容扩充，笔记/商品详情页改版
 feat(frontend): 个人中心私密/合集页签实现空状态与切换，统一子Tab选中下划线
 fix(frontend): 统一关注/发现/同城顶部AI与搜索图标，修正搜索页底部提问区宽度溢出
 fix(frontend): 商品详情页改为容器内滚动，修复桌面宽度下内容被裁切无法下滑
 feat(frontend): 市集商品下滑分页加载，商品扩充至20件并同步详情页
 feat(frontend): 搜索页改版为猜你想搜样式，市集支持商品关键词搜索
 fix(frontend): 市集搜索占位文案与商品改为一致内容
-fix(data): 笔记与商品图文一致，改写不匹配的标题正文并更换封面
-docs: 同步 README 中的提交记录
-fix(frontend): 同城页接口改为绝对地址，个人头像兼容缓存中的绝对路径
-fix(frontend): 图片路径改为相对路径，修复 GitHub Pages 子目录下图片 404
 ```
