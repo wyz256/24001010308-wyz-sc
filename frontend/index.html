@@ -176,8 +176,8 @@
 
     /* ============ TabBar（5 格 flex 等分，全部 SVG img，固定 390px 居中） ============ */
     .wang-tabbar {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 390px; max-width: 100vw;
+      position: fixed; bottom: 0; left: 0; transform: none;
+      width: 100%; max-width: none;
       height: 58px; background: #fff;
       display: flex; box-shadow: 0 -1px 6px rgba(0,0,0,0.06);
       padding-bottom: env(safe-area-inset-bottom); z-index: 100;
@@ -229,13 +229,13 @@
       font-weight: 600;
     }
 
-    /* ============ 画布背景（在 shell 内铺满 390px） ============ */
+    /* ============ 画布背景（铺满整个窗口） ============ */
     .wang_canvas_bg {
       position: fixed; inset: 0;
-      width: 390px; max-width: 100vw;
+      width: 100%; max-width: none;
       height: 100%;
       z-index: 0; display: block; pointer-events: none; opacity: 0.5;
-      left: 50%; transform: translateX(-50%);
+      left: 0; transform: none;
       overflow: hidden !important;
     }
     .wang-mobile-shell { padding-bottom: 58px; }
@@ -247,9 +247,9 @@
     }
     .wang-mobile-shell::-webkit-scrollbar { width: 0; height: 0; display: none; }
     @media (min-width: 420px) {
-      body { padding: 20px 0; }
-      .wang-mobile-shell { height: calc(100dvh - 40px); border-radius: 14px; }
-      .wang-tabbar { bottom: 20px; }
+      body { padding: 0; }
+      .wang-mobile-shell { height: 100dvh; border-radius: 0; }
+      .wang-tabbar { bottom: 0; }
     }
   /* ==================== 发现页：推荐分类条 ==================== */
     .wang-catbar {

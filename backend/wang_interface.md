@@ -516,3 +516,295 @@
 ```
 - 说明：创建的账号强制 is_admin=1，密码使用 bcryptjs 加密后存入 password_hash。
 - 修改时间：2026-12-06
+
+---
+
+## 补充：请求 / 响应示例（2026-12-10 核对指导书后补齐）
+
+> 依据实验指导书评分项 15「接口须含请求参数与响应示例」，以下补齐前台详情/搜索与后台 3 个实体 CRUD 的请求、响应示例。
+> 所有接口统一响应结构：`{ "code": 0, "msg": "提示信息", "data": {} }`，`code = 0` 表示成功。
+
+### GET /api/note/detail
+- 接口路径：`/api/note/detail?id=N`
+- HTTP 方法：GET
+- 请求参数：`id`（笔记 id，必填），示例 `GET /api/note/detail?id=6`
+- 响应格式（JSON，content 为完整正文，明显多于列表项）：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 6,
+    "title": "稻城亚丁｜五天四晚硬核攻略 附高反药清单",
+    "content": "终于把这篇攻略攒出来了！去年国庆和朋友去稻城，全程自驾……",
+    "cover_image": "images/notes/note_travel_1.jpg",
+    "images_json": "[\"images/notes/note_travel_1.jpg\",\"images/notes/note_travel_2.jpg\"]",
+    "category_id": 3,
+    "likes": 1287,
+    "favorites": 563,
+    "views": 2048,
+    "create_time": "2026-12-04T03:18:33.000Z",
+    "author": { "id": 2, "nickname": "山野间", "avatar": "images/avatar/ava_2.jpg" }
+  }
+}
+```
+- 失败示例：
+
+```json
+{ "code": 1, "msg": "笔记不存在", "data": null }
+```
+- 修改时间：2026-12-10
+
+### GET /api/note/search
+- 接口路径：`/api/note/search?kw=&page=&size=`
+- HTTP 方法：GET
+- 请求参数：`kw`（关键词，必填）、`page`（默认 1）、`size`（默认 10），示例 `GET /api/note/search?kw=咖啡&page=1&size=10`
+- 响应格式（JSON）：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "list": [
+      {
+        "id": 9,
+        "title": "咖啡续命的第 365 天",
+        "cover_image": "images/notes/note_coffee_1.jpg",
+        "likes": 932,
+        "author_name": "咖啡不加糖"
+      }
+    ],
+    "total": 1,
+    "page": 1,
+    "size": 10,
+    "kw": "咖啡"
+  }
+}
+```
+- 无结果示例：
+
+```json
+{ "code": 0, "msg": "ok", "data": { "list": [], "total": 0, "page": 1, "size": 10 } }
+```
+- 修改时间：2026-12-10
+
+### GET /api/admin/note/list
+- HTTP 方法：GET（请求头 `Authorization: Bearer <admin_token>`）
+- 请求参数：`page`、`size`、`keyword`（标题/正文模糊搜索）、`category_id`，示例 `GET /api/admin/note/list?page=1&size=10&keyword=咖啡`
+- 响应格式（JSON）：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "list": [
+      {
+        "id": 9,
+        "title": "咖啡续命的第 365 天",
+        "cover_image": "images/notes/note_coffee_1.jpg",
+        "category_id": 4,
+        "category_name": "美食",
+        "author_id": 5,
+        "author_name": "咖啡不加糖",
+        "likes": 932,
+        "favorites": 301,
+        "views": 1580,
+        "create_time": "2026-12-04T06:21:00.000Z"
+      }
+    ],
+    "total": 21,
+    "page": 1,
+    "size": 10
+  }
+}
+```
+- 修改时间：2026-12-10
+
+### POST /api/admin/note/add
+- HTTP 方法：POST（需 token + 管理员）
+- 请求参数（JSON body）：`title`、`content`、`cover_image`、`category_id`、`author_id`（必填），`images_json`、`likes`、`favorites`、`views`（可选）
+- 请求示例：
+
+```json
+{
+  "title": "周末露营装备清单",
+  "content": "帐篷、天幕、折叠椅、瓦斯炉……",
+  "cover_image": "images/notes/note_camp_1.jpg",
+  "category_id": 6,
+  "author_id": 3
+}
+```
+- 响应格式（JSON）：
+
+```json
+{ "code": 0, "msg": "添加成功", "data": { "id": 22 } }
+```
+- 修改时间：2026-12-10
+
+### PUT /api/admin/note/update
+- HTTP 方法：PUT（需 token + 管理员）
+- 请求参数（JSON body）：`id`（必填）+ 需要修改的字段（title/content/cover_image/category_id/likes/favorites/views 等）
+- 请求示例：
+
+```json
+{ "id": 22, "title": "周末露营装备清单（更新）", "likes": 12 }
+```
+- 响应格式（JSON）：
+
+```json
+{ "code": 0, "msg": "影响 1 行", "data": null }
+```
+- 修改时间：2026-12-10
+
+### DELETE /api/admin/note/delete
+- HTTP 方法：DELETE（需 token + 管理员）
+- 请求参数（JSON body）：`id`（必填），示例 `{ "id": 22 }`
+- 响应格式（JSON）：
+
+```json
+{ "code": 0, "msg": "删除 1 条", "data": null }
+```
+- 修改时间：2026-12-10
+
+### GET /api/admin/category/list
+- HTTP 方法：GET（需 token + 管理员）
+- 请求参数：`page`、`size`、`keyword`，示例 `GET /api/admin/category/list?page=1&size=10&keyword=穿`
+- 响应格式（JSON）：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "list": [ { "id": 2, "name": "穿搭", "icon": "wang_icon_cloth", "sort": 2 } ],
+    "total": 8,
+    "page": 1,
+    "size": 10
+  }
+}
+```
+- 修改时间：2026-12-10
+
+### POST /api/admin/category/add
+- HTTP 方法：POST（需 token + 管理员）
+- 请求参数（JSON body）：`name`（必填）、`icon`、`sort`（可选）
+- 请求示例：`{ "name": "数码", "icon": "wang_icon_digital", "sort": 9 }`
+- 响应格式（JSON）：`{ "code": 0, "msg": "添加成功", "data": { "id": 9 } }`
+- 修改时间：2026-12-10
+
+### PUT /api/admin/category/update
+- HTTP 方法：PUT（需 token + 管理员）
+- 请求参数（JSON body）：`id`（必填）+ `name`/`icon`/`sort`
+- 请求示例：`{ "id": 9, "name": "数码家电", "sort": 9 }`
+- 响应格式（JSON）：`{ "code": 0, "msg": "影响 1 行", "data": null }`
+- 修改时间：2026-12-10
+
+### DELETE /api/admin/category/delete
+- HTTP 方法：DELETE（需 token + 管理员）
+- 请求参数（JSON body）：`id`（必填），示例 `{ "id": 9 }`
+- 响应格式（JSON）：`{ "code": 0, "msg": "删除 1 条", "data": null }`
+- 引用保护示例：`{ "code": 1, "msg": "还有 3 条笔记使用该分类，无法删除", "data": null }`
+- 修改时间：2026-12-10
+
+### GET /api/admin/user/list
+- HTTP 方法：GET（需 token + 管理员）
+- 请求参数：`page`、`size`、`keyword`（用户名/昵称/邮箱模糊搜索），示例 `GET /api/admin/user/list?page=1&size=10&keyword=小`
+- 响应格式（JSON）：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "list": [
+      {
+        "id": 2, "username": "xiaomei", "nickname": "小美",
+        "avatar": "images/avatar/ava_2.jpg", "email": "xiaomei@example.com",
+        "bio": "爱穿搭爱旅行", "is_admin": 0, "create_time": "2026-12-03T02:10:00.000Z"
+      }
+    ],
+    "total": 11,
+    "page": 1,
+    "size": 10
+  }
+}
+```
+- 修改时间：2026-12-10
+
+### POST /api/admin/user/add
+- HTTP 方法：POST（需 token + 管理员）
+- 请求参数（JSON body）：`username`、`password`（必填，≥6 位），`nickname`、`email`、`avatar`、`bio`（可选）
+- 请求示例：
+
+```json
+{ "username": "wang_new01", "password": "abc123456", "nickname": "新用户", "email": "new@example.com" }
+```
+- 响应格式（JSON）：`{ "code": 0, "msg": "添加成功", "data": { "id": 12 } }`
+- 修改时间：2026-12-10
+
+### PUT /api/admin/user/update
+- HTTP 方法：PUT（需 token + 管理员）
+- 请求参数（JSON body）：`id`（必填）+ `nickname`/`email`/`avatar`/`bio`/`password`（可选，传 password 时重新 bcrypt 加密）
+- 请求示例：`{ "id": 12, "nickname": "新用户改名", "password": "abc654321" }`
+- 响应格式（JSON）：`{ "code": 0, "msg": "影响 1 行", "data": null }`
+- 修改时间：2026-12-10
+
+### DELETE /api/admin/user/delete
+- HTTP 方法：DELETE（需 token + 管理员）
+- 请求参数（JSON body）：`id`（必填），示例 `{ "id": 12 }`
+- 响应格式（JSON）：`{ "code": 0, "msg": "删除 1 条", "data": null }`
+- 未登录示例：`{ "code": 401, "msg": "token 无效或已过期", "data": null }`
+- 修改时间：2026-12-10
+
+### POST /api/ai/summarize（前端入口补充）
+- HTTP 方法：POST
+- 请求参数（JSON body，二选一）：`note_id`（笔记 id）或 `content`（原始文本）
+- 请求示例：`{ "note_id": 6 }`
+- 响应格式（JSON）：
+
+```json
+{ "code": 0, "msg": "ok", "data": { "summary": "稻城亚丁五天自驾攻略，含高反药清单与装备建议……", "usedFallback": false } }
+```
+- 兜底示例（上游不可用时仍返回 code=0，前端标注「兜底摘要」）：
+
+```json
+{ "code": 0, "msg": "ok", "data": { "summary": "AI 摘要暂时不可用，请稍后再试。", "usedFallback": true } }
+```
+- 前端入口：`frontend/note-detail.html` 正文下方「✨ AI 一键摘要」按钮
+- 修改时间：2026-12-10
+
+### GET /api/note/list（2026-12-10 调整）
+- 接口路径：`/api/note/list?scope=&category_id=&keyword=&page=&size=`
+- HTTP 方法：GET
+- 变更说明：
+  1. `scope=discover` 不再按 `id % 2` 做推荐池过滤，返回全部笔记（首页内容更完整）；
+  2. `scope=local` 分类范围由 `(2,3)` 扩大为 `(2,3,4,5,6,7,8)`，用于同城页「美食 / 新热打卡 / 周末出行 / 购物」二级栏目筛选；
+  3. 前端同城页按分类名 + 标题关键词做二级筛选，命中日志输出到控制台。
+- 请求示例：`GET /api/note/list?scope=local&size=100`
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "list": [
+      {
+        "id": 42,
+        "title": "打卡｜星海广场新开的草莓蛋糕店",
+        "content": "星海广场新开的一家小店，主打草莓奶油蛋糕……",
+        "cover_image": "images/notes/note_dessert_2.jpg",
+        "category": { "id": 3, "name": "美食" },
+        "author": { "id": 4, "nickname": "甜品女王", "avatar": "images/avatar/ava_4.jpg" },
+        "likes": 328, "favorites": 96, "views": 1820,
+        "create_time": "2026-12-10T01:00:00.000Z"
+      }
+    ],
+    "total": 38, "page": 1, "size": 100
+  }
+}
+```
+- 修改时间：2026-12-10

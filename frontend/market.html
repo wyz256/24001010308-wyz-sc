@@ -12,12 +12,12 @@
     body { display: flex; justify-content: center; min-height: 100vh; }
 
     .wang-shell {
-      width: 390px; max-width: 100vw; min-height: 100vh;
+      width: 100%; max-width: none; min-height: 100vh;
       background: #fff; position: relative; padding-bottom: 70px;
     }
     @media (min-width: 420px) {
-      body { padding: 20px 0; }
-      .wang-shell { border-radius: 16px; overflow: hidden; min-height: calc(100vh - 40px); }
+      body { padding: 0; }
+      .wang-shell { overflow: hidden; min-height: 100vh; }
     }
 
     /* 顶部搜索 */
@@ -87,8 +87,8 @@
 
     /* 底部 TabBar */
     .wang-tabbar {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 390px; max-width: 100vw; height: 58px; background: #fff;
+      position: fixed; bottom: 0; left: 0; transform: none;
+      width: 100%; max-width: none; height: 58px; background: #fff;
       display: flex; align-items: center; box-shadow: 0 -1px 6px rgba(0,0,0,0.06); z-index: 100;
     }
     .wang-tabbar > a {
@@ -123,8 +123,8 @@
     }
     .wang-shell::-webkit-scrollbar { width: 0; height: 0; display: none; }
     @media (min-width: 420px) {
-      .wang-shell { height: calc(100dvh - 40px); }
-      .wang-tabbar { bottom: 20px; }
+      .wang-shell { height: 100dvh; }
+      .wang-tabbar { bottom: 0; }
     }
   </style>
 </head>
@@ -149,6 +149,8 @@
     <span>家居</span>
     <span>美食</span>
     <span>露营装备</span>
+    <span>数码</span>
+    <span>美妆</span>
   </div>
 
   <!-- 两排图标宫格 -->
@@ -260,7 +262,19 @@
     { img: 'shop_7.jpg',  name: '运动保温水壶 750ml 墨绿', price: 99, sold: 1520, ship: true, cat: '家居' },
     { img: 'shop_8.jpg',  name: '卡其直筒休闲裤 男款', price: 149, sold: 2109, ship: true, cat: '穿搭' },
     { img: 'shop_9.jpg',  name: '户外登山背包 40L 轻量化', price: 429, sold: 587, ship: true, cat: '户外' },
-    { img: 'shop_10.jpg', name: '公园野餐帐篷 3-4人 防晒', price: 399, sold: 1876, ship: true, cat: '露营装备' }
+    { img: 'shop_10.jpg', name: '公园野餐帐篷 3-4人 防晒', price: 399, sold: 1876, ship: true, cat: '露营装备' },
+    { img: 'shop_11.jpg', name: '法式可颂早餐套装 6只装', price: 59, sold: 2310, ship: true, cat: '美食' },
+    { img: 'shop_12.jpg', name: '云南小粒咖啡豆 中深烘 250g', price: 78, sold: 1682, ship: true, cat: '美食' },
+    { img: 'shop_13.jpg', name: '燕麦色西装外套 女款垂感通勤', price: 329, sold: 764, ship: true, cat: '穿搭' },
+    { img: 'shop_14.jpg', name: '帆布小白鞋 复古百搭情侣款', price: 139, sold: 4520, ship: true, cat: '穿搭' },
+    { img: 'shop_15.jpg', name: '露营氛围灯 三档调光充电款', price: 69, sold: 1268, ship: true, cat: '露营装备' },
+    { img: 'shop_16.jpg', name: '骑行头盔 一体成型透气轻量', price: 159, sold: 486, ship: true, cat: '户外' },
+    { img: 'shop_17.jpg', name: '加厚防滑瑜伽垫 10mm 送背带', price: 89, sold: 3105, ship: true, cat: '运动' },
+    { img: 'shop_18.jpg', name: '香薰蜡烛 雪松木质调 200g', price: 69, sold: 942, ship: true, cat: '家居' },
+    { img: 'shop_19.jpg', name: '87键机械键盘 红轴背光', price: 269, sold: 1376, ship: true, cat: '数码' },
+    { img: 'shop_20.jpg', name: '相机单肩包 防水内胆微单适用', price: 119, sold: 673, ship: true, cat: '数码' },
+    { img: 'shop_21.jpg', name: '丝绒口红三支礼盒 日常显白', price: 159, sold: 2548, ship: true, cat: '美妆' },
+    { img: 'shop_22.jpg', name: '巧克力甜品礼盒 24粒装', price: 128, sold: 1835, ship: true, cat: '美食' }
   ];
 
   // 分页渲染：每次加载 8 件，下滑到底部自动加载下一批

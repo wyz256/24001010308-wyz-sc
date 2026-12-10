@@ -60,16 +60,13 @@ const wangNoteController = {
       // scope 决定数据源：
       // discover → 全部最新
       // follow   → 精选笔记（按点赞高、评论多）
-      // local    → 指定分类（美妆/穿搭/美食 混合）
+      // local    → 同城（覆盖美食/旅行/户外/数码等分类，供二级栏目筛选）
       if (scope === 'follow') {
         // 关注：只返回热门（高赞）
         where += ' AND n.likes >= 200';
       } else if (scope === 'local') {
-        // 同城：指定几个分类（1=美妆 2=穿搭 3=美食 4=旅行）
-        where += ' AND n.category_id IN (2,3)';
-      } else {
-        // discover：推荐，稍微混合点过滤
-        where += ' AND n.id % 2 = 0';  // 取偶数 ID 模拟推荐池
+        // 同城：包含可对应「美食 / 新热打卡 / 周末出行 / 购物」的分类
+        where += ' AND n.category_id IN (2,3,4,5,6,7,8)';
       }
 
       if (category_id) { where += ' AND n.category_id = ?'; params.push(category_id); }

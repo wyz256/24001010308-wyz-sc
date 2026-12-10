@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="libs/animate.min.css">
   <style>
     /* 覆盖 mobile-first */
-    body { max-width: none; margin: 0; background: #f5f6f8; overflow-x: hidden; }
+    body { max-width: none; margin: 0; background: #f5f6f8; overflow-x: hidden; display: block; }
 
     /* ================= 左侧菜单 ================= */
     .admin-sidebar {
@@ -174,6 +174,31 @@
 
     /* 空状态 */
     .admin-empty { text-align: center; padding: 50px 20px; color: #909399; font-size: 14px; }
+
+    /* ================= 响应式：窄屏 / 竖屏 / 平板都铺满 ================= */
+    @media (max-width: 900px) {
+      .admin-sidebar {
+        position: relative; width: 100%; height: auto; flex-direction: row; align-items: center;
+        overflow-x: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      }
+      .admin-sidebar .admin-logo { padding: 12px 14px; border-bottom: none; white-space: nowrap; font-size: 14px; flex-shrink: 0; }
+      .admin-menu { display: flex; flex: 1; padding: 0; overflow-x: auto; }
+      .admin-menu li { padding: 12px; white-space: nowrap; border-left: none; border-bottom: 3px solid transparent; flex-shrink: 0; }
+      .admin-menu li.active { border-left-color: transparent; border-bottom-color: #fff; }
+      .admin-menu li .wang_icon { font-size: 16px; }
+      .admin-footer-user { display: none; }
+
+      .admin-main { margin-left: 0; padding: 14px; min-height: 0; width: 100%; box-sizing: border-box; }
+      .admin-panel { padding: 14px; max-width: 100%; box-sizing: border-box; overflow-x: auto; }
+      .admin-table { min-width: 680px; }
+      .admin-title-cell { max-width: 150px; }
+      .admin-toolbar .admin-search { flex: 1; }
+      .admin-toolbar .admin-search input { width: 100%; min-width: 0; }
+
+      .stat-cards { grid-template-columns: 1fr; gap: 12px; }
+      .chart-row { grid-template-columns: 1fr; }
+      .modal-dialog { width: 100%; max-width: none; }
+    }
   </style>
 </head>
 <body>

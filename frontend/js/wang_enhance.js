@@ -20,7 +20,7 @@
     'transition:opacity .25s,transform .25s,visibility .25s;-webkit-user-select:none;user-select:none;}',
     '.wang-backtop.show{opacity:1;visibility:visible;transform:none;}',
     '.wang-backtop:active{background:#FF2442;color:#fff;}',
-    '@media(min-width:520px){.wang-backtop{right:calc(50% - 240px + 18px);}}',
+    '@media(min-width:520px){.wang-backtop{right:18px;}}',
     /* 下拉刷新提示 */
     '.wang-ptr{position:fixed;top:0;left:50%;transform:translate(-50%,-60px);z-index:910;',
     'padding:7px 18px;border-radius:0 0 18px 18px;background:#FF2442;color:#fff;font-size:12px;',

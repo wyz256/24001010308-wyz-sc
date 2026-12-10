@@ -12,12 +12,12 @@
     body { display: flex; justify-content: center; min-height: 100vh; }
 
     .wang-shell {
-      width: 390px; max-width: 100vw; min-height: 100vh;
+      width: 100%; max-width: none; min-height: 100vh;
       background: #fff; position: relative; padding-bottom: 70px;
     }
     @media (min-width: 420px) {
-      body { padding: 20px 0; }
-      .wang-shell { border-radius: 16px; overflow: hidden; min-height: calc(100vh - 40px); }
+      body { padding: 0; }
+      .wang-shell { overflow: hidden; min-height: 100vh; }
     }
 
     /* 顶部栏：返回 + 关注/发现/同城 + 搜索 */
@@ -97,8 +97,8 @@
 
     /* 底部 TabBar */
     .wang-tabbar {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 390px; max-width: 100vw; height: 58px; background: #fff;
+      position: fixed; bottom: 0; left: 0; transform: none;
+      width: 100%; max-width: none; height: 58px; background: #fff;
       display: flex; align-items: center; box-shadow: 0 -1px 6px rgba(0,0,0,0.06); z-index: 100;
     }
     .wang-tabbar > a {
@@ -133,8 +133,8 @@
     }
     .wang-shell::-webkit-scrollbar { width: 0; height: 0; display: none; }
     @media (min-width: 420px) {
-      .wang-shell { height: calc(100dvh - 40px); }
-      .wang-tabbar { bottom: 20px; }
+      .wang-shell { height: 100dvh; }
+      .wang-tabbar { bottom: 0; }
     }
   </style>
 </head>
@@ -207,12 +207,42 @@
  */
 (function () {
   var places = ['大连东软信息学院 · 548m', '中山广场', '星海广场 · 2.1km', '老虎滩 · 3.5km', '西安路商圈 · 1.2km'];
+  var allNotes = [];
+  var curFilter = '推荐';
+
+  // 各二级栏目的匹配规则（按分类名 + 标题关键词，保证结果与栏目对应）
+  var rules = {
+    '推荐': null,
+    '美食': { cats: ['美食'], kws: [] },
+    '新热打卡': { cats: [], kws: ['打卡', '探店', '新店', '网红', '首店', '新热'] },
+    '周末出行': { cats: ['旅行', '户外'], kws: [] },
+    '购物': { cats: ['数码', '家居'], kws: ['好物', '开箱', '测评', '入手', '购物', '囤'] }
+  };
+
+  function match(n, name) {
+    var rule = rules[name];
+    if (!rule) return true;
+    var cat = (n.category && n.category.name) || '';
+    var title = n.title || '';
+    var catHit = rule.cats.indexOf(cat) > -1;
+    var kwHit = rule.kws.some(function (k) { return title.indexOf(k) > -1; });
+    return catHit || kwHit;
+  }
 
   function load() {
-    fetch('http://localhost:9308/api/note/list?scope=local&size=30').then(function (r) { return r.json(); }).then(function (res) {
+    fetch('http://localhost:9308/api/note/list?scope=local&size=100').then(function (r) { return r.json(); }).then(function (res) {
       if (res.code !== 0) { empty('加载失败'); return; }
-      render(res.data.list || []);
-    }).catch(function () { empty('网络错误'); });
+      allNotes = res.data.list || [];
+      console.log('[同城] 接口返回笔记', allNotes.length, '条');
+      renderFiltered();
+    }).catch(function (e) { console.error('[同城] 加载失败', e); empty('网络错误'); });
+  }
+
+  function renderFiltered() {
+    var list = allNotes.filter(function (n) { return match(n, curFilter); });
+    console.log('[同城] 当前栏目：' + curFilter + '，命中 ' + list.length + ' 条');
+    if (!list.length) { empty('「' + curFilter + '」暂时没有内容'); return; }
+    render(list);
   }
 
   function render(list) {
@@ -251,6 +281,8 @@
     sp.addEventListener('click', function () {
       fs.forEach(function (x) { x.classList.remove('active'); });
       sp.classList.add('active');
+      curFilter = sp.textContent.trim();
+      renderFiltered();
     });
   });
 

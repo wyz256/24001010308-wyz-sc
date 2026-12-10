@@ -7,164 +7,155 @@
   <title>小红书 · 商品详情</title>
   <link rel="stylesheet" href="css/wang_common.css">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { background: #EDEDED; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #222; }
-    body { display: flex; justify-content: center; min-height: 100vh; }
+    :root { --wang-red:#FF2442; --wang-bg:#fff; --wang-text:#222; --wang-text-3:#999; }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html, body { height:100%; overflow:hidden; background:#EDEDED; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; color:#222; }
+    body { display:flex; justify-content:center; }
 
-    .wang-shell {
-      width: 390px; max-width: 100vw;
-      background: #F7F7F7; position: relative; padding-bottom: 66px;
-    }
-    /* 固定视口：详情内容在容器内上下滑动，底部操作栏始终贴底 */
-    html, body { height: 100%; overflow: hidden; }
-    .wang-shell {
-      height: 100vh; height: 100dvh; min-height: 0;
-      overflow-y: auto; overflow-x: hidden;
-      scrollbar-width: none; -ms-overflow-style: none;
-    }
-    .wang-shell::-webkit-scrollbar { width: 0; height: 0; display: none; }
-    @media (min-width: 420px) {
-      body { padding: 20px 0; }
-      .wang-shell { border-radius: 16px; height: calc(100vh - 40px); height: calc(100dvh - 40px); }
+    .wang-shell { width:100%; max-width:none; height:100dvh; min-height:0; background:#fff; position:relative; overflow-y:auto; overflow-x:hidden; padding-bottom:64px; scrollbar-width:none; -ms-overflow-style:none; }
+    .wang-shell::-webkit-scrollbar { width:0; height:0; display:none; }
+    @media (min-width:420px) {
+      body { padding:0; }
+      .wang-shell { border-radius:0; height:100dvh; }
     }
 
-    /* 顶部返回栏 */
-    .wang-topbar {
-      position: sticky; top: 0; z-index: 30; height: 46px;
-      background: #fff; display: flex; align-items: center; padding: 0 8px;
-      border-bottom: 1px solid #f0f0f0;
-    }
-    .wang-topbar .back {
-      width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
-      color: #333; text-decoration: none; cursor: pointer;
-    }
-    .wang-topbar .title { flex: 1; text-align: center; font-size: 16px; font-weight: 700; }
-    .wang-topbar .r { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; color: #333; cursor: pointer; }
+    /* ===== 顶部栏：返回 + 店铺 + 关注 ===== */
+    .wang-topbar { position:sticky; top:0; z-index:30; height:52px; background:#fff; display:flex; align-items:center; gap:8px; padding:0 12px; }
+    .wang-topbar .back { width:30px; height:30px; display:flex; align-items:center; justify-content:center; color:#333; text-decoration:none; cursor:pointer; flex-shrink:0; }
+    .wang-shop { display:flex; align-items:center; gap:8px; flex:1; min-width:0; }
+    .wang-shop .ava { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,#FF8A9B,#FF2442); color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .wang-shop .name { font-size:14px; font-weight:500; color:#222; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .wang-follow { height:29px; padding:0 15px; border-radius:999px; border:1px solid var(--wang-red); background:#fff; color:var(--wang-red); font-size:13px; font-weight:500; cursor:pointer; flex-shrink:0; }
+    .wang-follow.on { border-color:#EEE; background:#F5F5F5; color:#999; }
 
-    /* 图片轮播 */
-    .wang-gallery { position: relative; background: #fff; overflow: hidden; }
-    .wang-gallery .track { display: flex; transition: transform 0.32s ease; }
-    .wang-gallery .track img { width: 100%; flex: 0 0 100%; aspect-ratio: 1/1; object-fit: cover; display: block; background: #f0f0f0; }
-    .wang-gallery .dots {
-      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 5px;
-    }
-    .wang-gallery .dots i {
-      width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.55);
-      transition: all 0.25s; display: block;
-    }
-    .wang-gallery .dots i.on { width: 16px; border-radius: 3px; background: #fff; }
+    /* ===== 主图轮播 ===== */
+    .wang-gallery { position:relative; background:#f7f7f7; overflow:hidden; }
+    .wang-gallery .track { display:flex; transition:transform .32s ease; }
+    .wang-gallery .track img { width:100%; flex:0 0 100%; aspect-ratio:1/1; max-height:60vh; object-fit:cover; display:block; background:#f0f0f0; }
+    .wang-gallery .dots { position:absolute; bottom:12px; left:50%; transform:translateX(-50%); display:flex; gap:5px; }
+    .wang-gallery .dots i { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.55); transition:all .25s; display:block; }
+    .wang-gallery .dots i.on { width:16px; border-radius:3px; background:#fff; }
 
-    /* 价格与标题 */
-    .wang-info { background: #fff; padding: 14px 16px; }
-    .wang-price { display: flex; align-items: baseline; gap: 8px; }
-    .wang-price .now { color: #FF2442; font-size: 26px; font-weight: 800; }
-    .wang-price .now::before { content: '¥'; font-size: 15px; }
-    .wang-price .old { color: #bbb; font-size: 13px; text-decoration: line-through; }
-    .wang-price .sold { margin-left: auto; color: #999; font-size: 12px; }
-    .wang-name { font-size: 16px; font-weight: 600; line-height: 1.45; margin-top: 8px; }
-    .wang-tagrow { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .wang-tagrow .tag { font-size: 11px; color: #FF2442; background: #FFF0F3; border-radius: 4px; padding: 2px 7px; }
+    /* ===== 标题 / 价格 ===== */
+    .wang-info { padding:14px 16px 10px; background:#fff; }
+    .wang-name { font-size:20px; font-weight:800; line-height:1.36; color:#1a1a1a; }
+    .wang-price { display:flex; align-items:baseline; gap:8px; margin-top:10px; }
+    .wang-price .now { color:var(--wang-red); font-size:26px; font-weight:800; }
+    .wang-price .now::before { content:'¥'; font-size:15px; margin-right:1px; }
+    .wang-price .old { color:#bbb; font-size:12px; text-decoration:line-through; }
+    .wang-price .sold { color:#999; font-size:12px; }
+    .wang-price .buy { margin-left:auto; height:30px; padding:0 16px; border:none; border-radius:999px; background:var(--wang-red); color:#fff; font-size:13px; font-weight:600; cursor:pointer; }
+    .wang-tagrow { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+    .wang-tagrow .tag { font-size:11px; color:#4a6fa5; background:#F4F7FB; border-radius:4px; padding:2px 7px; }
 
-    /* 服务行 */
-    .wang-serv { background: #fff; margin-top: 8px; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
-    .wang-serv .line { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #555; }
-    .wang-serv .line .k { color: #999; width: 44px; flex-shrink: 0; }
-    .wang-serv .line .v { color: #333; }
+    /* ===== 时间 · 地区 / 不喜欢 ===== */
+    .wang-meta { display:flex; align-items:center; justify-content:space-between; padding:2px 16px 14px; font-size:12px; color:#9a9a9a; background:#fff; }
+    .wang-dislike { display:flex; align-items:center; gap:4px; cursor:pointer; }
 
-    /* 详情描述 */
-    .wang-desc { background: #fff; margin-top: 8px; padding: 14px 16px 20px; }
-    .wang-desc h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
-    .wang-desc p { font-size: 13px; color: #555; line-height: 1.8; }
-    .wang-desc img { width: 100%; border-radius: 8px; margin-top: 12px; display: block; background: #f0f0f0; }
+    /* ===== 评论区 ===== */
+    .wang-comments { border-top:1px solid #F0F0F0; padding:0 16px 8px; background:#fff; }
+    .wang-comments .head { display:flex; align-items:center; justify-content:space-between; padding:16px 0 10px; font-size:14px; font-weight:600; }
+    .wang-comments .sort { display:flex; align-items:center; gap:4px; font-size:12px; color:#666; background:#F5F5F5; border-radius:999px; padding:5px 10px; cursor:pointer; }
+    .wang-comments .tip { display:flex; align-items:center; gap:6px; margin-bottom:6px; font-size:13px; color:#B3B3B3; }
+    .wang-cmt { display:flex; gap:10px; padding:12px 0; border-bottom:1px solid #F7F7F7; align-items:flex-start; }
+    .wang-cmt:last-child { border-bottom:none; }
+    .wang-cmt .ava { width:32px; height:32px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#fff; }
+    .wang-cmt .body { flex:1; min-width:0; }
+    .wang-cmt .user { font-size:12px; color:#9a9a9a; }
+    .wang-cmt .text { font-size:14px; color:#222; margin-top:5px; line-height:1.5; word-break:break-word; }
+    .wang-cmt .pics { display:flex; gap:4px; margin-top:8px; }
+    .wang-cmt .pics img { width:64px; height:64px; border-radius:6px; object-fit:cover; background:#f0f0f0; }
+    .wang-cmt .foot { display:flex; align-items:center; gap:14px; margin-top:8px; font-size:11px; color:#9a9a9a; }
+    .wang-cmt .foot .like { margin-left:auto; display:flex; align-items:center; gap:3px; cursor:pointer; }
+    .wang-cmt .replies { margin-top:8px; font-size:12px; color:#8a8a8a; cursor:pointer; }
+    .wang-more { padding:16px 0 8px; text-align:center; font-size:12px; color:#9a9a9a; }
 
-    /* 底部操作栏 */
-    .wang-action {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 390px; max-width: 100vw; height: 58px; background: #fff;
-      display: flex; align-items: center; gap: 8px; padding: 0 12px;
-      box-shadow: 0 -1px 8px rgba(0,0,0,0.08); z-index: 100;
-    }
-    .wang-action .ic {
-      display: flex; flex-direction: column; align-items: center; gap: 1px;
-      font-size: 10px; color: #666; width: 44px; cursor: pointer;
-    }
-    .wang-action .ic svg { width: 20px; height: 20px; }
-    .wang-action .btns { flex: 1; display: flex; gap: 8px; margin-left: 4px; }
-    .wang-action .btns button {
-      flex: 1; height: 40px; border: none; border-radius: 20px; font-size: 14px;
-      font-weight: 600; cursor: pointer;
-    }
-    .wang-action .btns .cart { background: #FFF0F3; color: #FF2442; }
-    .wang-action .btns .buy { background: #FF2442; color: #fff; }
+    /* ===== 底部操作栏 ===== */
+    .wang-action { position:fixed; bottom:0; left:0; transform:none; width:100%; max-width:none; height:54px; background:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; box-shadow:0 -1px 6px rgba(0,0,0,.05); z-index:100; }
+    .wang-action input { flex:1; height:36px; border-radius:999px; background:#F5F5F5; border:none; padding:0 14px; font-size:13px; outline:none; }
+    .wang-acts { display:flex; align-items:center; gap:14px; flex-shrink:0; }
+    .wang-act { display:flex; align-items:center; gap:3px; border:none; background:none; padding:0; font-size:12px; color:#333; cursor:pointer; }
+    .wang-act svg { width:20px; height:20px; }
+    .wang-act em { font-style:normal; }
+    .wang-act.on { color:var(--wang-red); }
+
+    .wang-backtop { display:none !important; }
   </style>
 </head>
 <body>
 <div class="wang-shell">
 
-  <!-- 顶部返回栏 -->
+  <!-- 顶部栏：返回 + 店铺 + 关注 -->
   <div class="wang-topbar">
     <a class="back" href="javascript:;" onclick="if(history.length>1){history.back()}else{location.href='market.html'}">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
     </a>
-    <div class="title">商品详情</div>
-    <div class="r" onclick="if(navigator.share){navigator.share({title:'小红书商品'})}else{wangAlert('分享商品')}">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+    <div class="wang-shop">
+      <span class="ava" id="wangShopAva">好</span>
+      <span class="name" id="wangShopName">好物集市旗舰店</span>
     </div>
+    <button class="wang-follow" id="wangFollowBtn" type="button">关注</button>
   </div>
 
-  <!-- 商品主图轮播 -->
+  <!-- 主图轮播 -->
   <div class="wang-gallery">
     <div class="track" id="wangTrack"></div>
     <div class="dots" id="wangDots"></div>
   </div>
 
-  <!-- 价格标题 -->
+  <!-- 标题 + 价格 -->
   <div class="wang-info">
+    <div class="wang-name" id="wangName">加载中...</div>
     <div class="wang-price">
       <span class="now" id="wangPrice">--</span>
       <span class="old" id="wangOld">--</span>
       <span class="sold" id="wangSold"></span>
+      <button class="buy" type="button" onclick="wangAlert('已进入下单页')">立即购买</button>
     </div>
-    <div class="wang-name" id="wangName">加载中...</div>
-    <div class="wang-tagrow">
-      <span class="tag">7天无理由</span>
-      <span class="tag">顺丰包邮</span>
-      <span class="tag">正品保障</span>
+    <div class="wang-tagrow" id="wangTags">
+      <span class="tag">#7天无理由</span>
+      <span class="tag">#顺丰包邮</span>
+      <span class="tag">#正品保障</span>
     </div>
   </div>
 
-  <!-- 服务信息 -->
-  <div class="wang-serv">
-    <div class="line"><span class="k">发货</span><span class="v">48 小时内发货 · 从 辽宁大连 发出</span></div>
-    <div class="line"><span class="k">服务</span><span class="v">7 天无理由退换 · 运费险</span></div>
-    <div class="line"><span class="k">店铺</span><span class="v" id="wangShopName">户外装备官方旗舰店 ›</span></div>
+  <div class="wang-meta">
+    <span id="wangMetaInfo">12-10 辽宁</span>
+    <span class="wang-dislike" id="wangDislike">
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
+      不喜欢
+    </span>
   </div>
 
-  <!-- 详情描述 -->
-  <div class="wang-desc">
-    <h3>商品详情</h3>
-    <p id="wangDesc">加载中...</p>
-    <img id="wangDescImg" alt="商品详情图" onerror="this.style.display='none'">
+  <!-- 评论区（买家秀） -->
+  <div class="wang-comments">
+    <div class="head">
+      <span>共 <span id="wangCmtCount">36</span> 条评论</span>
+      <span class="sort" id="wangSort">按热度
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </span>
+    </div>
+    <div class="tip"><span>😀</span><span>喜欢TA就抢个评论支持一下</span></div>
+    <div id="wangCmtList"></div>
+    <div class="wang-more">—— 没有更多评论 ——</div>
   </div>
 
   <!-- 底部操作栏 -->
   <div class="wang-action">
-    <div class="ic" onclick="wangAlert('进入店铺')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-6h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg>
-      店铺
-    </div>
-    <div class="ic" onclick="wangAlert('联系客服')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      客服
-    </div>
-    <div class="ic" id="wangFav" onclick="wangToggleFav()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21l-1.5-1.4C5 14.6 2 11.9 2 8.6 2 6 4 4 6.5 4c1.7 0 3.3.9 4.2 2.3C11.6 4.9 13.2 4 15 4 17.5 4 19.5 6 19.5 8.6c0 3.3-3 6-8.5 11z"/></svg>
-      收藏
-    </div>
-    <div class="btns">
-      <button class="cart" onclick="wangAlert('已加入购物车')">加入购物车</button>
-      <button class="buy" onclick="wangAlert('确认购买')">立即购买</button>
+    <input id="wangCmtInput" type="text" placeholder="说点什么...">
+    <div class="wang-acts">
+      <button class="wang-act" id="wangLikeBtn" type="button" title="点赞">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20.7l-1.3-1.2C6 15.4 3 12.6 3 9.2 3 6.9 4.8 5.1 7.1 5.1c1.4 0 2.6.7 3.5 1.8l1.4 1.7 1.4-1.7c.9-1.1 2.1-1.8 3.5-1.8 2.3 0 4.1 1.8 4.1 4.1 0 3.4-3 6.2-7.7 10.3L12 20.7z"/></svg>
+        <em id="wangLikeNum">0</em>
+      </button>
+      <button class="wang-act" id="wangFavBtn" type="button" title="收藏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/></svg>
+        <em id="wangFavNum">0</em>
+      </button>
+      <button class="wang-act" id="wangCmtBtn" type="button" title="评论">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M21 11.6c0 4.5-4 8.1-8.9 8.1-1.3 0-2.6-.3-3.7-.8L3 20.8l1.6-4.7c-.7-1.3-1.1-2.9-1.1-4.5 0-4.5 4-8.1 8.9-8.1S21 7.1 21 11.6z"/></svg>
+        <em id="wangCmtNum">0</em>
+      </button>
     </div>
   </div>
 
@@ -173,7 +164,7 @@
 <script>
 /**
  * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash
- * 说明：市集商品详情页 —— 通过 URL 参数 id 加载对应商品（二级页面）
+ * 说明：市集商品详情页 —— 通过 URL 参数 id 加载对应商品（市集二级页面）
  */
 (function () {
   // 与 market.html 序号一致的商品数据
@@ -197,19 +188,44 @@
     { img: 'shop_7.jpg',  name: '运动保温水壶 750ml 墨绿', price: 99, old: 139, sold: 1520, desc: '磨砂墨绿外壳，316 不锈钢内胆，保温 12 小时。750ml 大容量，健身、通勤一杯够喝。' },
     { img: 'shop_8.jpg',  name: '卡其直筒休闲裤 男款', price: 149, old: 219, sold: 2109, desc: '卡其斜纹面料，直筒九分版型，配小白鞋干净利落。弹力舒适，四季可穿。' },
     { img: 'shop_9.jpg',  name: '户外登山背包 40L 轻量化', price: 429, old: 599, sold: 587, desc: '轻量化背负系统，透气网架贴合背部，40L 容量适合单日徒步与轻装登顶。' },
-    { img: 'shop_10.jpg', name: '公园野餐帐篷 3-4人 防晒', price: 399, old: 559, sold: 1876, desc: '银胶防晒面料，前厅可扩展成遮阳棚，3-4 人围坐不挤。公园野餐、亲子出游一键展开。' }
+    { img: 'shop_10.jpg', name: '公园野餐帐篷 3-4人 防晒', price: 399, old: 559, sold: 1876, desc: '银胶防晒面料，前厅可扩展成遮阳棚，3-4 人围坐不挤。公园野餐、亲子出游一键展开。' },
+    { img: 'shop_11.jpg', name: '法式可颂早餐套装 6只装', price: 59, old: 89, sold: 2310, desc: '黄油起酥，层层分明，烤箱 180℃ 回炉 3 分钟即恢复酥脆。配一杯手冲就是完整早餐，冷链配送。' },
+    { img: 'shop_12.jpg', name: '云南小粒咖啡豆 中深烘 250g', price: 78, old: 108, sold: 1682, desc: '云南保山小粒种，中深烘焙，坚果与黑巧风味明显，酸度低。手冲、意式都适合，下单后新鲜烘焙。' },
+    { img: 'shop_13.jpg', name: '燕麦色西装外套 女款垂感通勤', price: 329, old: 459, sold: 764, desc: '垂感西装料，微收腰直筒版型，肩线自然不夸张。通勤配西裤、约会配吊带裙都合适。' },
+    { img: 'shop_14.jpg', name: '帆布小白鞋 复古百搭情侣款', price: 139, old: 199, sold: 4520, desc: '厚底帆布鞋，鞋头偏宽不挤脚，橡胶大底耐磨防滑。白色百搭，牛仔裤、半裙都能配。' },
+    { img: 'shop_15.jpg', name: '露营氛围灯 三档调光充电款', price: 69, old: 99, sold: 1268, desc: '三档亮度，暖光不刺眼，Type-C 充电可续航 8 小时。挂在天幕或帐篷里，夜营氛围立刻拉满。' },
+    { img: 'shop_16.jpg', name: '骑行头盔 一体成型透气轻量', price: 159, old: 229, sold: 486, desc: '一体成型工艺，12 个导流风道，带可调旋钮与下巴垫。约 260g，长时间骑行不压头。' },
+    { img: 'shop_17.jpg', name: '加厚防滑瑜伽垫 10mm 送背带', price: 89, old: 129, sold: 3105, desc: '10mm 加厚 TPE 材质，双面防滑纹理，跪姿动作也不硌膝。附收纳背带，居家与健身房都好带。' },
+    { img: 'shop_18.jpg', name: '香薰蜡烛 雪松木质调 200g', price: 69, old: 99, sold: 942, desc: '大豆蜡 + 木质芯，雪松与琥珀调，燃烧约 40 小时。书房、卧室点燃后气味干净不甜腻。' },
+    { img: 'shop_19.jpg', name: '87键机械键盘 红轴背光', price: 269, old: 369, sold: 1376, desc: '87 键紧凑布局，红轴手感线性安静，适合办公室。PBT 键帽耐磨不打油，白色背光可调亮度。' },
+    { img: 'shop_20.jpg', name: '相机单肩包 防水内胆微单适用', price: 119, old: 169, sold: 673, desc: '可拆内胆分格，微单 + 两支镜头刚好；外层防泼水，侧袋放电池与存储卡。日常通勤也能当斜挎包。' },
+    { img: 'shop_21.jpg', name: '丝绒口红三支礼盒 日常显白', price: 159, old: 219, sold: 2548, desc: '豆沙、砖红、枫叶红三支组合，丝绒哑光质地不拔干。黄皮日常通勤都能用，礼盒装适合送人。' },
+    { img: 'shop_22.jpg', name: '巧克力甜品礼盒 24粒装', price: 128, old: 178, sold: 1835, desc: '黑巧、牛奶、榛果三种口味共 24 粒，独立包装。可可含量 55%，微苦回甘，下午茶与伴手礼都合适。' }
   ];
 
+  // 店铺名（按商品序号循环，展示更自然）
+  var shops = ['好物集市旗舰店', '山野户外装备店', '轻食研究所', '衣见钟情服饰', '家居温度小铺', '数码优选店'];
+  // 地区（按商品序号取）
+  var regions = ['辽宁 大连', '辽宁 沈阳', '北京', '上海', '广东 广州', '浙江 杭州'];
+
   function getParam(k) {
-    var m = new URLSearchParams(location.search);
-    return m.get(k);
+    return new URLSearchParams(location.search).get(k);
   }
 
   var id = parseInt(getParam('id') || '1', 10);
   if (!(id >= 1 && id <= goods.length)) id = 1;
   var g = goods[id - 1];
+  var shopName = shops[(id - 1) % shops.length];
+  var region = regions[(id - 1) % regions.length];
 
-  // 主图轮播（同一商品的主图 / 细节图 / 底部图，避免出现其他商品造成突兀）
+  // 数字格式化：17000 → 1.7万
+  function wangNum(v) {
+    v = Number(v) || 0;
+    if (v >= 10000) return (v / 10000).toFixed(1).replace(/\.0$/, '') + '万';
+    return String(v);
+  }
+
+  // ===== 主图轮播（同一商品的主图 / 细节图，避免出现其他商品）=====
   var imgs = [
     { src: 'images/shop/' + g.img, pos: 'center' },
     { src: 'images/shop/' + g.img, pos: 'top' },
@@ -226,48 +242,123 @@
   function goTo(i) {
     cur = i;
     track.style.transform = 'translateX(' + (-i * 100) + '%)';
-    Array.prototype.forEach.call(dots.children, function (d, k) {
-      d.className = (k === i) ? 'on' : '';
-    });
+    Array.prototype.forEach.call(dots.children, function (d, k) { d.className = (k === i) ? 'on' : ''; });
   }
   Array.prototype.forEach.call(dots.children, function (d, i) {
     d.addEventListener('click', function () { goTo(i); });
   });
-  // 自动轮播
   setInterval(function () { goTo((cur + 1) % imgs.length); }, 3500);
 
-  // 填充信息
+  // ===== 填充信息 =====
+  document.title = '小红书 · ' + g.name;
+  document.getElementById('wangShopName').textContent = shopName;
+  document.getElementById('wangShopAva').textContent = shopName.charAt(0);
+  document.getElementById('wangName').textContent = g.name;
   document.getElementById('wangPrice').textContent = g.price;
   document.getElementById('wangOld').textContent = '¥' + g.old;
-  document.getElementById('wangSold').textContent = '已售 ' + g.sold;
-  document.getElementById('wangName').textContent = g.name;
-  document.getElementById('wangDesc').textContent = g.desc;
-  var di = document.getElementById('wangDescImg');
-  di.src = 'images/shop/' + g.img;
-  document.title = '小红书 · ' + g.name;
+  document.getElementById('wangSold').textContent = '已售 ' + wangNum(g.sold);
+  document.getElementById('wangMetaInfo').textContent = '12-10 ' + region;
+
+  // 标签：商品卖点（与标题/描述对应）
+  var tagWords = g.name.replace(/[0-9]+[A-Za-z寸kgLml]*/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 2; });
+  document.getElementById('wangTags').innerHTML = ['#好物推荐', '#' + (tagWords[0] || '小红书市集'), '#七天无理由']
+    .map(function (t) { return '<span class="tag">' + t + '</span>'; }).join('');
+
+  // ===== 买家秀评论 =====
+  var cmtTotal = 36 + (id * 7) % 60;
+  function wangSyncCount() {
+    document.getElementById('wangCmtCount').textContent = wangNum(cmtTotal);
+    document.getElementById('wangCmtNum').textContent = wangNum(cmtTotal);
+  }
+  var comments = [
+    { user: '东野硅', time: '3天前', region: region, likes: 66, text: '收到了，和图片一样，做工比想象中好，包装也很仔细。', pics: 3 },
+    { user: '不甜不要钱', time: '4天前', region: region, likes: 42, text: '性价比很高，用了两天再来评价，确实好用，推荐。', pics: 2 },
+    { user: '柚子', time: '5天前', region: '北京', likes: 18, text: '第二次回购了，家里人都说不错，物流也快。' },
+    { user: '小小的太阳', time: '6天前', region: '上海', likes: 31, text: '细节处理很到位，客服回复也快，有问题都及时解决了。', pics: 1 },
+    { user: '晴天', time: '1周前', region: '广东 广州', likes: 9, text: '已经推荐给同事了，这个价格买到这个质量很值。' },
+    { user: 'Momo', time: '1周前', region: '浙江 杭州', likes: 27, text: '实物比照片还好看一点，颜色很正，满意。' }
+  ];
+
+  function wangRenderComments() {
+    var box = document.getElementById('wangCmtList');
+    var palette = ['#7BAE8B', '#E0A66B', '#6C8FD6', '#C98BB0', '#8FBF9F', '#D99C8A'];
+    var heart = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.7l-1.3-1.2C6 15.4 3 12.6 3 9.2 3 6.9 4.8 5.1 7.1 5.1c1.4 0 2.6.7 3.5 1.8l1.4 1.7 1.4-1.7c.9-1.1 2.1-1.8 3.5-1.8 2.3 0 4.1 1.8 4.1 4.1 0 3.4-3 6.2-7.7 10.3L12 20.7z"/></svg>';
+    box.innerHTML = comments.map(function (c, i) {
+      var pics = '';
+      if (c.pics) {
+        var pos = ['center', 'top', 'bottom', 'left center'];
+        pics = '<div class="pics">' + new Array(c.pics).fill(0).map(function (_, k) {
+          return '<img src="images/shop/' + g.img + '" alt="买家秀" style="object-position:' + pos[k % pos.length] + '">';
+        }).join('') + '</div>';
+      }
+      return '<div class="wang-cmt">' +
+        '<div class="ava" style="background:' + palette[i % palette.length] + '">' + c.user.charAt(0) + '</div>' +
+        '<div class="body">' +
+          '<div class="user">' + c.user + '</div>' +
+          '<div class="text">' + c.text + '</div>' + pics +
+          '<div class="foot"><span>' + c.time + ' ' + c.region + '</span><span>回复</span>' +
+            '<span class="like">' + heart + c.likes + '</span></div>' +
+        '</div></div>';
+    }).join('');
+  }
+  wangRenderComments();
+  wangSyncCount();
+
+  // 点赞 / 收藏数字（店铺收藏量按销量推算）
+  var likeEl = document.getElementById('wangLikeNum');
+  var favEl = document.getElementById('wangFavNum');
+  likeEl.dataset.v = Math.round(g.sold / 9);
+  favEl.dataset.v = Math.round(g.sold / 22);
+  likeEl.textContent = wangNum(likeEl.dataset.v);
+  favEl.textContent = wangNum(favEl.dataset.v);
+
+  // ===== 关注 / 不喜欢 / 排序 =====
+  var fb = document.getElementById('wangFollowBtn');
+  fb.addEventListener('click', function () {
+    this.classList.toggle('on');
+    this.textContent = this.classList.contains('on') ? '已关注' : '关注';
+  });
+  document.getElementById('wangDislike').addEventListener('click', function () {
+    wangAlert('已减少此类商品推荐');
+  });
+  document.getElementById('wangSort').addEventListener('click', function () {
+    wangAlert('当前按热度排序');
+  });
+
+  // ===== 底部：点赞 / 收藏 / 评论 =====
+  document.getElementById('wangLikeBtn').addEventListener('click', function () {
+    var on = this.classList.toggle('on');
+    likeEl.textContent = wangNum(on ? Number(likeEl.dataset.v) + 1 : Number(likeEl.dataset.v));
+  });
+  document.getElementById('wangFavBtn').addEventListener('click', function () {
+    var on = this.classList.toggle('on');
+    favEl.textContent = wangNum(on ? Number(favEl.dataset.v) + 1 : Number(favEl.dataset.v));
+  });
+  document.getElementById('wangCmtBtn').addEventListener('click', function () {
+    document.getElementById('wangCmtInput').focus();
+  });
+
+  // 评论输入
+  document.getElementById('wangCmtInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && this.value.trim()) {
+      comments.unshift({ user: '我', time: '刚刚', region: region, likes: 0, text: this.value.trim() });
+      wangRenderComments();
+      this.value = '';
+      cmtTotal += 1;
+      wangSyncCount();
+    }
+  });
 })();
 
-// 收藏（本地存储）
+// 收藏（本地存储，兼容旧入口）
 function wangToggleFav() {
   var id = new URLSearchParams(location.search).get('id') || '1';
   var key = 'wang_favorites';
   var arr = [];
   try { arr = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { arr = []; }
   var idx = arr.indexOf('goods_' + id);
-  var el = document.getElementById('wangFav');
-  if (idx === -1) {
-    arr.push('goods_' + id);
-    el.style.color = '#FF2442';
-    el.querySelector('svg').setAttribute('fill', '#FF2442');
-    el.querySelector('svg').setAttribute('stroke', '#FF2442');
-    el.lastChild.textContent = '已收藏';
-  } else {
-    arr.splice(idx, 1);
-    el.style.color = '#666';
-    el.querySelector('svg').setAttribute('fill', 'none');
-    el.querySelector('svg').setAttribute('stroke', '#666');
-    el.lastChild.textContent = '收藏';
-  }
+  if (idx === -1) arr.push('goods_' + id);
+  else arr.splice(idx, 1);
   localStorage.setItem(key, JSON.stringify(arr));
 }
 </script>

@@ -36,7 +36,7 @@
 │  │        wang_enhance · wang_canvas_bg · wang_admin · wang_database │
 │  ├─ libs/  echarts.min.js · animate.min.css（已本地化）  │
 │  ├─ fonts/ iconfont.ttf                                │
-│  └─ images/ notes(28) · shop(10) · icons · avatar      │
+│  └─ images/ notes(48) · shop(22) · icons · avatar      │
 └────────────────────────────────────────────────────────┘
                           ↓ express.static(frontend)
 ┌───────────────────── backend/ ─────────────────────────┐
@@ -86,6 +86,7 @@ node app.js      # http://localhost:9308
 ```
 
 `backend/.env` 需包含：`DB_USER`、`DB_PASSWORD`、`DB_HOST`、`DB_NAME`、`JWT_SECRET`、`SILICONFLOW_API_KEY`。
+源码包内不包含真实的 `.env`，请先复制模板再填写：`copy backend\.env.example backend\.env`。
 前端页面直接通过 `http://localhost:9308/xxx.html` 访问，无需额外起 nginx 或 vite。
 
 ---
@@ -131,7 +132,7 @@ node app.js      # http://localhost:9308
 |----|------|----------|
 | `wang_category` | 分类（穿搭、美食、旅行、家居、美妆等） | 8 条 |
 | `wang_user` | 用户（bcrypt 密码、is_admin 标记） | 11 条 |
-| `wang_note` | 笔记（标题、正文、图集、话题、点赞/收藏/浏览量） | 21 条 |
+| `wang_note` | 笔记（标题、正文、图集、话题、点赞/收藏/浏览量） | 41 条 |
 
 建表与初始化数据见 [backend/wang_database.md](backend/wang_database.md)，可仅凭该文件重建数据库。
 
@@ -139,7 +140,7 @@ node app.js      # http://localhost:9308
 
 ## 扩展功能（5 项）
 
-1. **AI 笔记摘要**：后端中转硅基流动大模型，返回 ≤120 字摘要；超时或失败自动返回兜底文案，Key 只在 `.env` 中
+1. **AI 笔记摘要**：笔记详情页「✨ AI 一键摘要」按钮调用 `/api/ai/summarize`，由后端中转硅基流动大模型，返回 ≤120 字摘要；超时或失败自动返回兜底文案，Key 只在 `.env` 中
 2. **Canvas 粒子背景**：全站背景粒子 + 鼠标吸引 + 粒子连线 + 品牌红水印，纯原生 `requestAnimationFrame`
 3. **Canvas 图形验证码**：登录/注册页本地生成 4 位验证码（干扰线 + 干扰点 + 随机旋转），5 分钟过期
 4. **瀑布流无限加载**：双列瀑布流 + `IntersectionObserver` + 骨架屏 + 图片懒加载 + 下拉刷新
@@ -170,17 +171,17 @@ node app.js      # http://localhost:9308
 
 ## Git 提交记录
 
-共 **49 次** 提交，按阶段推进（`git log --oneline` 查看全部）。最近 10 次提交：
+共 **56 次** 提交，按阶段推进（`git log --oneline` 查看全部）。最近 10 次提交：
 
 ```
+feat(frontend): 个人中心私密/合集页签实现空状态与切换，统一子Tab选中下划线
+fix(frontend): 统一关注/发现/同城顶部AI与搜索图标，修正搜索页底部提问区宽度溢出
+fix(frontend): 商品详情页改为容器内滚动，修复桌面宽度下内容被裁切无法下滑
+feat(frontend): 市集商品下滑分页加载，商品扩充至20件并同步详情页
+feat(frontend): 搜索页改版为猜你想搜样式，市集支持商品关键词搜索
+fix(frontend): 市集搜索占位文案与商品改为一致内容
+fix(data): 笔记与商品图文一致，改写不匹配的标题正文并更换封面
 docs: 同步 README 中的提交记录
 fix(frontend): 同城页接口改为绝对地址，个人头像兼容缓存中的绝对路径
 fix(frontend): 图片路径改为相对路径，修复 GitHub Pages 子目录下图片 404
-docs: 更新 README 项目说明与提示词记录
-fix(frontend): 修复 390px 下横向溢出与详情页时间格式，修复后台作者下拉 404，补充文件头注释
-chore: 移除 IDE 规格目录跟踪，保持项目目录整洁
-feat(frontend): 新增点点 AI 聊天页，左上角图标改为入口
-style(frontend): 发布按钮缩小为 40px 并居中于导航栏内
-feat(frontend): 发现页新增分类筛选条，关注页新增关注的人头像条
-fix(frontend): 发布按钮改以 TabBar 为定位基准，统一各页加号高度
 ```
