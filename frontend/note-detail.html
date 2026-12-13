@@ -36,10 +36,15 @@
     .nd-ai-result .nd-ai-tag { display:inline-block; font-size:11px; color:var(--wang-red); border:1px solid #FFD8DE; border-radius:4px; padding:0 6px; margin-bottom:6px; }
     @keyframes nd-ai-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 
-    /* ===== 九宫格（div + background-image，不依赖 img 加载）===== */
-    .nd-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin:12px 0 6px; }
-    .nd-grid .nd-img-cell { aspect-ratio:1/1; max-height:300px; border-radius:6px; background-size:cover; background-position:center; background-color:#f0f0f0; }
-    .nd-grid img { width:100%; aspect-ratio:1/1; max-height:300px; object-fit:cover; display:block; border-radius:6px; background:#f0f0f0; }
+    /* ===== 大图浏览：单图全宽 + 左右滑动 + 右下页码 + 底部圆点 ===== */
+    .nd-gallery { position:relative; width:100%; background:#F2F2F2; }
+    .nd-gallery-track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+    .nd-gallery-track::-webkit-scrollbar { display:none; }
+    .nd-gallery-slide { flex:0 0 100%; width:100%; aspect-ratio:1/1; max-height:78vh; background-size:cover; background-position:center; background-repeat:no-repeat; scroll-snap-align:center; background-color:#F2F2F2; }
+    .nd-gallery-page { position:absolute; right:12px; bottom:12px; padding:2px 9px; border-radius:999px; background:rgba(0,0,0,.42); color:#fff; font-size:12px; letter-spacing:.5px; }
+    .nd-gallery-dots { display:flex; justify-content:center; align-items:center; gap:6px; padding:10px 0 2px; }
+    .nd-gallery-dots i { width:6px; height:6px; border-radius:50%; background:#DCDCDC; transition:background .2s,transform .2s; }
+    .nd-gallery-dots i.on { background:var(--wang-red); transform:scale(1.2); }
 
     /* ===== hashtag（蓝色 #标签）===== */
     .nd-hashtags { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 10px; }
@@ -116,23 +121,19 @@
   <!-- 错误 -->
   <div id="ndError" class="nd-error" style="display:none;">笔记不存在或已删除</div>
 
-  <!-- 主体：大标题 → 正文 → 摘要 → 图片 → 话题 → 时间地区 → 评论 -->
+  <!-- 主体：大图 → 标题 → 正文 → 话题 → 时间地区 → 摘要 → 评论 -->
   <main id="ndMain" style="display:none;">
+    <!-- 大图浏览区：全宽大图，可左右滑动 -->
+    <div class="nd-gallery" id="ndGallery">
+      <div class="nd-gallery-track" id="ndTrack"></div>
+      <span class="nd-gallery-page" id="ndPage">1/1</span>
+    </div>
+    <div class="nd-gallery-dots" id="ndDots"></div>
+
     <div class="nd-body">
       <h1 class="nd-title" id="ndTitle"></h1>
 
       <div class="nd-content" id="ndContent"></div>
-
-      <!-- AI 摘要：调用后端 /api/ai/summarize，由服务器中转大模型 -->
-      <div class="nd-ai" id="ndAi">
-        <button class="nd-ai-btn" id="ndAiBtn" type="button">
-          <span>✨</span>
-          <span id="ndAiBtnText">AI 一键摘要</span>
-        </button>
-        <div class="nd-ai-result" id="ndAiResult" style="display:none;"></div>
-      </div>
-
-      <div class="nd-grid" id="ndGrid"></div>
 
       <div class="nd-hashtags" id="ndHashtags"></div>
 
@@ -142,6 +143,15 @@
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
           不喜欢
         </span>
+      </div>
+
+      <!-- AI 摘要：调用后端 /api/ai/summarize，由服务器中转大模型 -->
+      <div class="nd-ai" id="ndAi">
+        <button class="nd-ai-btn" id="ndAiBtn" type="button">
+          <span>✨</span>
+          <span id="ndAiBtnText">AI 一键摘要</span>
+        </button>
+        <div class="nd-ai-result" id="ndAiResult" style="display:none;"></div>
       </div>
 
       <!-- 评论区 -->
@@ -318,28 +328,36 @@
         // 正文
         document.getElementById('ndContent').textContent = n.content || '';
 
-        // ===== 九宫格（div + background-image 方式，不依赖 img onload）=====
+        // ===== 大图浏览：单图全宽、左右滑动、右下角页码 + 底部圆点 =====
         const images = wangParseImages(n);
-        const grid = document.getElementById('ndGrid');
-        grid.innerHTML = '';
-        if (images.length) {
-          images.slice(0, 9).forEach(src => {
-            const cell = document.createElement('div');
-            cell.className = 'nd-img-cell';
-            cell.style.backgroundImage = 'url("' + src + '")';
-            // 备用：如果 bg 加载失败，用 onerror fallback 颜色
-            cell.innerHTML = '<img src="' + src + '" onerror="this.parentElement.style.backgroundColor=\'#eee\'" style="display:none;">';
-            grid.appendChild(cell);
-          });
-        } else {
-          // 即使只有 cover_image 也渲染九宫格占位
-          const coverOnly = cover ? [cover] : [];
-          coverOnly.forEach(src => {
-            const cell = document.createElement('div');
-            cell.className = 'nd-img-cell';
-            cell.style.backgroundImage = 'url("' + src + '")';
-            grid.appendChild(cell);
-          });
+        const imgList = images.length ? images.slice(0, 9) : (cover ? [cover] : []);
+        const track = document.getElementById('ndTrack');
+        const pageEl = document.getElementById('ndPage');
+        const dotsEl = document.getElementById('ndDots');
+        track.innerHTML = '';
+        dotsEl.innerHTML = '';
+        imgList.forEach((src, i) => {
+          const slide = document.createElement('div');
+          slide.className = 'nd-gallery-slide';
+          slide.style.backgroundImage = 'url("' + src + '")';
+          track.appendChild(slide);
+          if (imgList.length > 1) {
+            const dot = document.createElement('i');
+            if (i === 0) dot.className = 'on';
+            dotsEl.appendChild(dot);
+          }
+        });
+        pageEl.textContent = '1/' + (imgList.length || 1);
+        if (imgList.length > 1) {
+          let wangCur = 0;
+          track.addEventListener('scroll', () => {
+            const idx = Math.round(track.scrollLeft / track.clientWidth);
+            if (idx !== wangCur && idx >= 0 && idx < imgList.length) {
+              wangCur = idx;
+              pageEl.textContent = (idx + 1) + '/' + imgList.length;
+              Array.from(dotsEl.children).forEach((d, i) => { d.className = i === idx ? 'on' : ''; });
+            }
+          }, { passive: true });
         }
 
         // ===== hashtag（同时从 tags 数组 + 正文 #xxx# 提取）=====
