@@ -38,9 +38,9 @@
 
     /* ===== 大图浏览：单图全宽 + 左右滑动 + 右下页码 + 底部圆点 ===== */
     .nd-gallery { position:relative; width:100%; background:#F2F2F2; }
-    .nd-gallery-track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+    .nd-gallery-track { display:flex; align-items:flex-start; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; transition:height .26s ease; }
     .nd-gallery-track::-webkit-scrollbar { display:none; }
-    .nd-gallery-slide { flex:0 0 100%; width:100%; aspect-ratio:1/1; max-height:78vh; background-size:cover; background-position:center; background-repeat:no-repeat; scroll-snap-align:center; background-color:#F2F2F2; }
+    .nd-gallery-slide { flex:0 0 100%; width:100%; height:100%; background-size:contain; background-position:center; background-repeat:no-repeat; scroll-snap-align:center; background-color:#F2F2F2; }
     .nd-gallery-page { position:absolute; right:12px; bottom:12px; padding:2px 9px; border-radius:999px; background:rgba(0,0,0,.42); color:#fff; font-size:12px; letter-spacing:.5px; }
     .nd-gallery-dots { display:flex; justify-content:center; align-items:center; gap:6px; padding:10px 0 2px; }
     .nd-gallery-dots i { width:6px; height:6px; border-radius:50%; background:#DCDCDC; transition:background .2s,transform .2s; }
@@ -340,6 +340,7 @@
         const track = document.getElementById('ndTrack');
         const pageEl = document.getElementById('ndPage');
         const dotsEl = document.getElementById('ndDots');
+        const ratios = [];
         track.innerHTML = '';
         dotsEl.innerHTML = '';
         imgList.forEach((src, i) => {
@@ -347,16 +348,37 @@
           slide.className = 'nd-gallery-slide';
           slide.style.backgroundImage = 'url("' + src + '")';
           track.appendChild(slide);
+          // 读取图片真实比例，画布高度按当前图片自适应，保证整张图完整显示、不被裁切
+          const probe = new Image();
+          probe.onload = () => {
+            const ratio = probe.naturalWidth / probe.naturalHeight;
+            if (ratio > 0.4 && ratio < 2.6) { ratios[i] = ratio; applyHeight(); }
+          };
+          probe.src = src;
           if (imgList.length > 1) {
             const dot = document.createElement('i');
             if (i === 0) dot.className = 'on';
             dotsEl.appendChild(dot);
           }
         });
+
+        // 画布高度跟随当前图片比例（默认 3:2），滑动时平滑过渡
+        function currentRatio() {
+          const idx = Math.round(track.scrollLeft / (track.clientWidth || 1));
+          return ratios[idx] || 1.5;
+        }
+        function applyHeight() {
+          const h = Math.min(track.clientWidth / currentRatio(), Math.round(window.innerHeight * 0.78));
+          track.style.height = Math.round(h) + 'px';
+        }
+        applyHeight();
+        window.addEventListener('resize', applyHeight);
+
         pageEl.textContent = '1/' + (imgList.length || 1);
         if (imgList.length > 1) {
           let wangCur = 0;
           track.addEventListener('scroll', () => {
+            applyHeight();
             const idx = Math.round(track.scrollLeft / track.clientWidth);
             if (idx !== wangCur && idx >= 0 && idx < imgList.length) {
               wangCur = idx;

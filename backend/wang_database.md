@@ -356,3 +356,53 @@ INSERT INTO wang_note (title, content, cover_image, images_json, category_id, au
 第一步温和洁面，第二步保湿精华，第三步面霜锁水；白天加防晒，其他功效型产品先停一停。
 连用两周，起皮明显好转。', 'images/notes/note_skincare_1.jpg', '["images/notes/note_skincare_1.jpg"]', 1, 2, 493, 276, 3120, '2026-12-10 15:20:00');
 ```
+
+
+---
+
+## 2026-12-13 笔记图集补充（详情页轮播）
+为每条笔记的 `images_json` 追加 2 张同分类补充图，使笔记详情页可以左右滑动浏览 3 张图；配图文件位于 `frontend/images/notes/extra_*.jpg`。
+
+``sql
+UPDATE wang_note SET images_json = '["images/notes/note_beauty_01.jpg","images/notes/extra_beauty_1.jpg","images/notes/extra_beauty_2.jpg"]' WHERE id = 1;
+UPDATE wang_note SET images_json = '["images/notes/note_outfit_3.jpg","images/notes/extra_outfit_1.jpg","images/notes/extra_outfit_2.jpg"]' WHERE id = 2;
+UPDATE wang_note SET images_json = '["images/notes/note_outfit_2.jpg","images/notes/extra_outfit_1.jpg","images/notes/extra_outfit_2.jpg"]' WHERE id = 3;
+UPDATE wang_note SET images_json = '["images/notes/note_outfit_4.jpg","images/notes/extra_outfit_1.jpg","images/notes/extra_outfit_2.jpg"]' WHERE id = 4;
+UPDATE wang_note SET images_json = '["images/notes/note_coffee_01.jpg","images/notes/extra_food_1.jpg","images/notes/extra_food_2.jpg"]' WHERE id = 5;
+UPDATE wang_note SET images_json = '["images/notes/note_dessert_01.jpg","images/notes/extra_food_1.jpg","images/notes/extra_food_2.jpg"]' WHERE id = 6;
+UPDATE wang_note SET images_json = '["images/notes/note_food_01.jpg","images/notes/extra_food_1.jpg","images/notes/extra_food_2.jpg"]' WHERE id = 7;
+UPDATE wang_note SET images_json = '["images/notes/note_coffee_01.jpg","images/notes/extra_food_1.jpg","images/notes/extra_food_2.jpg"]' WHERE id = 8;
+UPDATE wang_note SET images_json = '["images/notes/note_beach_2.jpg","images/notes/extra_travel_1.jpg","images/notes/extra_travel_2.jpg"]' WHERE id = 9;
+UPDATE wang_note SET images_json = '["images/notes/note_travel_2.jpg","images/notes/extra_travel_1.jpg","images/notes/extra_travel_2.jpg"]' WHERE id = 10;
+UPDATE wang_note SET images_json = '["images/notes/note_travel_1.jpg","images/notes/extra_travel_1.jpg","images/notes/extra_travel_2.jpg"]' WHERE id = 11;
+UPDATE wang_note SET images_json = '["images/notes/note_travel_4.jpg","images/notes/extra_travel_1.jpg","images/notes/extra_travel_2.jpg"]' WHERE id = 12;
+UPDATE wang_note SET images_json = '["images/notes/note_home_01.jpg","images/notes/extra_home_1.jpg","images/notes/extra_home_2.jpg"]' WHERE id = 13;
+UPDATE wang_note SET images_json = '["images/notes/note_hike_1.jpg","images/notes/extra_outdoor_1.jpg","images/notes/extra_outdoor_2.jpg"]' WHERE id = 14;
+UPDATE wang_note SET images_json = '["images/notes/note_hike_2.jpg","images/notes/extra_outdoor_1.jpg","images/notes/extra_outdoor_2.jpg"]' WHERE id = 15;
+UPDATE wang_note SET images_json = '["images/notes/note_hike_3.jpg","images/notes/extra_outdoor_1.jpg","images/notes/extra_outdoor_2.jpg"]' WHERE id = 16;
+UPDATE wang_note SET images_json = '["images/notes/note_hike_4.jpg","images/notes/extra_outdoor_1.jpg","images/notes/extra_outdoor_2.jpg"]' WHERE id = 17;
+UPDATE wang_note SET images_json = '["images/notes/note_ski_1.jpg","images/notes/extra_sport_1.jpg","images/notes/extra_sport_2.jpg"]' WHERE id = 18;
+UPDATE wang_note SET images_json = '["images/notes/note_travel_01.jpg","images/notes/extra_sport_1.jpg","images/notes/extra_sport_2.jpg"]' WHERE id = 19;
+UPDATE wang_note SET images_json = '["images/notes/note_beach_1.jpg","images/notes/extra_travel_1.jpg","images/notes/extra_travel_2.jpg"]' WHERE id = 20;
+UPDATE wang_note SET images_json = '["images/notes/note_camp_1.jpg","images/notes/extra_outdoor_1.jpg","images/notes/extra_outdoor_2.jpg"]' WHERE id = 21;
+UPDATE wang_note SET images_json = '["images/notes/note_dessert_2.jpg","images/notes/extra_food_1.jpg","images/notes/extra_food_2.jpg"]' WHERE id = 22;
+UPDATE wang_note SET images_json = '["images/notes/note_ramen_1.jpg","images/notes/extra_food_1.jpg","images/notes/extra_food_2.jpg"]' WHERE id = 23;
+UPDATE wang_note SET images_json = '["images/notes/note_dimsum_1.jpg","images/notes/extra_food_1.jpg","images/notes/extra_food_2.jpg"]' WHERE id = 24;
+UPDATE wang_note SET images_json = '["images/notes/note_pourover_1.jpg","images/notes/extra_food_1.jpg","images/notes/extra_food_2.jpg"]' WHERE id = 25;
+UPDATE wang_note SET images_json = '["images/notes/note_autumn_outfit_1.jpg","images/notes/extra_outfit_1.jpg","images/notes/extra_outfit_2.jpg"]' WHERE id = 26;
+UPDATE wang_note SET images_json = '["images/notes/note_blazer_1.jpg","images/notes/extra_outfit_1.jpg","images/notes/extra_outfit_2.jpg"]' WHERE id = 27;
+UPDATE wang_note SET images_json = '["images/notes/note_sneakers_1.jpg","images/notes/extra_outfit_1.jpg","images/notes/extra_outfit_2.jpg"]' WHERE id = 28;
+UPDATE wang_note SET images_json = '["images/notes/note_seaside_1.jpg","images/notes/extra_travel_1.jpg","images/notes/extra_travel_2.jpg"]' WHERE id = 29;
+UPDATE wang_note SET images_json = '["images/notes/note_town_1.jpg","images/notes/extra_travel_1.jpg","images/notes/extra_travel_2.jpg"]' WHERE id = 30;
+UPDATE wang_note SET images_json = '["images/notes/note_snow_1.jpg","images/notes/extra_travel_1.jpg","images/notes/extra_travel_2.jpg"]' WHERE id = 31;
+UPDATE wang_note SET images_json = '["images/notes/note_camp_3.jpg","images/notes/extra_outdoor_1.jpg","images/notes/extra_outdoor_2.jpg"]' WHERE id = 32;
+UPDATE wang_note SET images_json = '["images/notes/note_cycling_1.jpg","images/notes/extra_outdoor_1.jpg","images/notes/extra_outdoor_2.jpg"]' WHERE id = 33;
+UPDATE wang_note SET images_json = '["images/notes/note_gym_1.jpg","images/notes/extra_sport_1.jpg","images/notes/extra_sport_2.jpg"]' WHERE id = 34;
+UPDATE wang_note SET images_json = '["images/notes/note_run_1.jpg","images/notes/extra_sport_1.jpg","images/notes/extra_sport_2.jpg"]' WHERE id = 35;
+UPDATE wang_note SET images_json = '["images/notes/note_interior_1.jpg","images/notes/extra_home_1.jpg","images/notes/extra_home_2.jpg"]' WHERE id = 36;
+UPDATE wang_note SET images_json = '["images/notes/note_candle_1.jpg","images/notes/extra_home_1.jpg","images/notes/extra_home_2.jpg"]' WHERE id = 37;
+UPDATE wang_note SET images_json = '["images/notes/note_camera_1.jpg","images/notes/extra_tech_1.jpg","images/notes/extra_tech_2.jpg"]' WHERE id = 38;
+UPDATE wang_note SET images_json = '["images/notes/note_keyboard_1.jpg","images/notes/extra_tech_1.jpg","images/notes/extra_tech_2.jpg"]' WHERE id = 39;
+UPDATE wang_note SET images_json = '["images/notes/note_lipstick_1.jpg","images/notes/extra_beauty_1.jpg","images/notes/extra_beauty_2.jpg"]' WHERE id = 40;
+UPDATE wang_note SET images_json = '["images/notes/note_skincare_1.jpg","images/notes/extra_beauty_1.jpg","images/notes/extra_beauty_2.jpg"]' WHERE id = 41;
+```
