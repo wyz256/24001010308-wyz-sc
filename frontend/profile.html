@@ -273,6 +273,15 @@
       scrollbar-width: none; -ms-overflow-style: none;
     }
     .wang-shell::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+    /* ==== 全站页脚（与首页等页面保持统一样式） ==== */
+    .wang-site-footer {
+      padding: 22px 16px calc(74px + env(safe-area-inset-bottom));
+      text-align: center; background: #fff;
+      color: #B5B5B5; font-size: 11px; line-height: 1.9;
+    }
+    .wang-site-footer .f-brand { font-size: 12px; font-weight: 600; color: #9C9C9C; letter-spacing: .4px; }
+    .wang-site-footer .f-sep { margin: 0 6px; color: #DCDCDC; }
     @media (min-width: 420px) {
       .wang-shell { height: 100dvh; }
       .wang-tabbar { bottom: 0; }
