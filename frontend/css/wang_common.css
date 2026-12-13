@@ -546,3 +546,13 @@ input, textarea, select { font-family: inherit; font-size: inherit; outline: non
 .wang-banner .wb-dots { position: absolute; right: 12px; bottom: 13px; z-index: 2; display: flex; align-items: center; gap: 5px; }
 .wang-banner .wb-dots i { width: 5px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.55); transition: width .22s, background .22s; }
 .wang-banner .wb-dots i.on { width: 13px; background: #fff; }
+
+/* ============ 全站页脚 ============ */
+.wang-site-footer {
+  padding: 22px 16px calc(74px + env(safe-area-inset-bottom));
+  text-align: center; background: #fff;
+  color: #B5B5B5; font-size: 11px; line-height: 1.9;
+}
+.wang-site-footer .f-brand { font-size: 12px; font-weight: 600; color: #9C9C9C; letter-spacing: .4px; }
+.wang-site-footer .f-sep { margin: 0 6px; color: #DCDCDC; }
+.wang-site-footer.is-plain { padding: 16px 16px 26px; }
