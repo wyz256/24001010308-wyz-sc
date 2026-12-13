@@ -42,6 +42,12 @@
     .nd-gallery-track::-webkit-scrollbar { display:none; }
     .nd-gallery-slide { flex:0 0 100%; width:100%; height:100%; background-size:contain; background-position:center; background-repeat:no-repeat; scroll-snap-align:center; background-color:#F2F2F2; }
     .nd-gallery-page { position:absolute; right:12px; bottom:12px; padding:2px 9px; border-radius:999px; background:rgba(0,0,0,.42); color:#fff; font-size:12px; letter-spacing:.5px; }
+    /* 左右切换按钮：多图时才显示 */
+    .nd-nav { position:absolute; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; border:none; background:rgba(255,255,255,.86); color:#333; display:none; align-items:center; justify-content:center; box-shadow:0 1px 6px rgba(0,0,0,.16); cursor:pointer; z-index:3; padding:0; transition:background .2s,transform .2s; }
+    .nd-gallery.multi .nd-nav { display:flex; }
+    .nd-nav.prev { left:10px; }
+    .nd-nav.next { right:10px; }
+    .nd-nav:active { background:#fff; transform:translateY(-50%) scale(.92); }
     .nd-gallery-dots { display:flex; justify-content:center; align-items:center; gap:6px; padding:10px 0 2px; }
     .nd-gallery-dots i { width:6px; height:6px; border-radius:50%; background:#DCDCDC; transition:background .2s,transform .2s; }
     .nd-gallery-dots i.on { background:var(--wang-red); transform:scale(1.2); }
@@ -126,6 +132,12 @@
     <!-- 大图浏览区：全宽大图，可左右滑动 -->
     <div class="nd-gallery" id="ndGallery">
       <div class="nd-gallery-track" id="ndTrack"></div>
+      <button class="nd-nav prev" id="ndPrev" type="button" aria-label="上一张">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="nd-nav next" id="ndNext" type="button" aria-label="下一张">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
       <span class="nd-gallery-page" id="ndPage">1/1</span>
     </div>
     <div class="nd-gallery-dots" id="ndDots"></div>
@@ -386,6 +398,24 @@
               Array.from(dotsEl.children).forEach((d, i) => { d.className = i === idx ? 'on' : ''; });
             }
           }, { passive: true });
+
+          // 左右切换按钮 + 自动播放（4 秒一张，手动操作后暂停 8 秒再恢复）
+          document.getElementById('ndGallery').classList.add('multi');
+          const prevBtn = document.getElementById('ndPrev');
+          const nextBtn = document.getElementById('ndNext');
+          let wangTimer = null, wangHold = null;
+          function wangPlay() { wangPause(); wangTimer = setInterval(() => step(1), 4000); }
+          function wangPause() { if (wangTimer) { clearInterval(wangTimer); wangTimer = null; } }
+          const goTo = i => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+          const curIdx = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
+          const step = d => goTo((curIdx() + d + imgList.length) % imgList.length);
+          const hold = () => { wangPause(); clearTimeout(wangHold); wangHold = setTimeout(wangPlay, 8000); };
+          prevBtn.addEventListener('click', () => { step(-1); hold(); });
+          nextBtn.addEventListener('click', () => { step(1); hold(); });
+          track.addEventListener('touchstart', hold, { passive: true });
+          track.addEventListener('pointerdown', hold);
+          document.addEventListener('visibilitychange', () => { document.hidden ? wangPause() : wangPlay(); });
+          wangPlay();
         }
 
         // ===== hashtag（同时从 tags 数组 + 正文 #xxx# 提取）=====
