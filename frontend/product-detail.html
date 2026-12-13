@@ -29,12 +29,21 @@
     .wang-follow.on { border-color:#EEE; background:#F5F5F5; color:#999; }
 
     /* ===== 主图轮播 ===== */
-    .wang-gallery { position:relative; background:#f7f7f7; overflow:hidden; }
-    .wang-gallery .track { display:flex; transition:transform .32s ease; }
-    .wang-gallery .track img { width:100%; flex:0 0 100%; aspect-ratio:1/1; max-height:60vh; object-fit:cover; display:block; background:#f0f0f0; }
-    .wang-gallery .dots { position:absolute; bottom:12px; left:50%; transform:translateX(-50%); display:flex; gap:5px; }
-    .wang-gallery .dots i { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.55); transition:all .25s; display:block; }
-    .wang-gallery .dots i.on { width:16px; border-radius:3px; background:#fff; }
+    .wang-gallery { position:relative; background:#F2F2F2; overflow:hidden; }
+    .wang-gallery .track { display:flex; align-items:flex-start; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; transition:height .26s ease; }
+    .wang-gallery .track::-webkit-scrollbar { display:none; }
+    .wang-gallery .slide { flex:0 0 100%; width:100%; height:100%; background-repeat:no-repeat; background-position:center; background-color:#F2F2F2; scroll-snap-align:center; }
+    .wang-gallery .page { position:absolute; right:12px; bottom:12px; padding:2px 9px; border-radius:999px; background:rgba(0,0,0,.42); color:#fff; font-size:12px; letter-spacing:.5px; z-index:2; }
+    /* 左右切换按钮 */
+    .wang-gallery .nav { position:absolute; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; border:none; background:rgba(255,255,255,.86); color:#333; display:none; align-items:center; justify-content:center; box-shadow:0 1px 6px rgba(0,0,0,.16); cursor:pointer; z-index:3; padding:0; transition:background .2s,transform .2s; }
+    .wang-gallery.multi .nav { display:flex; }
+    .wang-gallery .nav.prev { left:10px; }
+    .wang-gallery .nav.next { right:10px; }
+    .wang-gallery .nav:active { background:#fff; transform:translateY(-50%) scale(.92); }
+    /* 圆点：图片下方居中，选中为品牌红 */
+    .wang-dots { display:flex; justify-content:center; align-items:center; gap:6px; padding:10px 0 2px; background:#fff; }
+    .wang-dots i { width:6px; height:6px; border-radius:50%; background:#DCDCDC; display:block; transition:background .2s,transform .2s; }
+    .wang-dots i.on { background:var(--wang-red, #FF2442); transform:scale(1.2); }
 
     /* ===== 标题 / 价格 ===== */
     .wang-info { padding:14px 16px 10px; background:#fff; }
@@ -97,11 +106,18 @@
     <button class="wang-follow" id="wangFollowBtn" type="button">关注</button>
   </div>
 
-  <!-- 主图轮播 -->
-  <div class="wang-gallery">
+  <!-- 主图轮播：全宽大图 + 自动播放 + 左右切换 -->
+  <div class="wang-gallery multi" id="wangGallery">
     <div class="track" id="wangTrack"></div>
-    <div class="dots" id="wangDots"></div>
+    <button class="nav prev" id="wangPrev" type="button" aria-label="上一张">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="nav next" id="wangNext" type="button" aria-label="下一张">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <span class="page" id="wangPage">1/3</span>
   </div>
+  <div class="wang-dots" id="wangDots"></div>
 
   <!-- 标题 + 价格 -->
   <div class="wang-info">
@@ -231,29 +247,73 @@
     return String(v);
   }
 
-  // ===== 主图轮播（同一商品的主图 / 细节图，避免出现其他商品）=====
+  // ===== 主图轮播（首图完整显示，后两张为细节放大图）=====
   var imgs = [
-    { src: 'images/shop/' + g.img, pos: 'center' },
-    { src: 'images/shop/' + g.img, pos: 'top' },
-    { src: 'images/shop/' + g.img, pos: 'bottom' }
+    { src: 'images/shop/' + g.img, size: 'contain', pos: 'center' },
+    { src: 'images/shop/' + g.img, size: 'cover', pos: 'center' },
+    { src: 'images/shop/' + g.img, size: 'cover', pos: 'top' }
   ];
   var track = document.getElementById('wangTrack');
-  var dots = document.getElementById('wangDots');
-  track.innerHTML = imgs.map(function (it) {
-    return '<img src="' + it.src + '" loading="lazy" style="object-position:' + it.pos + ';" onerror="this.style.background=\'#eee\'">';
-  }).join('');
-  dots.innerHTML = imgs.map(function (_, i) { return '<i class="' + (i === 0 ? 'on' : '') + '"></i>'; }).join('');
+  var dotsEl = document.getElementById('wangDots');
+  var pageEl = document.getElementById('wangPage');
+  var prevBtn = document.getElementById('wangPrev');
+  var nextBtn = document.getElementById('wangNext');
+
+  track.innerHTML = '';
+  dotsEl.innerHTML = '';
+  imgs.forEach(function (it, i) {
+    var s = document.createElement('div');
+    s.className = 'slide';
+    s.style.backgroundImage = 'url("' + it.src + '")';
+    s.style.backgroundSize = it.size;
+    s.style.backgroundPosition = it.pos;
+    track.appendChild(s);
+    var d = document.createElement('i');
+    if (i === 0) d.className = 'on';
+    dotsEl.appendChild(d);
+  });
+  pageEl.textContent = '1/' + imgs.length;
+
+  // 画布高度按首图原始比例自适应，最高 78vh，保证整张图完整显示
+  var curRatio = 1;
+  function setHeight() {
+    var h = Math.min(track.clientWidth / curRatio, Math.round(window.innerHeight * 0.78));
+    track.style.height = Math.round(h) + 'px';
+  }
+  var probe = new Image();
+  probe.onload = function () {
+    var ratio = probe.naturalWidth / probe.naturalHeight;
+    if (ratio > 0.4 && ratio < 2.6) { curRatio = ratio; setHeight(); }
+  };
+  probe.src = imgs[0].src;
+  setHeight();
+  window.addEventListener('resize', setHeight);
 
   var cur = 0;
-  function goTo(i) {
-    cur = i;
-    track.style.transform = 'translateX(' + (-i * 100) + '%)';
-    Array.prototype.forEach.call(dots.children, function (d, k) { d.className = (k === i) ? 'on' : ''; });
+  function goTo(i) { track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }); }
+  function sync() {
+    var idx = Math.round(track.scrollLeft / (track.clientWidth || 1));
+    if (idx < 0 || idx >= imgs.length) return;
+    cur = idx;
+    pageEl.textContent = (idx + 1) + '/' + imgs.length;
+    Array.prototype.forEach.call(dotsEl.children, function (d, k) { d.className = (k === idx) ? 'on' : ''; });
   }
-  Array.prototype.forEach.call(dots.children, function (d, i) {
-    d.addEventListener('click', function () { goTo(i); });
+  track.addEventListener('scroll', sync, { passive: true });
+  Array.prototype.forEach.call(dotsEl.children, function (d, i) {
+    d.addEventListener('click', function () { goTo(i); hold(); });
   });
-  setInterval(function () { goTo((cur + 1) % imgs.length); }, 3500);
+
+  // 自动播放 4 秒一张，手动操作后暂停 8 秒再恢复
+  var timer = null, holdTimer = null;
+  function play() { pause(); timer = setInterval(function () { goTo((cur + 1) % imgs.length); }, 4000); }
+  function pause() { if (timer) { clearInterval(timer); timer = null; } }
+  function hold() { pause(); clearTimeout(holdTimer); holdTimer = setTimeout(play, 8000); }
+  prevBtn.addEventListener('click', function () { goTo((cur - 1 + imgs.length) % imgs.length); hold(); });
+  nextBtn.addEventListener('click', function () { goTo((cur + 1) % imgs.length); hold(); });
+  track.addEventListener('touchstart', hold, { passive: true });
+  track.addEventListener('pointerdown', hold);
+  document.addEventListener('visibilitychange', function () { document.hidden ? pause() : play(); });
+  play();
 
   // ===== 填充信息 =====
   document.title = '小红书 · ' + g.name;
