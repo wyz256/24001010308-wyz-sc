@@ -808,3 +808,32 @@
 }
 ```
 - 修改时间：2026-12-10
+
+---
+
+## 2026-12-13 变更：/api/ai/summarize 增加备用模型网关
+
+- 接口路径：POST /api/ai/summarize
+- 请求参数（示例）：
+
+```json
+{ "note_id": 41 }
+```
+
+- 变更说明：主用硅基流动（`SILICONFLOW_API_KEY` 仅存在于 `backend/.env`）；当主用接口返回 401（Key 失效）/
+  402（余额不足）/ 超时，自动切换到备用 OpenAI 兼容网关生成摘要，避免功能不可用。
+- 响应格式（示例）：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": {
+    "summary": "换季干皮护肤做减法：温和洁面、保湿精华、面霜锁水，白天加防晒，暂停其他功效产品。坚持两周，起皮明显改善。",
+    "usedFallback": false,
+    "provider": "backup"
+  }
+}
+```
+
+- 字段说明：`provider` 取值 `siliconflow`（主用）/ `backup`（备用）/ `none`（两者均失败，返回兜底文案 `usedFallback: true`）。

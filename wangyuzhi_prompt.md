@@ -389,3 +389,6 @@ note-detail.html 实现 7 项内容（多图轮播 + 标题 + 作者卡 + 正文
 
 ## 2026-12-13 | DeepSeek-V4.1-Flash
 ai聊天的全站页脚与其他页面统一
+
+## 2026-12-13 | DeepSeek-V4.1-Flash
+先帮我解决 API Key 401 的问题（硅基流动 Key 上游返回 Token is invalid，改为主备切换：主用硅基流动，401/402/超时自动切换备用 OpenAI 兼容网关，返回真实摘要）
