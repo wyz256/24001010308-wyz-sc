@@ -107,7 +107,7 @@
   </div>
 
   <!-- 主图轮播：全宽大图 + 自动播放 + 左右切换 -->
-  <div class="wang-gallery multi" id="wangGallery">
+  <div class="wang-gallery" id="wangGallery">
     <div class="track" id="wangTrack"></div>
     <button class="nav prev" id="wangPrev" type="button" aria-label="上一张">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
@@ -191,13 +191,13 @@
 (function () {
   // 与 market.html 序号一致的商品数据
   var goods = [
-    { img: 'shop_1.jpg',  name: '轻量缓震跑鞋 男款透气网面运动鞋', price: 118,  old: 259, sold: 209,  desc: '网面透气鞋面，单只约 240g，EVA 中底回弹缓震，橡胶大底耐磨防滑。日常通勤、5km 慢跑都合适，红色配色上脚更显轻快。' },
+    { img: 'shop_1.jpg',  name: '轻量缓震跑鞋 男款透气网面运动鞋', price: 118,  old: 259, sold: 209,  sub: ['images/shop/detail_shoes_1.jpg', 'images/shop/detail_shoes_2.jpg'], desc: '网面透气鞋面，单只约 240g，EVA 中底回弹缓震，橡胶大底耐磨防滑。日常通勤、5km 慢跑都合适，红色配色上脚更显轻快。' },
     { img: 'shop_2.jpg',  name: '夏日微醺 果味预调鸡尾酒 275ml×4', price: 69, old: 99,  sold: 5102, desc: '4 种口味组合装，果汁含量高，酒精度 5%vol。加冰、加薄荷叶更好喝，露营野餐摆拍氛围感直接拉满。' },
-    { img: 'shop_3.jpg',  name: '手工黑巧布朗尼蛋糕 6寸', price: 89,  old: 129, sold: 1256, desc: '70% 黑巧克力制作，表面淋巧克力酱并撒可可脆珠，口感扎实不腻。冷藏后风味更浓，适合生日、下午茶。' },
+    { img: 'shop_3.jpg',  name: '手工黑巧布朗尼蛋糕 6寸', price: 89,  old: 129, sold: 1256, sub: ['images/shop/detail_cake_1.jpg', 'images/shop/detail_cake_2.jpg'], desc: '70% 黑巧克力制作，表面淋巧克力酱并撒可可脆珠，口感扎实不腻。冷藏后风味更浓，适合生日、下午茶。' },
     { img: 'shop_4.jpg',  name: '复古机车皮衣 男款修身夹克', price: 599,  old: 899, sold: 2345, desc: '仿羊皮手感面料，立领拉链设计，内里加厚里布，秋冬内搭卫衣即可。版型挺括不塌肩，肩线刚好落在肩峰更显瘦。' },
-    { img: 'shop_5.jpg',  name: '轻量通勤双肩包 15.6寸电脑仓', price: 159,  old: 229, sold: 892,  desc: '防泼水面料，独立 15.6 寸电脑仓与多个隔层，背部透气减压。轻量设计，通勤与短途出行都够用。' },
+    { img: 'shop_5.jpg',  name: '轻量通勤双肩包 15.6寸电脑仓', price: 159,  old: 229, sold: 892,  sub: ['images/shop/detail_bag_1.jpg', 'images/shop/detail_bag_2.jpg'], desc: '防泼水面料，独立 15.6 寸电脑仓与多个隔层，背部透气减压。轻量设计，通勤与短途出行都够用。' },
     { img: 'shop_6.jpg',  name: '家用可调哑铃套装 20kg', price: 259,  old: 359, sold: 567,  desc: '快速调节重量，六角防滚设计，包胶不伤地板。一套覆盖胸、背、腿基础训练，居家健身首选。' },
-    { img: 'shop_7.jpg',  name: '316不锈钢保温杯 500ml', price: 79,  old: 119, sold: 324, desc: '316 医用级不锈钢内胆，24 小时保温保冷。磨砂外壳防滑不烫手，杯口宽好清洗，通勤随身带。' },
+    { img: 'shop_7.jpg',  name: '316不锈钢保温杯 500ml', price: 79,  old: 119, sold: 324, sub: ['images/shop/detail_bottle_1.jpg', 'images/shop/detail_bottle_2.jpg'], desc: '316 医用级不锈钢内胆，24 小时保温保冷。磨砂外壳防滑不烫手，杯口宽好清洗，通勤随身带。' },
     { img: 'shop_8.jpg',  name: '直筒工装裤 男款四季百搭', price: 169,  old: 249, sold: 3421, desc: '弹力斜纹面料，直筒版型不挑腿型，多口袋实用。配白鞋与牛仔外套就是标准街头穿搭。' },
     { img: 'shop_9.jpg',  name: '徒步双肩背包 50L 大容量', price: 359,  old: 499, sold: 678,  desc: '背负系统可调，腰封分担重量，侧袋可放水壶。50L 容量适合 2-3 天轻装徒步与露营。' },
     { img: 'shop_10.jpg', name: '双人自动速开帐篷 户外露营', price: 459,  old: 699, sold: 1456, desc: '液压速开，3 秒成型，双层防雨结构。附带地钉与收纳袋，适合公园露营、自驾出游。' },
@@ -247,17 +247,20 @@
     return String(v);
   }
 
-  // ===== 主图轮播（首图完整显示，后两张为细节放大图）=====
-  var imgs = [
-    { src: 'images/shop/' + g.img, size: 'contain', pos: 'center' },
-    { src: 'images/shop/' + g.img, size: 'cover', pos: 'center' },
-    { src: 'images/shop/' + g.img, size: 'cover', pos: 'top' }
-  ];
+  // ===== 主图：仅部分商品有多张实拍图（轮播），其余商品展示单张主图 =====
+  var imgs = [{ src: 'images/shop/' + g.img, size: 'contain', pos: 'center' }].concat(
+    (g.sub || []).map(function (s) { return { src: s, size: 'contain', pos: 'center' }; })
+  );
+  var multi = imgs.length > 1;
+  var gallery = document.getElementById('wangGallery');
   var track = document.getElementById('wangTrack');
   var dotsEl = document.getElementById('wangDots');
   var pageEl = document.getElementById('wangPage');
   var prevBtn = document.getElementById('wangPrev');
   var nextBtn = document.getElementById('wangNext');
+
+  if (multi) gallery.classList.add('multi');
+  else { pageEl.style.display = 'none'; dotsEl.style.display = 'none'; }
 
   track.innerHTML = '';
   dotsEl.innerHTML = '';
@@ -313,7 +316,7 @@
   track.addEventListener('touchstart', hold, { passive: true });
   track.addEventListener('pointerdown', hold);
   document.addEventListener('visibilitychange', function () { document.hidden ? pause() : play(); });
-  play();
+  if (multi) play();
 
   // ===== 填充信息 =====
   document.title = '小红书 · ' + g.name;
