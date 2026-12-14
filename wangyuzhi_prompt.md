@@ -415,3 +415,10 @@ ai聊天的全站页脚与其他页面统一
 ## 2026-12-14 | DeepSeek-V4.1-Flash
 好的，给聊天页接入真 AI 接口
 （新增 POST /api/ai/chat 多轮对话接口 + ai-chat.html 改为调用后端，浏览器实测回复正常）
+
+## 2026-12-14 | DeepSeek-V4.1-Flash
+提交到git
+
+## 2026-12-14 | DeepSeek-V4.1-Flash
+更新（附交付物文件夹截图）
+（同步 -prompt.md / -interface.md / zip / pdf，报告 docx 因 WPS 占用待替换）
