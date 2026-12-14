@@ -422,3 +422,11 @@ ai聊天的全站页脚与其他页面统一
 ## 2026-12-14 | DeepSeek-V4.1-Flash
 更新（附交付物文件夹截图）
 （同步 -prompt.md / -interface.md / zip / pdf，报告 docx 因 WPS 占用待替换）
+
+## 2026-12-14 | DeepSeek-V4.1-Flash
+为什么加了ai后压缩包会变得这么大（附上传 167MB 压缩包截图）
+（说明体积来自 mp4 138MB 与打包方式，与 AI 代码无关）
+
+## 2026-12-14 | DeepSeek-V4.1-Flash
+（粘贴表 5 三级项目评分标准 20 项）
+（逐条对照自检：README 接口数 25→26、AI 说明改七牛 + /api/ai/chat；vendors 补文件头注释）
