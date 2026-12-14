@@ -434,3 +434,7 @@ ai聊天的全站页脚与其他页面统一
 ## 2026-12-14 | DeepSeek-V4.1-Flash
 弹窗与页面适配（附后台删除出现浏览器原生 confirm 截图）
 （后台引入 wang_ui.js，3 处删除改 wangConfirm；后台弹窗窄屏改 calc(100% - 32px)；ai-chat 清空对话改 wangConfirm；弹窗宽度/最大高度自适应）
+
+## 2026-12-14 | DeepSeek-V4.1-Flash
+加一个动画，鼠标放在图上可以预览（附首页卡片截图）
+（wang_common.css 新增 hover 预览动效：卡片上浮 + 图片 scale 1.07 + 「预览」角标淡入，浏览器实测通过）

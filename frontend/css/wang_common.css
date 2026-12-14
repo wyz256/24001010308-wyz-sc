@@ -556,3 +556,49 @@ input, textarea, select { font-family: inherit; font-size: inherit; outline: non
 .wang-site-footer .f-brand { font-size: 12px; font-weight: 600; color: #9C9C9C; letter-spacing: .4px; }
 .wang-site-footer .f-sep { margin: 0 6px; color: #DCDCDC; }
 .wang-site-footer.is-plain { padding: 16px 16px 26px; }
+
+/* ==================== 卡片图片悬停预览（动效：transform + opacity 过渡） ==================== */
+@media (hover: hover) and (pointer: fine) {
+  .wang-note-card,
+  .wang_card,
+  .wang-shop .card {
+    position: relative;
+    transition: transform .28s cubic-bezier(.22, .61, .36, 1), box-shadow .28s ease;
+  }
+  .wang-note-card:hover,
+  .wang_card:hover,
+  .wang-shop .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.14);
+  }
+  .wang-note-card .cover,
+  .wang_card_cover,
+  .wang-shop .card img {
+    transition: transform .5s cubic-bezier(.22, .61, .36, 1), filter .35s ease;
+  }
+  .wang-note-card:hover .cover,
+  .wang_card:hover .wang_card_cover,
+  .wang-shop .card:hover img {
+    transform: scale(1.07);
+    filter: saturate(1.06) brightness(0.95);
+  }
+  /* 「预览」角标：淡入 + 轻微上浮（0.3s 回弹缓动） */
+  .wang-note-card::after,
+  .wang_card::after,
+  .wang-shop .card::after {
+    content: "预览";
+    position: absolute; top: 10px; right: 10px; z-index: 3;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; line-height: 1; color: #fff;
+    background: rgba(255, 36, 66, 0.92);
+    box-shadow: 0 4px 12px rgba(255, 36, 66, 0.35);
+    opacity: 0; transform: translateY(-6px) scale(0.9);
+    transition: opacity .24s ease, transform .3s cubic-bezier(.3, 1.2, .5, 1);
+    pointer-events: none;
+  }
+  .wang-note-card:hover::after,
+  .wang_card:hover::after,
+  .wang-shop .card:hover::after {
+    opacity: 1; transform: translateY(0) scale(1);
+  }
+}
