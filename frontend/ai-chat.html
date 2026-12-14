@@ -1,6 +1,6 @@
 <!--
-姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash
-说明：AI 小助手「点点」对话页 —— 打招呼、推荐问题卡片、本地规则化问答、输入发送。
+姓名：王宇智 | 学号：24001010308 | 时间：2026-12-14 | 大模型：DeepSeek-V4.1-Flash
+说明：AI 小助手「点点」对话页 —— 打招呼、推荐问题卡片、真实大模型多轮对话（后端 /api/ai/chat 中转）、输入发送。
 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -212,8 +212,8 @@
 
 <script>
 /**
- * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-06 | 大模型：DeepSeek-V4.1-Flash
- * 说明：AI 助手页逻辑 —— 推荐问题、本地关键词规则回复、打字动画、清空对话。
+ * 姓名：王宇智 | 学号：24001010308 | 时间：2026-12-14 | 大模型：DeepSeek-V4.1-Flash
+ * 说明：AI 助手页逻辑 —— 推荐问题、后端大模型多轮对话、打字动画、清空对话。
  */
 (function () {
   'use strict';
@@ -223,26 +223,8 @@
   var $input = document.getElementById('aiInput');
   var $send = document.getElementById('aiSend');
 
-  /* ==================== 规则化回复 ==================== */
-  var wangRules = [
-    { k: ['穿搭', '衣服', '搭配', '穿什么'], a: '给你三个万能思路：\n1. 上浅下深最显高，白衬衫配直筒裤不会出错；\n2. 冲锋衣选三合一，通勤和户外都能穿；\n3. 配色不超过三种，鞋包呼应最稳。\n想看具体单品可以问我「户外穿搭」。' },
-    { k: ['美食', '吃', '菜', '早餐', '甜品'], a: '帮你安排一份周末菜单：\n· 早餐：草莓奶冻 + 拿铁\n· 午餐：番茄牛腩配糙米饭\n· 下午茶：桂花酒酿小圆子\n都是小红书高赞做法，评论区还有详细步骤～' },
-    { k: ['旅行', '旅游', '攻略', '周边', '短途', '出行'], a: '周边短途我推荐「2 天 1 夜」玩法：\nDay1 上午出发 → 下午徒步/骑行 → 傍晚看日落 → 晚上住山野民宿\nDay2 早起看日出 → 逛市集 → 下午返程\n人均 500 以内，记得提前订房。' },
-    { k: ['露营', '装备', '帐篷', '徒步'], a: '新手露营清单（8 件就够）：\n帐篷、防潮垫、睡袋、营地灯、折叠椅、保温壶、垃圾袋、急救包。\n冲锋衣选 GTX 面料，防风又透气，雨天也不慌。' },
-    { k: ['购物', '双十一', '凑单', '优惠', '种草'], a: '凑单三步走：\n1. 先领店铺券和平台跨店满减，注意是否可叠加；\n2. 把购物车按满减门槛分组，优先凑「差一点就满」的；\n3. 下单前对比历史价，避免先涨后降。\n需要我帮你算具体金额也可以～' },
-    { k: ['你好', 'hi', 'hello', '在吗'], a: '在的～我是点点，可以帮你做穿搭建议、旅行规划、购物凑单，或者整理笔记内容。' }
-  ];
-
-  function wangReply(text) {
-    var t = (text || '').toLowerCase();
-    for (var i = 0; i < wangRules.length; i++) {
-      var r = wangRules[i];
-      for (var j = 0; j < r.k.length; j++) {
-        if (t.indexOf(r.k[j].toLowerCase()) > -1) return r.a;
-      }
-    }
-    return '收到～这个问题我记下了。\n你可以再具体一点，比如告诉我是「穿搭」「美食」「旅行」还是「购物」，我能给出更有针对性的建议。';
-  }
+  /* ==================== 多轮上下文（仅保存发给后端的历史） ==================== */
+  var wangHistory = [];
 
   /* ==================== 渲染 ==================== */
   function wangScrollBottom() {
@@ -273,13 +255,28 @@
     if (!text) return;
     console.log('[ai] 用户提问:', text);
     wangPushUser(text);
+    wangHistory.push({ role: 'user', content: text });
     var typing = wangTyping();
-    setTimeout(function () {
-      var answer = wangReply(text);
-      console.log('[ai] 点点回复:', answer);
-      typing.querySelector('.ai-text').textContent = answer;
-      wangScrollBottom();
-    }, 700);
+
+    // 后端中转大模型：/api/ai/chat（多轮上下文，最多 10 条）
+    fetch('/api/ai/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: wangHistory.slice(-10) })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        console.log('[ai] /ai/chat 返回', res);
+        if (res.code !== 0 || !res.data || !res.data.reply) throw new Error(res.msg || '接口返回异常');
+        wangHistory.push({ role: 'assistant', content: res.data.reply });
+        typing.querySelector('.ai-text').textContent = res.data.reply;
+        wangScrollBottom();
+      })
+      .catch(function (err) {
+        console.error('[ai] /ai/chat 失败', err);
+        typing.querySelector('.ai-text').textContent = '网络开小差了，请稍后再试～';
+        wangScrollBottom();
+      });
   }
 
   /* ==================== 交互 ==================== */
@@ -305,6 +302,7 @@
   document.getElementById('aiMore').addEventListener('click', function () {
     if (!confirm('清空当前对话？')) return;
     $msgs.innerHTML = '';
+    wangHistory = [];
     console.log('[ai] 已清空对话');
   });
 })();

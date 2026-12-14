@@ -837,3 +837,111 @@
 ```
 
 - 字段说明：`provider` 取值 `siliconflow`（主用）/ `backup`（备用）/ `none`（两者均失败，返回兜底文案 `usedFallback: true`）。
+
+---
+
+## 2026-12-14 变更：/api/ai/summarize 主用通道切换为七牛云 AI 推理
+
+- 接口路径：POST /api/ai/summarize
+- HTTP 方法：POST
+- 请求参数（不变，示例）：
+
+```json
+{ "note_id": 41 }
+```
+
+- 变更说明：主用通道由硅基流动改为七牛云 AI 推理（OpenAI 兼容），
+  Base URL `https://api.qnaigc.com/v1`，模型 `deepseek/deepseek-v4-flash`，
+  Key 写入 `backend/.env` 的 `QINIU_API_KEY`（不落代码）。
+  降级顺序：七牛云 → 硅基流动（`SILICONFLOW_API_KEY`）→ 免 Key 备用网关；
+  `max_tokens` 调整为 2000、超时 45s（推理型模型需预留思考 token）。
+- 响应格式（实测）：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "summary": "换季干皮易泛红起皮，护肤做减法更稳：温和洁面+保湿精华+面霜锁水，白天加防晒，暂停功效型产品。连用两周，起皮明显好转。",
+    "usedFallback": false,
+    "provider": "qiniu"
+  }
+}
+```
+
+- 字段说明：`provider` 取值 `qiniu`（主用）/ `siliconflow`（次选）/ `backup`（免 Key 备用）/ `none`（全部失败，`usedFallback: true`）。
+- 实测：`POST /api/ai/summarize` body `{"note_id":41}` → 1.9s 返回 `provider: qiniu`。
+- 修改时间：2026-12-14
+
+---
+
+## 2026-12-14 变更（二）：主用模型切换为免费模型 qiniu/conatus-free
+
+- 接口路径：POST /api/ai/summarize
+- HTTP 方法：POST
+- 请求参数（不变）：`{ "note_id": 41 }`
+- 变更说明：七牛云主用模型由 `deepseek/deepseek-v4-flash` 改为限免模型 `qiniu/conatus-free`
+  （活动期 2026-10-24 至 2026-12-31，认证用户每日 1 亿 Token）；
+  该模型带思考过程，`max_tokens` 调为 4000、超时 60s，避免思考 token 占满导致正文为空。
+  降级顺序不变：七牛云 → 硅基流动 → 免 Key 备用网关。
+- 响应格式（实测）：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "summary": "换季干皮易泛红起皮，护肤做减法更稳：温和洁面、保湿精华、面霜锁水，白天加防晒，暂停其他功效型产品。连用两周，起皮明显好转。",
+    "usedFallback": false,
+    "provider": "qiniu"
+  }
+}
+```
+
+- 实测：`note_id=41` → 约 2s 返回 `provider: qiniu`。
+- 修改时间：2026-12-14
+
+---
+
+## 2026-12-14 新增：/api/ai/chat（点点对话，多轮上下文）
+
+- 接口路径：`/api/ai/chat`
+- HTTP 方法：`POST`
+- 请求参数：
+
+  | 参数 | 类型 | 必填 | 说明 |
+  | --- | --- | --- | --- |
+  | messages | array | 否 | 多轮对话数组，元素为 `{ role: 'user' \| 'assistant', content: string }`；后端只保留最近 10 条、单条截断 500 字 |
+  | content | string | 否 | 单轮提问（与 `messages` 二选一） |
+
+- 请求示例（多轮）：
+
+```json
+{
+  "messages": [
+    { "role": "user", "content": "推荐一个周末短途旅行，两天一夜" },
+    { "role": "assistant", "content": "可以去周边山野民宿，第一天徒步看日落，第二天早起逛市集。" },
+    { "role": "user", "content": "那要带什么装备？" }
+  ]
+}
+```
+
+- 响应格式（实测）：
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "reply": "两天一夜装备清单来啦👇\n\n🧥 衣物：换洗2套、舒适运动鞋、薄外套（早晚温差大）\n🪪 证件：身份证、少量现金\n🔌 电子：充电宝、手机、耳机\n🧴 洗漱：旅行装牙具、护肤品、小毛巾\n💊 其他：常用药、折叠伞、水杯、小零食\n\n轻装上阵才舒服，别塞太满～",
+    "usedFallback": false,
+    "provider": "qiniu"
+  }
+}
+```
+
+- 失败示例：`{ "code": 1, "msg": "缺少 content 或 messages", "data": null }`
+- 字段说明：`provider` 取值 `qiniu` / `siliconflow` / `backup` / `none`；全部通道失败时返回友好兜底文案并置 `usedFallback: true`。
+- 说明：系统提示词固定为「点点」人设（穿搭 / 美食 / 旅行 / 购物 / 笔记整理，≤150 字），Key 仅存在于 `backend/.env`。
+- 实测：3 条上下文提问 → 2.2s 返回 `provider: qiniu`；前端 `ai-chat.html` 已由本地规则改为调用本接口（浏览器实测回复正常）。
+- 修改时间：2026-12-14

@@ -392,3 +392,26 @@ ai聊天的全站页脚与其他页面统一
 
 ## 2026-12-13 | DeepSeek-V4.1-Flash
 先帮我解决 API Key 401 的问题（硅基流动 Key 上游返回 Token is invalid，改为主备切换：主用硅基流动，401/402/超时自动切换备用 OpenAI 兼容网关，返回真实摘要）
+
+## 2026-12-14 | DeepSeek-V4.1-Flash
+2）七牛
+注册链接：https://s.qiniu.com/YvY3Yj（有赠送额度）
+创建api key后就自动有免费额度
+注册后https://portal.qiniu.com/ai-inference/model
+（附控制台 AK/SK 截图）
+
+## 2026-12-14 | DeepSeek-V4.1-Flash
+七牛（附 AI 推理 API Key：sk-919b4c7c01552ffb5eef5eb77e33915055e8924bb198cb78efbb471e95b98ca8）
+（将 AI 摘要主用通道切换为七牛云 AI 推理 deepseek/deepseek-v4-flash，实测 provider=qiniu）
+
+## 2026-12-14 | DeepSeek-V4.1-Flash
+好的，按这个方案切回免费模型
+（七牛主用模型改为 qiniu/conatus-free，max_tokens 4000、超时 60s，实测 provider=qiniu）
+
+## 2026-12-14 | DeepSeek-V4.1-Flash
+怎么判断是否接入了ai（附 AI 聊天页截图）
+（说明：ai-chat 原为本地关键词规则，未接入大模型；note-detail 的 AI 摘要为真实调用）
+
+## 2026-12-14 | DeepSeek-V4.1-Flash
+好的，给聊天页接入真 AI 接口
+（新增 POST /api/ai/chat 多轮对话接口 + ai-chat.html 改为调用后端，浏览器实测回复正常）

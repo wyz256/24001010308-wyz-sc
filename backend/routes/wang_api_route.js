@@ -42,6 +42,7 @@ wangApiRoute.get('/category/list', wangCategoryController.list);
 
 // ================ AI ================
 wangApiRoute.post('/ai/summarize', wangAiController.summarize);
+wangApiRoute.post('/ai/chat', wangAiController.chat);
 
 // ================ 后台管理（需鉴权 + 管理员） ================
 const wangAdminRoute = express.Router();
