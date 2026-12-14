@@ -48,17 +48,18 @@
 │  ├─ controllers/ 笔记/用户/分类/AI/健康检查/database    │
 │  │              + admin/wang_admin（后台 CRUD + 统计）   │
 │  ├─ routes/wang_api_route.js  统一挂载 25 个接口         │
-│  ├─ .env               DB_* + JWT_SECRET + SILICONFLOW  │
+│  ├─ .env               DB_* + JWT_SECRET + QINIU          │
 │  ├─ wang_database.md   可重建数据库的完整 SQL           │
-│  └─ wang_interface.md  25 个接口文档                    │
+│  └─ wang_interface.md  26 个接口文档                    │
 └────────────────────────────────────────────────────────┘
                           ↓ mysql2/promise
 ┌───────────────────── MySQL wang_site ──────────────────┐
-│  wang_category(8) / wang_user(11) / wang_note(21)       │
+│  wang_category(8) / wang_user(11) / wang_note(41)       │
 └────────────────────────────────────────────────────────┘
                           ↓ 后端中转（需有效 Key + 外网）
-┌───────────────────── 硅基流动 ──────────────────────────┐
-│  deepseek-ai/DeepSeek-V4-Flash  笔记摘要（/api/ai/summarize） │
+┌──────────────────── 七牛云 AI 推理 ─────────────────────┐
+│  qiniu/conatus-free  笔记摘要（/api/ai/summarize）      │
+│                      小助手对话（/api/ai/chat）          │
 │  API Key 仅存在于 backend/.env，前端不接触              │
 └────────────────────────────────────────────────────────┘
 ```
@@ -100,7 +101,7 @@ node app.js      # http://localhost:9308
 
 ---
 
-## API 接口清单（25 个，全部前缀 `/api`）
+## API 接口清单（26 个，全部前缀 `/api`）
 
 | 分组 | 方法与路径 | 说明 |
 |------|-----------|------|
@@ -115,6 +116,7 @@ node app.js      # http://localhost:9308
 | 笔记 | `GET /note/search?kw=` | 关键词搜索 |
 | 分类 | `GET /category/list` | 分类及每个分类的笔记数 |
 | AI | `POST /ai/summarize` | 后端中转大模型生成笔记摘要 |
+| AI | `POST /ai/chat` | 「点点」多轮对话（messages 上下文） |
 | 后台 | `GET/POST/PUT/DELETE /admin/note/*` | 笔记 CRUD（需 token + admin） |
 | 后台 | `GET/POST/PUT/DELETE /admin/category/*` | 分类 CRUD |
 | 后台 | `GET/POST/PUT/DELETE /admin/user/*` | 用户 CRUD |
@@ -140,7 +142,7 @@ node app.js      # http://localhost:9308
 
 ## 扩展功能（5 项）
 
-1. **AI 笔记摘要**：笔记详情页「✨ AI 一键摘要」按钮调用 `/api/ai/summarize`，由后端中转硅基流动大模型，返回 ≤120 字摘要；超时或失败自动返回兜底文案，Key 只在 `.env` 中
+1. **AI 大模型能力**：笔记详情页「✨ AI 一键摘要」调用 `/api/ai/summarize`（≤120 字摘要），AI 对话页「点点」调用 `/api/ai/chat`（多轮上下文）；由后端中转七牛云 AI 推理限免模型 `qiniu/conatus-free`，主用不可用时自动降级到硅基流动与备用网关，Key 只在 `.env` 中
 2. **Canvas 粒子背景**：全站背景粒子 + 鼠标吸引 + 粒子连线 + 品牌红水印，纯原生 `requestAnimationFrame`
 3. **Canvas 图形验证码**：登录/注册页本地生成 4 位验证码（干扰线 + 干扰点 + 随机旋转），5 分钟过期
 4. **瀑布流无限加载**：双列瀑布流 + `IntersectionObserver` + 骨架屏 + 图片懒加载 + 下拉刷新
@@ -150,10 +152,10 @@ node app.js      # http://localhost:9308
 
 ## 已知限制
 
-- `backend/.env` 中的 `SILICONFLOW_API_KEY` 已配置且校验通过，但硅基流动账户余额为 0 时上游返回 402，`/api/ai/summarize` 会返回兜底文案；充值后即可返回真实摘要
+- `backend/.env` 中的 `QINIU_API_KEY` 已配置并通过实测（`provider: qiniu`）；限免模型 `qiniu/conatus-free` 活动期至 2026-12-31，到期或额度用尽后接口自动降级到备用网关
 - GitHub Pages 只能托管静态文件，在线地址用于查看页面结构，接口需本地启动后端
 - 点赞、收藏、关注目前为前端交互反馈，尚未落库；消息页为静态展示
-- `ai-chat.html`（点点）使用本地关键词库回复，未接入在线大模型
+- AI 能力依赖外网，完全离线时返回兜底文案
 - 移动端适配覆盖 390—430px，平板与折叠屏未逐档测试
 
 ---
