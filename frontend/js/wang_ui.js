@@ -14,13 +14,13 @@
       '.wang-ui-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99990;' +
       'display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;}' +
       '.wang-ui-mask.show{opacity:1;}' +
-      '.wang-ui-dialog{width:80%;max-width:300px;background:#fff;border-radius:16px;overflow:hidden;' +
+      '.wang-ui-dialog{width:min(88vw,340px);max-height:80vh;display:flex;flex-direction:column;background:#fff;border-radius:16px;overflow:hidden;' +
       'transform:scale(.88);transition:transform .22s cubic-bezier(.3,1.2,.5,1);box-shadow:0 8px 40px rgba(0,0,0,.18);}' +
       '.wang-ui-mask.show .wang-ui-dialog{transform:scale(1);}' +
-      '.wang-ui-body{padding:24px 20px 18px;text-align:center;}' +
+      '.wang-ui-body{padding:24px 20px 18px;text-align:center;overflow-y:auto;}' +
       '.wang-ui-title{font-size:16px;font-weight:700;color:#222;margin-bottom:8px;}' +
       '.wang-ui-msg{font-size:14px;color:#333;line-height:1.6;word-break:break-word;}' +
-      '.wang-ui-btns{display:flex;border-top:1px solid #f0f0f0;}' +
+      '.wang-ui-btns{display:flex;flex:0 0 auto;border-top:1px solid #f0f0f0;}' +
       '.wang-ui-btn{flex:1;height:50px;border:none;background:#fff;font-size:16px;font-weight:600;cursor:pointer;}' +
       '.wang-ui-btn:active{background:#f7f7f7;}' +
       '.wang-ui-btn.cancel{color:#666;border-right:1px solid #f0f0f0;font-weight:500;}' +

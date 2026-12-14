@@ -300,13 +300,15 @@
   });
 
   document.getElementById('aiMore').addEventListener('click', function () {
-    if (!confirm('清空当前对话？')) return;
-    $msgs.innerHTML = '';
-    wangHistory = [];
-    console.log('[ai] 已清空对话');
+    wangConfirm('清空当前对话？', function () {
+      $msgs.innerHTML = '';
+      wangHistory = [];
+      console.log('[ai] 已清空对话');
+    });
   });
 })();
 </script>
+<script src="js/wang_ui.js"></script>
 <script src="js/wang_enhance.js"></script>
 </body>
 </html>

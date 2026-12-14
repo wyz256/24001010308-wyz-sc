@@ -430,3 +430,7 @@ ai聊天的全站页脚与其他页面统一
 ## 2026-12-14 | DeepSeek-V4.1-Flash
 （粘贴表 5 三级项目评分标准 20 项）
 （逐条对照自检：README 接口数 25→26、AI 说明改七牛 + /api/ai/chat；vendors 补文件头注释）
+
+## 2026-12-14 | DeepSeek-V4.1-Flash
+弹窗与页面适配（附后台删除出现浏览器原生 confirm 截图）
+（后台引入 wang_ui.js，3 处删除改 wangConfirm；后台弹窗窄屏改 calc(100% - 32px)；ai-chat 清空对话改 wangConfirm；弹窗宽度/最大高度自适应）

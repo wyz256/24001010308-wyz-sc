@@ -197,7 +197,7 @@
 
       .stat-cards { grid-template-columns: 1fr; gap: 12px; }
       .chart-row { grid-template-columns: 1fr; }
-      .modal-dialog { width: 100%; max-width: none; }
+      .modal-dialog { width: calc(100% - 32px); max-width: 480px; max-height: 88vh; }
     }
   </style>
 </head>
@@ -345,6 +345,7 @@
   </div>
 
   <script src="libs/echarts.min.js"></script>
+  <script src="js/wang_ui.js"></script>
   <script src="js/wang_admin.js"></script>
 </body>
 </html>

@@ -183,7 +183,7 @@ function renderNoteTable(list) {
   });
   tb.querySelectorAll('[data-del]').forEach(function (b) {
     b.onclick = function () {
-      if (confirm('确定删除？')) {
+      wangConfirm('确定删除这条笔记？', function () {
         wangFetch('/admin/note/delete', {
           method: 'DELETE',
           body: JSON.stringify({ id: parseInt(b.getAttribute('data-del'), 10) })
@@ -191,7 +191,7 @@ function renderNoteTable(list) {
           if (d.code === 0) { loadNoteList(); }
           else { alert(d.msg || '删除失败'); }
         }).catch(function () { alert('删除请求失败'); });
-      }
+      });
     };
   });
 }
@@ -305,7 +305,7 @@ function renderCategoryTable(list) {
   });
   tb.querySelectorAll('[data-del]').forEach(function (b) {
     b.onclick = function () {
-      if (confirm('确定删除？')) {
+      wangConfirm('确定删除这个分类？', function () {
         wangFetch('/admin/category/delete', {
           method: 'DELETE',
           body: JSON.stringify({ id: parseInt(b.getAttribute('data-del'), 10) })
@@ -313,7 +313,7 @@ function renderCategoryTable(list) {
           if (d.code === 0) { wangCategoryCache = null; loadCategoryList(); }
           else { alert(d.msg || '删除失败'); }
         }).catch(function () { alert('删除请求失败'); });
-      }
+      });
     };
   });
 }
@@ -389,7 +389,7 @@ function renderUserTable(list) {
   });
   tb.querySelectorAll('[data-del]').forEach(function (b) {
     b.onclick = function () {
-      if (confirm('确定删除？')) {
+      wangConfirm('确定删除该用户？', function () {
         wangFetch('/admin/user/delete', {
           method: 'DELETE',
           body: JSON.stringify({ id: parseInt(b.getAttribute('data-del'), 10) })
@@ -397,7 +397,7 @@ function renderUserTable(list) {
           if (d.code === 0) { loadUserList(); }
           else { alert(d.msg || '删除失败'); }
         }).catch(function () { alert('删除请求失败'); });
-      }
+      });
     };
   });
 }
